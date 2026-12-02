@@ -253,6 +253,57 @@ class ProfilTest extends TestCase
             ->assertSee('SA');
     }
 
+    public function test_halaman_profil_menampilkan_inisial_rapi_saat_foto_profil_kosong(): void
+    {
+        $pengguna = $this->buatPengguna(['resepsionis'], [
+            'nama_lengkap' => 'Siti Aminah',
+            'foto_profil' => null,
+        ]);
+
+        $respons = $this->actingAs($pengguna)->get('/profil')->assertOk();
+        $html = $respons->getContent();
+
+        $this->assertIsString($html);
+        $this->assertMatchesRegularExpression(
+            '/<img\b(?=[^>]*\bdata-foto-preview\b)(?=[^>]*\bclass="[^"]*\bhidden\b[^"]*")(?![^>]*\bsrc=)[^>]*>/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<span\b(?=[^>]*\bdata-foto-inisial\b)(?=[^>]*\baria-hidden="false")(?![^>]*\bclass="[^"]*\bhidden\b)[^>]*>SA<\/span>/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<button\b(?=[^>]*\bdata-foto-hapus\b)(?=[^>]*\bclass="[^"]*\bhidden\b)[^>]*>/s',
+            $html
+        );
+    }
+
+    public function test_halaman_profil_fallback_ke_inisial_saat_berkas_foto_hilang_di_disk(): void
+    {
+        Storage::fake('public');
+        $pengguna = $this->buatPengguna(['dokter'], [
+            'nama_lengkap' => 'dr. Sumarwanto',
+            'foto_profil' => 'foto-profil/hilang.png',
+        ]);
+
+        $respons = $this->actingAs($pengguna)->get('/profil')->assertOk();
+        $html = $respons->getContent();
+
+        $this->assertIsString($html);
+        $this->assertMatchesRegularExpression(
+            '/<img\b(?=[^>]*\bdata-foto-preview\b)(?=[^>]*\bclass="[^"]*\bhidden\b[^"]*")(?![^>]*\bsrc=)[^>]*>/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<span\b(?=[^>]*\bdata-foto-inisial\b)(?=[^>]*\baria-hidden="false")(?![^>]*\bclass="[^"]*\bhidden\b)[^>]*>DS<\/span>/s',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/<button\b(?=[^>]*\bdata-foto-hapus\b)(?=[^>]*\bclass="[^"]*\bhidden\b)[^>]*>/s',
+            $html
+        );
+    }
+
     public function test_tombol_keluar_menggunakan_modal_konfirmasi(): void
     {
         $pengguna = $this->buatPengguna(['administrator']);

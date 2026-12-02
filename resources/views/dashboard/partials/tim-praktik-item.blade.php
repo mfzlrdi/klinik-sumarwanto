@@ -19,6 +19,7 @@
         class="relative inline-grid size-10 aspect-square shrink-0 place-items-center overflow-hidden rounded-full bg-teal-soft font-display text-[11px] font-bold text-teal-800 transition-opacity duration-200 {{ $online ? '' : 'opacity-75' }}">
         <img data-field="foto" @if ($avatar) src="{{ $avatar }}" @endif
             alt="{{ $avatar ? 'Foto ' . $nama : '' }}" loading="lazy" decoding="async"
+            onerror="this.classList.add('hidden'); this.alt = ''; this.nextElementSibling?.classList.remove('hidden');"
             class="aspect-square size-full bg-slate-100 object-cover object-center @if (! $avatar) hidden @endif">
         <span data-field="inisial" @class(['select-none', 'hidden' => (bool) $avatar]) aria-hidden="true">{{ $inisial }}</span>
     </span>

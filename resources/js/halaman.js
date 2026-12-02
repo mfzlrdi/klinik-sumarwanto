@@ -1473,19 +1473,42 @@ export function muatHalaman() {
 
             const tampilkanFoto = (src) => {
                 if (!previewFoto) return;
-                if (urlFoto) URL.revokeObjectURL(urlFoto);
-                urlFoto = src;
+                if (urlFoto && urlFoto.startsWith('blob:')) {
+                    URL.revokeObjectURL(urlFoto);
+                }
+                urlFoto = src || null;
 
                 if (src) {
+                    previewFoto.alt = previewFoto.dataset.fotoAlt || 'Foto profil';
                     previewFoto.src = src;
                     previewFoto.classList.remove('hidden');
                     inisialFoto?.classList.add('hidden');
+                    inisialFoto?.setAttribute('aria-hidden', 'true');
                 } else {
                     previewFoto.removeAttribute('src');
+                    previewFoto.alt = '';
                     previewFoto.classList.add('hidden');
                     inisialFoto?.classList.remove('hidden');
+                    inisialFoto?.setAttribute('aria-hidden', 'false');
                 }
             };
+
+            const fallbackFotoGagal = () => {
+                tampilkanFoto(null);
+                if (!inputFoto?.files?.length) {
+                    hapusFoto?.classList.add('hidden');
+                }
+            };
+
+            previewFoto?.addEventListener('error', fallbackFotoGagal);
+
+            if (
+                previewFoto &&
+                !previewFoto.classList.contains('hidden') &&
+                (!previewFoto.getAttribute('src') || (previewFoto.complete && previewFoto.naturalWidth === 0))
+            ) {
+                fallbackFotoGagal();
+            }
 
             const pesanFoto = (pesan) => {
                 if (!errorFoto) return;
@@ -2046,25 +2069,38 @@ export function muatHalaman() {
 
             const url = petugas.avatar_url || '';
 
+            const terapkanFallbackAvatar = () => {
+                foto.removeAttribute('src');
+                foto.alt = '';
+                foto.classList.add('hidden');
+                inisial.classList.remove('hidden');
+            };
+
             if (bingkai.dataset.foto === url) {
+                if (url && foto.complete && foto.naturalWidth === 0) {
+                    terapkanFallbackAvatar();
+                }
+
                 return;
             }
 
             bingkai.dataset.foto = url;
 
             if (url) {
-                foto.src = url;
+                foto.onerror = terapkanFallbackAvatar;
                 foto.alt = petugas.nama ? `Foto ${petugas.nama}` : '';
+                foto.src = url;
                 foto.classList.remove('hidden');
                 inisial.classList.add('hidden');
+
+                if (foto.complete && foto.naturalWidth === 0) {
+                    terapkanFallbackAvatar();
+                }
 
                 return;
             }
 
-            foto.removeAttribute('src');
-            foto.alt = '';
-            foto.classList.add('hidden');
-            inisial.classList.remove('hidden');
+            terapkanFallbackAvatar();
         };
 
         const isiItem = (item, petugas) => {

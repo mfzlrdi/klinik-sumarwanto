@@ -5,7 +5,8 @@
 @section('content')
     @php
         $errorProfil = $errors->getBag('profil');
-        $inisial = collect(explode(' ', $pengguna->nama_lengkap))->take(2)->map(fn ($b) => mb_strtoupper(mb_substr($b, 0, 1)))->implode('');
+        $inisial = $pengguna->inisial();
+        $urlFoto = $pengguna->urlFotoProfil();
 
         $daftarTab = [
             ['kunci' => 'akun', 'label' => 'Data Akun', 'ikon' => 'user-round', 'deskripsi' => 'Nama & email'],
@@ -50,8 +51,14 @@
                     <div class="mb-5 flex flex-col gap-4 rounded-xl border border-slate-100 bg-slate-50/60 p-4 sm:flex-row sm:items-center">
                         <div class="relative shrink-0" data-profil-foto>
                             <span class="grid size-20 place-items-center overflow-hidden rounded-full bg-teal-solid font-display text-[22px] font-bold text-white ring-4 ring-white">
-                                <img data-foto-preview @if ($pengguna->foto_profil) src="{{ $pengguna->urlFotoProfil() }}" @endif alt="Foto profil {{ $pengguna->nama_lengkap }}" class="size-full object-cover {{ $pengguna->foto_profil ? '' : 'hidden' }}">
-                                <span data-foto-inisial class="{{ $pengguna->foto_profil ? 'hidden' : '' }}">{{ $inisial }}</span>
+                                <img
+                                    data-foto-preview
+                                    @if ($urlFoto) src="{{ $urlFoto }}" @endif
+                                    data-foto-alt="Foto profil {{ $pengguna->nama_lengkap }}"
+                                    alt="{{ $urlFoto ? 'Foto profil ' . $pengguna->nama_lengkap : '' }}"
+                                    onerror="this.classList.add('hidden'); this.removeAttribute('src'); this.alt = ''; this.nextElementSibling?.classList.remove('hidden'); this.nextElementSibling?.setAttribute('aria-hidden', 'false');"
+                                    class="aspect-square size-full bg-slate-100 object-cover object-center {{ $urlFoto ? '' : 'hidden' }}">
+                                <span data-foto-inisial class="select-none {{ $urlFoto ? 'hidden' : '' }}" aria-hidden="{{ $urlFoto ? 'true' : 'false' }}">{{ $inisial }}</span>
                             </span>
                             <span class="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-teal-solid text-white ring-2 ring-white"><i data-lucide="camera" class="size-3.5"></i></span>
                         </div>
@@ -63,7 +70,7 @@
                                     <i data-lucide="upload" class="size-3.5"></i>Pilih foto
                                 </button>
                                 <input id="foto_profil" name="foto_profil" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-foto-input>
-                                <button type="button" data-foto-hapus class="{{ $pengguna->foto_profil ? '' : 'hidden' }} inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-rose-600 transition-colors hover:bg-rose-50">
+                                <button type="button" data-foto-hapus class="{{ $urlFoto ? '' : 'hidden' }} inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-rose-600 transition-colors hover:bg-rose-50">
                                     <i data-lucide="trash-2" class="size-3.5"></i>Hapus
                                 </button>
                                 <span data-foto-nama class="hidden truncate text-[11px] text-slate-500"></span>
