@@ -3,7 +3,6 @@
 /node_modules
 /public/build
 /public/hot
-/public/storage
 /storage/*.key
 /storage/pail
 /bootstrap/cache/*.php
@@ -14,6 +13,8 @@
 .env.backup
 .env.production
 .env.testing
+.phpactor.json
+.phpunit.result.cache
 /database/*.sqlite
 /database/*.sqlite-journal
 
@@ -24,12 +25,27 @@
 # AI Agent, Skills & MCP Tooling (JANGAN DI-PUSH)
 /.agents
 /.agent
-/.claude
+/.zed
 /.cursor
-/.windsurf
-/.gemini
 /.antigravity
+/.gemini
+/.codex
+/.superdesign
+/.dsh
 /.deepseek
+/.claude
+/.windsurf
+/accessibility
+/components
+/content
+/design-systems
+/docs
+/examples
+/frameworks
+/taste
+/templates
+/workflows
+/tokens
 AGENTS.md
 CLAUDE.md
 GEMINI.md
@@ -38,6 +54,8 @@ GEMINI.md
 .mcp.json
 mcp.json
 boost.json
+skills-lock.json
+opencode.json
 /.github/copilot-instructions.md
 
 # IDE, OS & File Kerja Sementara
