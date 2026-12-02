@@ -146,6 +146,109 @@ Alur penting tercakup dalam feature test: autentikasi, otorisasi antar-peran, pe
 - Suara panggilan bergantung pada dukungan browser terhadap Web Speech API (Chrome/Edge umumnya menyediakan suara `id-ID`).
 - Monitor antrean bersifat publik dengan nama disamarkan (mis. "Budi S."); tidak menampilkan data klinis.
 
+## Panduan Git & GitHub (Upload, Clone & Update)
+
+Panduan ini berisi langkah-langkah lengkap untuk mengunggah proyek pertama kali ke GitHub, melakukan *clone* di perangkat lain, serta mengirim dan mengambil pembaruan (*update*) kode.
+
+### 1. Membuat Repository & Upload Pertama Kali ke GitHub
+
+1. Masuk ke GitHub lalu klik **New repository**. Isi nama repository (misalnya `klinik-sumarwanto`), pilih visibilitas (*Public* / *Private*), dan **jangan** centang *Add a README file* atau *.gitignore* agar repository tetap kosong.
+2. Pastikan berkas `.gitignore` di root proyek sudah mengecualikan berkas sensitif dan folder ketergantungan (`.env`, `vendor/`, `node_modules/`, `public/build/`, `public/storage`).
+3. Buka terminal di folder proyek `klinik-sumarwanto`, lalu jalankan:
+
+   ```bash
+   git init
+   git status
+   git add .
+   git commit -m "Initial commit: Sistem Informasi Klinik Sumarwanto"
+   git branch -M main
+   git remote add origin https://github.com/mfzlrdi/klinik-sumarwanto.git
+   git push -u origin main
+   ```
+
+   > **Catatan:** Sesuaikan URL `origin` dengan URL repository GitHub Anda. Jika `origin` sudah pernah terdaftar sebelumnya, perbarui dengan `git remote set-url origin <URL_REPO_BARU>`, atau cek dengan `git remote -v`.
+
+### 2. Clone Repository ke Perangkat Lain
+
+1. Jalankan perintah *clone* di folder kerja yang diinginkan (sesuaikan URL repository bila berbeda), lalu masuk ke direktori proyek:
+
+   ```bash
+   git clone https://github.com/mfzlrdi/klinik-sumarwanto.git
+   cd klinik-sumarwanto
+   ```
+
+2. Siapkan berkas lingkungan `.env` dan sesuaikan `DB_DATABASE`, `DB_USERNAME`, serta `DB_PASSWORD` dengan MySQL lokal:
+
+   ```bash
+   # Windows (CMD / PowerShell)
+   copy .env.example .env
+
+   # macOS / Linux / Git Bash
+   cp .env.example .env
+   ```
+
+3. Pasang seluruh *dependency* Laravel & Node.js, buat kunci aplikasi, tautkan penyimpanan publik, lalu jalankan migrasi, seeder, dan *build* aset:
+
+   ```bash
+   composer install
+   npm install
+   php artisan key:generate
+   php artisan storage:link
+   php artisan migrate --seed
+   npm run build
+   php artisan serve
+   ```
+
+   Buka `http://127.0.0.1:8000` di peramban untuk memastikan aplikasi berjalan normal.
+
+### 3. Upload / Push Update Perubahan ke GitHub
+
+Setelah melakukan perubahan kode di lokal:
+
+1. Periksa berkas yang berubah dan pastikan tidak ada berkas rahasia (`.env`, log, dll.) yang ikut ter-stage:
+
+   ```bash
+   git status
+   ```
+
+2. *(Opsional namun disarankan bila bekerja tim)* Tarik pembaruan terbaru dari GitHub terlebih dahulu sebelum mengunggah:
+
+   ```bash
+   git pull origin main
+   ```
+
+3. Simpan *commit* dan kirim ke GitHub:
+
+   ```bash
+   git add .
+   git commit -m "Deskripsikan perubahan secara singkat"
+   git push origin main
+   ```
+
+   > **Tip Alur Branch Fitur:** Jika mengerjakan fitur terpisah di branch baru (misalnya `feature/initial-upload`), buat dan pindah branch dengan `git checkout -b nama-branch`, lalu unggah pertama kali memakai `git push -u origin nama-branch`.
+
+### 4. Mengambil Update Terbaru dari GitHub (`git pull`)
+
+Untuk menyinkronkan perubahan terbaru dari GitHub ke proyek lokal:
+
+1. Ambil dan gabungkan pembaruan dari branch tujuan (`main` atau branch aktif Anda):
+
+   ```bash
+   git pull origin main
+   ```
+
+   > Jika terdapat perubahan lokal yang belum di-*commit* dan menghalangi `git pull`, simpan sementara dengan `git stash`, jalankan `git pull origin main`, lalu terapkan kembali dengan `git stash pop`.
+
+2. Jika pembaruan mengandung perubahan paket `composer.json`/`package.json`, migrasi database baru, tampilan, atau aset frontend, jalankan perintah sinkronisasi lokal berikut:
+
+   ```bash
+   composer install
+   npm install
+   php artisan migrate
+   npm run build
+   php artisan optimize:clear
+   ```
+
 ## Keamanan & privasi
 
 - Jangan commit `.env` atau kredensial. Gunakan `.env.example` sebagai template.
