@@ -73,14 +73,42 @@
             @else
                 <ul class="divide-y divide-slate-50">
                     @foreach ($riwayat as $kunjungan)
-                        <li class="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/60">
-                            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[11px] font-bold text-slate-600">{{ $kunjungan->kodeAntrean() }}</span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block text-[12.5px] font-semibold text-slate-700">{{ $kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }}</span>
-                                <span class="mt-0.5 block text-[11px] text-slate-400">dr. {{ $kunjungan->dokter?->pengguna?->nama_lengkap ?? '-' }}</span>
-                            </span>
-                            <x-status-kunjungan :status="$kunjungan->status_kunjungan" />
-                            <a href="{{ route('kunjungan.show', $kunjungan) }}" class="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-teal-50 hover:text-teal-700" title="Lihat"><i data-lucide="arrow-right" class="size-4"></i></a>
+                        @php
+                            $dokterNama = $kunjungan->dokter?->pengguna?->nama_lengkap
+                                ?? $kunjungan->rekamMedis?->dokter?->pengguna?->nama_lengkap;
+                        @endphp
+                        <li>
+                            <a href="{{ route('kunjungan.show', $kunjungan) }}"
+                                class="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-teal-50/40">
+                                <span
+                                    class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[11px] font-bold text-slate-600 transition-colors group-hover:bg-teal-100 group-hover:text-teal-700">{{ $kunjungan->kodeAntrean() }}</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex flex-wrap items-center gap-2">
+                                        <span
+                                            class="block text-[12.5px] font-semibold text-slate-700">{{ $kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }}</span>
+                                        <x-status-kunjungan :status="$kunjungan->status_kunjungan" />
+                                        @if ($kunjungan->lewatHariBelumSelesai())
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                                                <i data-lucide="triangle-alert" class="size-3 shrink-0" aria-hidden="true"></i>
+                                                Lewat Hari · Perlu Diselesaikan
+                                            </span>
+                                        @endif
+                                    </span>
+                                    <span class="mt-1 flex items-center gap-1.5 text-[11px] text-slate-400">
+                                        <i data-lucide="stethoscope"
+                                            class="size-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-teal-500"></i>
+                                        <span class="truncate">{{ $dokterNama ?? 'Dokter belum ditentukan' }}</span>
+                                    </span>
+                                    @if ($kunjungan->status_kunjungan === \App\Enums\StatusKunjungan::Dibatalkan && $kunjungan->catatan_administratif)
+                                        <span class="mt-1 flex items-start gap-1.5 text-[11px] leading-4 text-rose-600/90">
+                                            <i data-lucide="info" class="mt-0.5 size-3 shrink-0 text-rose-500" aria-hidden="true"></i>
+                                            <span class="line-clamp-2">{{ $kunjungan->catatan_administratif }}</span>
+                                        </span>
+                                    @endif
+                                </span>
+                                <i data-lucide="arrow-right"
+                                    class="size-4 shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600"></i>
+                            </a>
                         </li>
                     @endforeach
                 </ul>

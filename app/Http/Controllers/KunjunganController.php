@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\JenisAktivitas;
 use App\Enums\JenisNotifikasi;
 use App\Enums\StatusKunjungan;
+use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\Kunjungan;
 use App\Models\Pasien;
@@ -18,6 +19,8 @@ use Illuminate\View\View;
 
 class KunjunganController extends Controller
 {
+    use MengurutkanTabel;
+
     public function __construct(
         private LayananAntrean $antrean,
         private LayananNotifikasi $notifikasi,
@@ -33,9 +36,10 @@ class KunjunganController extends Controller
         $kunjungan = Kunjungan::query()
             ->with(['pasien', 'dokter.pengguna'])
             ->whereDate('tanggal_kunjungan', $tanggal)
-            ->when($status !== '', fn ($q) => $q->where('status_kunjungan', $status))
-            ->orderBy('nomor_antrean')
-            ->paginate(15)
+            ->when($status !== '', fn ($q) => $q->where('status_kunjungan', $status));
+
+        $kunjungan = $this->urutkan($request, $kunjungan, ['nomor_antrean', 'status_kunjungan', 'dibuat_pada'], 'nomor_antrean', 'asc')
+            ->paginate($this->perPage())
             ->withQueryString();
 
         return view('kunjungan.index', [
@@ -101,7 +105,16 @@ class KunjunganController extends Controller
 
         $kunjungan->load(['pasien', 'pendaftar']);
 
-        return view('kunjungan.cetak', ['kunjungan' => $kunjungan]);
+        $antreanDiDepan = Kunjungan::query()
+            ->whereDate('tanggal_kunjungan', $kunjungan->tanggal_kunjungan)
+            ->where('status_kunjungan', 'menunggu')
+            ->where('nomor_antrean', '<', $kunjungan->nomor_antrean)
+            ->count();
+
+        return view('kunjungan.cetak', [
+            'kunjungan' => $kunjungan,
+            'antreanDiDepan' => $antreanDiDepan,
+        ]);
     }
 
     private function beriTahuDokter(Kunjungan $kunjungan): void

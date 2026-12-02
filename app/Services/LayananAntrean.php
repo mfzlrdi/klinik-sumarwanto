@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Dokter;
 use App\Models\Kunjungan;
 use App\Models\Pasien;
 use App\Models\Pengguna;
@@ -25,6 +26,7 @@ class LayananAntrean
 
                 return Kunjungan::query()->create([
                     'id_pasien' => $pasien->id_pasien,
+                    'id_dokter' => Dokter::query()->where('status_aktif', true)->orderBy('id_dokter')->value('id_dokter'),
                     'tanggal_kunjungan' => $tanggal,
                     'nomor_antrean' => $nomor,
                     'keluhan_awal' => $keluhanAwal,

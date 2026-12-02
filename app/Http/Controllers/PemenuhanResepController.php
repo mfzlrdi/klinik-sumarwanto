@@ -5,19 +5,24 @@ namespace App\Http\Controllers;
 use App\Enums\JenisAktivitas;
 use App\Enums\JenisNotifikasi;
 use App\Enums\StatusPemenuhan;
+use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\PemenuhanResep;
-use App\Models\Resep;
 use App\Services\LayananNotifikasi;
+use App\Services\LayananPenyerahanObat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class PemenuhanResepController extends Controller
 {
-    public function __construct(private LayananNotifikasi $notifikasi) {}
+    use MengurutkanTabel;
+
+    public function __construct(
+        private LayananNotifikasi $notifikasi,
+        private LayananPenyerahanObat $layananPenyerahan,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -28,9 +33,10 @@ class PemenuhanResepController extends Controller
         $pemenuhan = PemenuhanResep::query()
             ->with(['resep.kunjungan.pasien', 'resep.rincianResep', 'penanggungJawab'])
             ->whereHas('resep', fn ($q) => $q->where('status_resep', 'difinalisasi'))
-            ->when($status !== '', fn ($q) => $q->where('status_pemenuhan', $status))
-            ->latest('diperbarui_pada')
-            ->paginate(15)
+            ->when($status !== '', fn ($q) => $q->where('status_pemenuhan', $status));
+
+        $pemenuhan = $this->urutkan($request, $pemenuhan, ['status_pemenuhan', 'diperbarui_pada'], 'diperbarui_pada', 'desc')
+            ->paginate($this->perPage())
             ->withQueryString();
 
         return view('pemenuhan.index', [
@@ -46,6 +52,7 @@ class PemenuhanResepController extends Controller
 
         $pemenuhanResep->load([
             'resep.kunjungan.pasien',
+            'resep.rincianResep.obat',
             'resep.rincianResep.penyerahan.penyerah',
             'penanggungJawab',
         ]);
@@ -63,6 +70,8 @@ class PemenuhanResepController extends Controller
 
         abort_unless($this->bolehTransisi($pemenuhanResep->status_pemenuhan, $target), 422, 'Transisi status tidak sah.');
 
+        $dari = $pemenuhanResep->status_pemenuhan?->value;
+
         $pemenuhanResep->forceFill([
             'status_pemenuhan' => $target->value,
             'id_pengguna_penanggung_jawab' => $request->user()->id_pengguna,
@@ -70,7 +79,10 @@ class PemenuhanResepController extends Controller
             'selesai_diproses_pada' => in_array($target, [StatusPemenuhan::SiapDiserahkan, StatusPemenuhan::SelesaiDiserahkan], true) ? now() : $pemenuhanResep->selesai_diproses_pada,
         ])->save();
 
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Status, 'pemenuhan_resep', $pemenuhanResep->id_pemenuhan_resep, ['ke' => $target->value]);
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Status, 'pemenuhan_resep', $pemenuhanResep->id_pemenuhan_resep, [
+            'dari' => $dari,
+            'ke' => $target->value,
+        ]);
 
         return back()->with('toast', ['jenis' => 'sukses', 'judul' => 'Status diperbarui', 'pesan' => 'Status tindak lanjut berubah menjadi '.$target->label().'.']);
     }
@@ -83,50 +95,40 @@ class PemenuhanResepController extends Controller
             'jumlah' => ['required', 'array'],
             'jumlah.*' => ['required', 'integer', 'min:0'],
             'catatan_penyerahan' => ['nullable', 'string', 'max:500'],
+        ], [
+            'jumlah.*.integer' => 'Jumlah diserahkan harus berupa bilangan bulat.',
+            'jumlah.*.min' => 'Jumlah diserahkan tidak boleh negatif.',
         ]);
 
-        $resep = $pemenuhanResep->resep()->with('rincianResep')->first();
+        $hasil = $this->layananPenyerahan->serahkan(
+            $pemenuhanResep,
+            $data['jumlah'],
+            $data['catatan_penyerahan'] ?? null,
+            $request->user(),
+        );
 
-        DB::transaction(function () use ($pemenuhanResep, $resep, $data, $request): void {
-            foreach ($resep->rincianResep as $rincian) {
-                $jumlah = (int) ($data['jumlah'][$rincian->id_rincian_resep] ?? 0);
-                if ($jumlah <= 0) {
-                    continue;
-                }
+        CatatanAktivitas::catat(
+            $request->user(),
+            JenisAktivitas::Status,
+            'pemenuhan_resep',
+            $hasil['pemenuhan']->id_pemenuhan_resep,
+            [
+                'dari' => $hasil['dari'] ?? null,
+                'ke' => $hasil['pemenuhan']->status_pemenuhan?->value ?? 'penyerahan',
+                'item_diserahkan' => $hasil['item_diserahkan'],
+                'perubahan_stok' => $hasil['perubahan_stok'] ?? [],
+            ],
+        );
 
-                $pemenuhanResep->penyerahan()->create([
-                    'id_rincian_resep' => $rincian->id_rincian_resep,
-                    'jumlah_diserahkan' => $jumlah,
-                    'id_pengguna_penyerah' => $request->user()->id_pengguna,
-                    'diserahkan_pada' => now(),
-                    'catatan_penyerahan' => $data['catatan_penyerahan'] ?? null,
-                ]);
-            }
+        $this->beriTahuDokter($hasil['pemenuhan']);
+        $this->layananPenyerahan->beriTahuStokMenipis($hasil['pemenuhan'], $hasil['obat_menipis']);
 
-            $pemenuhanResep->forceFill([
-                'status_pemenuhan' => $this->statusPenyerahan($resep),
-                'id_pengguna_penanggung_jawab' => $request->user()->id_pengguna,
-                'selesai_diproses_pada' => now(),
-            ])->save();
-        });
-
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Status, 'pemenuhan_resep', $pemenuhanResep->id_pemenuhan_resep, ['ke' => 'penyerahan']);
-
-        $this->beriTahuDokter($pemenuhanResep);
-
-        return redirect()->route('pemenuhan.show', $pemenuhanResep)
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Penyerahan dicatat', 'pesan' => 'Catatan penyerahan obat berhasil disimpan.']);
-    }
-
-    private function statusPenyerahan(Resep $resep): string
-    {
-        foreach ($resep->rincianResep as $rincian) {
-            if ($rincian->totalTerserahkan() < $rincian->jumlah_diresepkan) {
-                return StatusPemenuhan::DiserahkanSebagian->value;
-            }
-        }
-
-        return StatusPemenuhan::SelesaiDiserahkan->value;
+        return redirect()->route('pemenuhan.show', $hasil['pemenuhan'])
+            ->with('toast', [
+                'jenis' => 'sukses',
+                'judul' => 'Penyerahan dicatat',
+                'pesan' => 'Catatan penyerahan obat berhasil disimpan dan stok katalog telah diperbarui.',
+            ]);
     }
 
     private function bolehTransisi(?StatusPemenuhan $dari, StatusPemenuhan $ke): bool

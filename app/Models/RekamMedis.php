@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['id_kunjungan', 'id_dokter', 'hasil_pemeriksaan', 'tanda_vital', 'catatan_klinis', 'status_rekam_medis', 'difinalisasi_pada'])]
+#[Fillable(['id_kunjungan', 'id_dokter', 'hasil_pemeriksaan', 'tanda_vital', 'catatan_klinis', 'rencana_terapi', 'status_rekam_medis', 'difinalisasi_pada'])]
 class RekamMedis extends Model
 {
     use HasFactory;

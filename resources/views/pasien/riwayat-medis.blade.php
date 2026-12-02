@@ -40,7 +40,7 @@
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-[13.5px] font-semibold text-slate-800">{{ $diagnosaUtama?->nama_diagnosa ?? 'Tanpa diagnosa tercatat' }}</p>
-                                    <p class="mt-0.5 text-[11.5px] text-slate-400">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }} · dr. {{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }} · antrean {{ $item->kunjungan->kodeAntrean() }}</p>
+                                    <p class="mt-0.5 text-[11.5px] text-slate-400">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }} · {{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }} · antrean {{ $item->kunjungan->kodeAntrean() }}</p>
                                     @if ($item->tindakanMedis->isNotEmpty())
                                         <p class="mt-1 text-[11.5px] text-slate-500">Tindakan: {{ $item->tindakanMedis->pluck('nama_tindakan')->implode(', ') }}</p>
                                     @endif
@@ -60,7 +60,7 @@
                     </li>
                 @endforeach
             </ul>
-            <div class="border-t border-slate-100 px-5 py-3.5">{{ $riwayat->links() }}</div>
+            <x-pagination :paginator="$riwayat" />
         @endif
     </section>
 @endsection

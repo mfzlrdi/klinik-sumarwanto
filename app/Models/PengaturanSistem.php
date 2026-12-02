@@ -38,12 +38,10 @@ class PengaturanSistem extends Model
             'nama_praktik' => 'Praktik Dokter Umum dr. Sumarwanto',
             'alamat_praktik' => 'Jl. Kesehatan No. 10, Yogyakarta',
             'nomor_telepon' => '(0274) 123456',
-            'jam_operasional' => 'Senin–Sabtu, 08.00–20.00 WIB',
+            'jam_operasional' => 'Senin-Sabtu, 08.00-20.00 WIB',
             'logo_ikon' => 'activity',
             'logo_nama' => 'Praktik Dokter',
             'logo_subjudul' => 'dr. Sumarwanto',
-            'tagline' => 'Administrasi lebih teratur, pelayanan terasa lebih dekat.',
-            'deskripsi_singkat' => 'Praktik dokter umum yang melayani pemeriksaan, konsultasi, dan tindak lanjut kesehatan keluarga dengan pencatatan yang rapi.',
         ];
     }
 }

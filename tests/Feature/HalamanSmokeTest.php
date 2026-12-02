@@ -80,6 +80,8 @@ class HalamanSmokeTest extends TestCase
             '/pemenuhan',
             "/pemenuhan/{$pemenuhan->id_pemenuhan_resep}",
             '/pengguna',
+            '/pengguna/create',
+            "/pengguna/{$admin->id_pengguna}/edit",
             '/dokter',
             '/laporan',
             '/pengaturan',

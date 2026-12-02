@@ -45,4 +45,21 @@ class Notifikasi extends Model
             $this->forceFill(['dibaca_pada' => now()])->save();
         }
     }
+
+    /**
+     * Tautan tujuan internal sesuai jenis notifikasi dan data referensi.
+     * Hak akses tetap diperiksa saat halaman tujuan dibuka.
+     */
+    public function tautan(): ?string
+    {
+        $data = $this->data_tambahan ?? [];
+
+        return match ($this->jenis_notifikasi?->value) {
+            'kunjungan_baru', 'status_antrean' => isset($data['id_kunjungan']) ? route('kunjungan.show', $data['id_kunjungan']) : null,
+            'resep_difinalisasi', 'tindak_lanjut_obat' => route('pemenuhan.index'),
+            'penyerahan_obat' => isset($data['id_resep']) ? route('resep.show', $data['id_resep']) : null,
+            'stok_obat_menipis' => route('obat.index'),
+            default => null,
+        };
+    }
 }

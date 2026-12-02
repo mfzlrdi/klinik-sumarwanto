@@ -1,46 +1,403 @@
 import './bootstrap';
 
 import {
-    Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
-    Box, Building2, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
-    ChevronsLeft, ChevronsRight, ChevronUp, CircleCheck, CircleX, ClipboardCheck, ClipboardList,
-    Clock, DoorOpen, Download, Droplets, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileOutput, FileText, Filter,
-    FlaskConical, Grip, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
-    LayoutTemplate, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Menu, Microscope, Minus, Monitor, MoreHorizontal, Package, PackageCheck,
-    Pencil, Phone, PhoneCall, Pill, PillBottle, Play, Plus, Printer, RefreshCw, Ruler, Save, Scale,
-    ScrollText, Search, Send, Settings, Shapes, ShieldCheck, ShieldPlus, Stethoscope, StickyNote, Thermometer,
-    Trash2, TriangleAlert, Truck, UserCog, UserPlus, UserRound, Users, Venus, Volume2, Wind, X,
+    Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
+    Box, Building2, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+    ChevronsUpDown, ChevronUp, CircleCheck, CircleX, ClipboardList,
+    Clock, Copy, Download, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileText, Filter,
+    FlaskConical, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
+    LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, Package, PackageCheck,
+    PanelLeftClose, PanelLeftOpen,
+    Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, Ruler, Save, Scale,
+    ScrollText, Search, SearchX, Send, Settings, Shapes, ShieldCheck, ShieldX, ShieldPlus, Star, Stethoscope, StickyNote, Table2, Thermometer,
+    Trash2, TrendingDown, TrendingUp, TriangleAlert, Truck, Undo2, Upload, UserCog, UserPlus, UserRound, Users, Venus, Volume2, Wind, X,
     XCircle, createIcons,
 } from 'lucide';
 
+import { bersihkanHalaman, muatHalaman } from './halaman';
+import { inisialisasiNavigasi } from './navigasi';
+import { inisialisasiNotifikasiDesktop } from './notifikasi-desktop';
+import { inisialisasiPresence } from './presence';
+import { escapeHtml } from './utilitas';
+
 const icons = {
-    Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
-    Box, Building2, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
-    ChevronsLeft, ChevronsRight, ChevronUp, CircleCheck, CircleX, ClipboardCheck, ClipboardList,
-    Clock, DoorOpen, Download, Droplets, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileOutput, FileText, Filter,
-    FlaskConical, Grip, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
-    LayoutTemplate, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Menu, Microscope, Minus, Monitor, MoreHorizontal, Package, PackageCheck,
-    Pencil, Phone, PhoneCall, Pill, PillBottle, Play, Plus, Printer, RefreshCw, Ruler, Save, Scale,
-    ScrollText, Search, Send, Settings, Shapes, ShieldCheck, ShieldPlus, Stethoscope, StickyNote, Thermometer,
-    Trash2, TriangleAlert, Truck, UserCog, UserPlus, UserRound, Users, Venus, Volume2, Wind, X,
+    Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
+    Box, Building2, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+    ChevronsUpDown, ChevronUp, CircleCheck, CircleX, ClipboardList,
+    Clock, Copy, Download, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileText, Filter,
+    FlaskConical, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
+    LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, Package, PackageCheck,
+    PanelLeftClose, PanelLeftOpen,
+    Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, Ruler, Save, Scale,
+    ScrollText, Search, SearchX, Send, Settings, Shapes, ShieldCheck, ShieldX, ShieldPlus, Star, Stethoscope, StickyNote, Table2, Thermometer,
+    Trash2, TrendingDown, TrendingUp, TriangleAlert, Truck, Undo2, Upload, UserCog, UserPlus, UserRound, Users, Venus, Volume2, Wind, X,
     XCircle,
 };
 
+/**
+ * Render ulang ikon Lucide di dalam root tertentu.
+ *
+ * @param {ParentNode} [root]
+ */
 window.renderLucide = function renderLucide(root = document) {
     createIcons({ icons, attrs: { 'stroke-width': 1.8, 'aria-hidden': 'true' }, root });
 };
 
-window.renderLucide();
-
+/* ===================== CSRF ===================== */
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 if (csrfToken) {
     window.axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
 }
 
-/* ===================== Kata sandi ===================== */
+/* ===================== Shell: sidebar ===================== */
+const KUNCI_SIDEBAR = 'klinik-sidebar-terbuka';
+const JEDA_TUTUP_PEEK = 850;
+const mediaHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+const panelSidebar = document.querySelector('[data-sidebar-panel]');
+const tombolSidebar = document.querySelector('[data-sidebar-toggle]');
+const overlaySidebar = document.querySelector('[data-sidebar-overlay]');
+
+let timerTutupPeek = null;
+let peekAktif = false;
+let modeTerakhir = layarDesktop();
+
+/**
+ * Selalu baca lebar layar saat dibutuhkan. Nilai yang di-cache bisa basi
+ * ketika viewport berubah (rotasi tablet, devtools, dsb).
+ *
+ * @returns {boolean}
+ */
+function layarDesktop() {
+    return window.innerWidth >= 1024;
+}
+
+/**
+ * @returns {boolean}
+ */
+function sidebarTerbuka() {
+    return document.body.classList.contains('sidebar-terbuka');
+}
+
+/**
+ * @returns {boolean}
+ */
+function sidebarMelebar() {
+    return sidebarTerbuka() || peekAktif;
+}
+
+/**
+ * Peek hanya untuk desktop dengan penunjuk presisi (bukan layar sentuh).
+ *
+ * @returns {boolean}
+ */
+function peekDiizinkan() {
+    return Boolean(panelSidebar) && layarDesktop() && mediaHover.matches && !sidebarTerbuka();
+}
+
+function batalkanTimerPeek() {
+    if (timerTutupPeek !== null) {
+        window.clearTimeout(timerTutupPeek);
+        timerTutupPeek = null;
+    }
+}
+
+/**
+ * Judul asli tautan hanya diperlukan saat rail tertutup. Saat panel melebar,
+ * label sudah terbaca sehingga tooltip bawaan browser justru mengganggu.
+ *
+ * @param {boolean} tampilLabel
+ */
+function aturJudulSidebar(tampilLabel) {
+    if (!panelSidebar) {
+        return;
+    }
+
+    for (const elemen of panelSidebar.querySelectorAll('[title], [data-judul-asli]')) {
+        if (tampilLabel) {
+            const judul = elemen.getAttribute('title');
+            if (judul !== null) {
+                elemen.dataset.judulAsli = judul;
+                elemen.removeAttribute('title');
+            }
+        } else if (elemen.dataset.judulAsli !== undefined) {
+            elemen.setAttribute('title', elemen.dataset.judulAsli);
+            delete elemen.dataset.judulAsli;
+        }
+    }
+}
+
+/**
+ * Sinkronkan seluruh atribut visual sidebar dengan state saat ini.
+ */
+function segarkanStateSidebar() {
+    tombolSidebar?.setAttribute('aria-expanded', String(sidebarTerbuka()));
+    panelSidebar?.setAttribute('data-melebar', sidebarMelebar() ? '1' : '0');
+    aturJudulSidebar(sidebarMelebar());
+    segarkanIkonSidebar();
+}
+
+let ikonSidebarTerakhir = 'panel-left-close';
+
+function segarkanIkonSidebar() {
+    const target = sidebarTerbuka() ? 'panel-left-close' : 'panel-left-open';
+
+    // Jangan ganti elemen bila ikonnya sudah benar: mengganti DOM akan
+    // membuat ikon berkedip setiap kali state hover berubah.
+    if (ikonSidebarTerakhir === target) {
+        return;
+    }
+
+    const ikon = tombolSidebar?.querySelector('[data-ikon-sidebar]') ?? tombolSidebar?.querySelector('svg');
+    if (!ikon) {
+        return;
+    }
+
+    ikonSidebarTerakhir = target;
+
+    const baru = document.createElement('i');
+    baru.setAttribute('data-lucide', target);
+    baru.setAttribute('data-ikon-sidebar', '');
+    baru.className = 'size-5 transition-transform duration-200 group-hover:scale-110';
+    ikon.replaceWith(baru);
+    window.renderLucide(tombolSidebar);
+}
+
+function aturOverlaySidebar() {
+    if (!overlaySidebar) {
+        return;
+    }
+
+    const perluOverlay = sidebarTerbuka() && !layarDesktop();
+    overlaySidebar.classList.toggle('hidden', !perluOverlay);
+    window.requestAnimationFrame(() => overlaySidebar.classList.toggle('opacity-0', !perluOverlay));
+    document.body.classList.toggle('overflow-hidden', perluOverlay);
+}
+
+function bukaSidebar() {
+    tutupPeek();
+    document.body.classList.add('sidebar-terbuka');
+    try {
+        window.localStorage.setItem(KUNCI_SIDEBAR, '1');
+    } catch {
+        /* mode privat */
+    }
+    segarkanStateSidebar();
+    aturOverlaySidebar();
+}
+
+function tutupSidebar() {
+    tutupPeek();
+    document.body.classList.remove('sidebar-terbuka');
+    try {
+        window.localStorage.setItem(KUNCI_SIDEBAR, '0');
+    } catch {
+        /* mode privat */
+    }
+    segarkanStateSidebar();
+    aturOverlaySidebar();
+}
+
+function bukaPeek() {
+    batalkanTimerPeek();
+
+    if (peekAktif || !peekDiizinkan()) {
+        return;
+    }
+
+    peekAktif = true;
+    document.body.classList.add('sidebar-peek');
+    segarkanStateSidebar();
+}
+
+function tutupPeek() {
+    if (!peekAktif) {
+        return;
+    }
+
+    peekAktif = false;
+    batalkanTimerPeek();
+    document.body.classList.remove('sidebar-peek');
+    segarkanStateSidebar();
+}
+
+function jadwalkanTutupPeek() {
+    // Satu jadwal tutup saja: event susulan (mis. focusout setelah klik)
+    // tidak boleh memperpanjang waktu tunggu.
+    if (!peekAktif || timerTutupPeek !== null) {
+        return;
+    }
+
+    timerTutupPeek = window.setTimeout(() => {
+        timerTutupPeek = null;
+
+        // Kursor bisa saja kembali sebelum timer habis.
+        if (panelSidebar?.matches(':hover')) {
+            return;
+        }
+
+        tutupPeek();
+    }, JEDA_TUTUP_PEEK);
+}
+
+panelSidebar?.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'touch') {
+        return;
+    }
+    bukaPeek();
+});
+
+panelSidebar?.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch') {
+        return;
+    }
+    bukaPeek();
+});
+
+panelSidebar?.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'touch') {
+        return;
+    }
+    jadwalkanTutupPeek();
+});
+
+// Keyboard: fokus masuk ke rail harus tetap menampilkan label menu.
+panelSidebar?.addEventListener('focusin', () => {
+    if (peekDiizinkan()) {
+        bukaPeek();
+    }
+});
+
+panelSidebar?.addEventListener('focusout', (event) => {
+    if (panelSidebar.contains(event.relatedTarget) || panelSidebar.matches(':hover')) {
+        return;
+    }
+
+    jadwalkanTutupPeek();
+});
+
+tombolSidebar?.addEventListener('click', () => {
+    if (sidebarTerbuka()) {
+        tutupSidebar();
+    } else {
+        bukaSidebar();
+    }
+});
+
+overlaySidebar?.addEventListener('click', tutupSidebar);
+
+/**
+ * Selaraskan state sidebar dengan lebar layar, tanpa mengganggu state pin.
+ */
+function selarasLayar() {
+    const desktopSekarang = window.innerWidth >= 1024;
+
+    if (desktopSekarang !== modeTerakhir) {
+        modeTerakhir = desktopSekarang;
+
+        if (!desktopSekarang) {
+            tutupPeek();
+        } else {
+            let tersimpan = null;
+            try {
+                tersimpan = window.localStorage.getItem(KUNCI_SIDEBAR);
+            } catch {
+                /* mode privat */
+            }
+            document.body.classList.toggle('sidebar-terbuka', tersimpan !== '0');
+            peekAktif = false;
+            document.body.classList.remove('sidebar-peek');
+        }
+
+        segarkanStateSidebar();
+    }
+
+    aturOverlaySidebar();
+}
+
+window.addEventListener('resize', selarasLayar);
+
+/**
+ * Sinkronkan menu aktif sidebar dengan URL saat ini.
+ *
+ * Aturan: awalan terpanjang menang, sehingga /kunjungan/buat tidak ikut
+ * mengaktifkan menu /kunjungan.
+ */
+function segarkanMenuAktif() {
+    if (!panelSidebar) {
+        return;
+    }
+
+    const jalur = window.location.pathname.replace(/\/+$/, '') || '/';
+    const tautan = Array.from(panelSidebar.querySelectorAll('[data-menu-aktif]'));
+
+    let terpilih = null;
+    let panjangTerbaik = -1;
+
+    for (const item of tautan) {
+        const awalan = (item.dataset.menuAktif ?? '').split(/\s+/).filter(Boolean);
+        const cocok = awalan.filter((pola) => jalur === pola || jalur.startsWith(`${pola}/`));
+
+        if (cocok.length === 0) {
+            continue;
+        }
+
+        const panjang = Math.max(...cocok.map((pola) => pola.length));
+        if (panjang > panjangTerbaik) {
+            panjangTerbaik = panjang;
+            terpilih = item;
+        }
+    }
+
+    for (const item of tautan) {
+        const aktif = item === terpilih;
+
+        if (aktif) {
+            item.dataset.aktif = '1';
+            item.setAttribute('aria-current', 'page');
+        } else {
+            delete item.dataset.aktif;
+            item.removeAttribute('aria-current');
+        }
+    }
+}
+
+/* ===================== Shell: sinkronisasi breadcrumb ===================== */
+const KUNCI_BREADCRUMB = 'klinik-riwayat-breadcrumb';
+
+/**
+ * Sinkronkan salinan riwayat breadcrumb dari server ke sessionStorage
+ * dan geser pill ke ujung kanan pada layar sempit agar halaman aktif terlihat.
+ */
+function sinkronkanBreadcrumb() {
+    const akar = document.querySelector('[data-breadcrumb-root]');
+    if (!akar) {
+        return;
+    }
+
+    const tumpukan = akar.getAttribute('data-breadcrumb-stack');
+    if (tumpukan) {
+        try {
+            window.sessionStorage.setItem(KUNCI_BREADCRUMB, tumpukan);
+        } catch {
+            /* mode privat */
+        }
+    }
+
+    const penggulir = akar.querySelector('[data-breadcrumb-scroll]');
+    if (penggulir && penggulir.scrollWidth > penggulir.clientWidth) {
+        penggulir.scrollLeft = penggulir.scrollWidth;
+    }
+}
+
+/* ===================== Shell: kata sandi ===================== */
 for (const toggle of document.querySelectorAll('[data-password-toggle]')) {
     const button = toggle.querySelector('button');
     const input = document.getElementById(button?.dataset.passwordToggle ?? '');
+
+    if (!input) {
+        continue;
+    }
 
     button?.addEventListener('click', () => {
         const visible = input.type === 'password';
@@ -51,76 +408,6 @@ for (const toggle of document.querySelectorAll('[data-password-toggle]')) {
     });
 }
 
-/* ===================== Tab login ===================== */
-for (const tab of document.querySelectorAll('[data-login-tab]')) {
-    tab.addEventListener('click', () => {
-        const selected = tab.dataset.loginTab;
-        const basePath = tab.dataset.loginUrl ?? window.location.pathname;
-        window.location.assign(selected === 'dokter' ? basePath : `${basePath}?akun=resepsionis`);
-    });
-}
-
-/* ===================== Sidebar (buka/tutup di desktop, tablet, mobile) ===================== */
-const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
-const sidebarOverlay = document.querySelector('[data-sidebar-overlay]');
-const kunciSidebar = 'klinik-sidebar-terbuka';
-
-function sidebarTerbuka() {
-    return document.body.classList.contains('sidebar-terbuka');
-}
-
-function aturOverlaySidebar() {
-    if (!sidebarOverlay) return;
-    const perluOverlay = sidebarTerbuka() && window.innerWidth < 1024;
-    sidebarOverlay.classList.toggle('hidden', !perluOverlay);
-    requestAnimationFrame(() => sidebarOverlay.classList.toggle('opacity-0', !perluOverlay));
-    document.body.classList.toggle('overflow-hidden', perluOverlay);
-}
-
-function bukaSidebar() {
-    document.body.classList.add('sidebar-terbuka');
-    try { localStorage.setItem(kunciSidebar, '1'); } catch { /* mode privat */ }
-    sidebarToggle?.setAttribute('aria-expanded', 'true');
-    aturOverlaySidebar();
-}
-
-function tutupSidebar() {
-    document.body.classList.remove('sidebar-terbuka');
-    try { localStorage.setItem(kunciSidebar, '0'); } catch { /* mode privat */ }
-    sidebarToggle?.setAttribute('aria-expanded', 'false');
-    aturOverlaySidebar();
-}
-
-(() => {
-    let tersimpan = null;
-    try { tersimpan = localStorage.getItem(kunciSidebar); } catch { /* mode privat */ }
-
-    const desktop = window.innerWidth >= 1024;
-    const buka = desktop ? tersimpan !== '0' : false;
-
-    document.body.classList.toggle('sidebar-terbuka', buka);
-    sidebarToggle?.setAttribute('aria-expanded', String(buka));
-    aturOverlaySidebar();
-})();
-
-sidebarToggle?.addEventListener('click', () => {
-    if (sidebarTerbuka()) {
-        tutupSidebar();
-    } else {
-        bukaSidebar();
-    }
-});
-
-sidebarOverlay?.addEventListener('click', tutupSidebar);
-window.addEventListener('resize', aturOverlaySidebar);
-
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        tutupSidebar();
-        tutupDropdown();
-    }
-});
-
 /* ===================== Dropdown umum ===================== */
 function tutupDropdown() {
     document.querySelectorAll('[data-profile-dropdown], [data-notifikasi-panel]').forEach((el) => el.classList.add('hidden'));
@@ -130,7 +417,9 @@ function tutupDropdown() {
 document.querySelector('[data-profile-menu]')?.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     const menu = document.querySelector('[data-profile-dropdown]');
-    if (!button || !menu) return;
+    if (!button || !menu) {
+        return;
+    }
 
     const terbuka = !menu.classList.contains('hidden');
     document.querySelector('[data-notifikasi-panel]')?.classList.add('hidden');
@@ -154,19 +443,163 @@ document.addEventListener('click', (event) => {
     }
 });
 
-/* ===================== Toast ===================== */
-function tutupToast(toast) {
-    toast?.classList.add('animate-fade-in');
-    toast?.style.setProperty('transition', 'opacity .25s ease, transform .25s ease');
-    toast?.style.setProperty('opacity', '0');
-    toast?.style.setProperty('transform', 'translateX(12px)');
-    setTimeout(() => toast?.remove(), 260);
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') {
+        return;
+    }
+
+    if (peekAktif) {
+        tutupPeek();
+    } else if (sidebarTerbuka()) {
+        tutupSidebar();
+    }
+
+    tutupDropdown();
+});
+
+/* ===================== Layar penuh (F) ===================== */
+const tombolLayarPenuh = document.querySelector('[data-layar-penuh]');
+
+function layarPenuhAktif() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
 }
 
+function segarkanTombolLayarPenuh() {
+    if (!tombolLayarPenuh) {
+        return;
+    }
+
+    const aktif = layarPenuhAktif();
+    const label = tombolLayarPenuh.querySelector('[data-layar-penuh-label]');
+    tombolLayarPenuh.setAttribute('aria-pressed', String(aktif));
+    tombolLayarPenuh.setAttribute('aria-label', aktif ? 'Keluar dari layar penuh (F)' : 'Masuk layar penuh (F)');
+    if (label) {
+        label.textContent = aktif ? 'Keluar layar penuh' : 'Layar penuh';
+    }
+
+    const ikonLama = tombolLayarPenuh.querySelector('svg');
+    const ikonBaru = document.createElement('i');
+    ikonBaru.setAttribute('data-lucide', aktif ? 'minimize' : 'maximize');
+    ikonBaru.className = 'layar-penuh-masuk size-[19px] transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3';
+    if (ikonLama) {
+        ikonLama.replaceWith(ikonBaru);
+    } else {
+        tombolLayarPenuh.prepend(ikonBaru);
+    }
+    window.renderLucide(tombolLayarPenuh);
+}
+
+async function ubahLayarPenuh() {
+    if (!tombolLayarPenuh) {
+        return;
+    }
+
+    try {
+        if (layarPenuhAktif()) {
+            await (document.exitFullscreen?.() ?? document.webkitExitFullscreen?.());
+        } else {
+            const elemen = document.documentElement;
+            await (elemen.requestFullscreen?.() ?? elemen.webkitRequestFullscreen?.());
+        }
+    } catch (error) {
+        console.error('Layar penuh gagal diubah:', error);
+    }
+}
+
+tombolLayarPenuh?.addEventListener('click', ubahLayarPenuh);
+document.addEventListener('fullscreenchange', segarkanTombolLayarPenuh);
+document.addEventListener('webkitfullscreenchange', segarkanTombolLayarPenuh);
+
+window.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 'f' || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.repeat) {
+        return;
+    }
+
+    const target = event.target;
+    const sedangMengetik = target instanceof HTMLElement
+        && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+    if (sedangMengetik || !tombolLayarPenuh) {
+        return;
+    }
+
+    event.preventDefault();
+    ubahLayarPenuh();
+});
+
+/* ===================== Toast (dengan progress bar) ===================== */
+const DURASI_TOAST = 5000;
+
+const PETA_TOAST = {
+    sukses: { icon: 'circle-check', kelas: 'border-emerald-200', ikonWarna: 'text-emerald-500', judulWarna: 'text-emerald-800', barWarna: 'bg-emerald-500' },
+    galat: { icon: 'circle-x', kelas: 'border-rose-200', ikonWarna: 'text-rose-500', judulWarna: 'text-rose-800', barWarna: 'bg-rose-500' },
+    peringatan: { icon: 'triangle-alert', kelas: 'border-amber-200', ikonWarna: 'text-amber-500', judulWarna: 'text-amber-800', barWarna: 'bg-amber-500' },
+    info: { icon: 'info', kelas: 'border-sky-200', ikonWarna: 'text-sky-500', judulWarna: 'text-sky-800', barWarna: 'bg-sky-500' },
+};
+
+function tutupToast(toast) {
+    if (!toast || toast.dataset.sedangTutup === '1') {
+        return;
+    }
+
+    toast.dataset.sedangTutup = '1';
+    toast.style.setProperty('transition', 'opacity .25s ease, transform .25s ease');
+    toast.style.setProperty('opacity', '0');
+    toast.style.setProperty('transform', 'translateX(12px)');
+    setTimeout(() => toast.remove(), 260);
+}
+
+function ikatToast(toast) {
+    const tombolTutup = toast.querySelector('[data-toast-tutup]');
+    const progress = toast.querySelector('[data-toast-progress]');
+    let cadangan = null;
+
+    const selesaikan = () => {
+        if (cadangan) {
+            clearTimeout(cadangan);
+            cadangan = null;
+        }
+        tutupToast(toast);
+    };
+
+    progress?.addEventListener('animationend', selesaikan, { once: true });
+    cadangan = setTimeout(selesaikan, DURASI_TOAST + 800);
+    tombolTutup?.addEventListener('click', selesaikan);
+}
+
+window.tampilkanToast = function tampilkanToast({ jenis = 'sukses', judul = '', pesan = '' } = {}) {
+    let stack = document.querySelector('.toast-stack');
+    if (!stack) {
+        stack = document.createElement('div');
+        stack.className = 'no-print toast-stack fixed right-4 top-4 z-[60] flex w-[calc(100vw-2rem)] max-w-[360px] flex-col gap-3 sm:right-6 sm:top-6';
+        stack.setAttribute('role', 'region');
+        stack.setAttribute('aria-label', 'Pemberitahuan');
+        document.body.appendChild(stack);
+    }
+
+    const gaya = PETA_TOAST[jenis] ?? PETA_TOAST.sukses;
+    const toast = document.createElement('div');
+    toast.setAttribute('data-toast', '');
+    toast.className = `animate-toast-in relative overflow-hidden rounded-xl border ${gaya.kelas} bg-white p-4 shadow-[0_14px_40px_rgba(15,40,35,.16)]`;
+    toast.innerHTML = `
+        <div class="flex items-start gap-3">
+            <span class="mt-0.5 shrink-0 ${gaya.ikonWarna}"><i data-lucide="${gaya.icon}" class="size-5"></i></span>
+            <div class="min-w-0 flex-1">
+                ${judul ? `<p class="text-[13px] font-semibold ${gaya.judulWarna}">${escapeHtml(judul)}</p>` : ''}
+                ${pesan ? `<p class="mt-0.5 text-[12px] leading-5 text-slate-500">${escapeHtml(pesan)}</p>` : ''}
+            </div>
+            <button type="button" data-toast-tutup class="shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" aria-label="Tutup pemberitahuan">
+                <i data-lucide="x" class="size-4"></i>
+            </button>
+        </div>
+        <span data-toast-progress class="toast-progress absolute inset-x-0 bottom-0 h-[3px] ${gaya.barWarna}"></span>`;
+
+    stack.appendChild(toast);
+    window.renderLucide?.(toast);
+    ikatToast(toast);
+};
+
 for (const toast of document.querySelectorAll('[data-toast]')) {
-    const tutup = toast.querySelector('[data-toast-tutup]');
-    tutup?.addEventListener('click', () => tutupToast(toast));
-    setTimeout(() => tutupToast(toast), 5200);
+    ikatToast(toast);
 }
 
 /* ===================== Modal konfirmasi ===================== */
@@ -174,8 +607,17 @@ const confirmModal = document.querySelector('[data-confirm-modal]');
 let confirmTarget = null;
 
 function tampilkanKonfirmasi({ judul, pesan, label, form }) {
-    if (!confirmModal) return;
+    if (!confirmModal) {
+        return;
+    }
     confirmTarget = form;
+
+    const ikon = confirmModal.querySelector('[data-confirm-ikon] i');
+    if (ikon) {
+        ikon.setAttribute('data-lucide', form?.dataset.confirmIkon || 'triangle-alert');
+        window.renderLucide(confirmModal);
+    }
+
     confirmModal.querySelector('[data-confirm-judul]').textContent = judul;
     confirmModal.querySelector('[data-confirm-pesan]').textContent = pesan;
     confirmModal.querySelector('[data-confirm-label]').textContent = label;
@@ -196,9 +638,10 @@ confirmModal?.querySelector('[data-confirm-overlay]')?.addEventListener('click',
 confirmModal?.querySelector('[data-confirm-ya]')?.addEventListener('click', () => {
     const form = confirmTarget;
     sembunyikanKonfirmasi();
-    if (!form) return;
+    if (!form) {
+        return;
+    }
 
-    // Tandai sudah dikonfirmasi lalu submit native agar benar-benar terkirim.
     form.dataset.confirmed = 'true';
 
     if (typeof form.requestSubmit === 'function') {
@@ -210,7 +653,9 @@ confirmModal?.querySelector('[data-confirm-ya]')?.addEventListener('click', () =
 
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (!form.matches('[data-confirm]') || form.dataset.confirmed === 'true') return;
+    if (!form.matches('[data-confirm]') || form.dataset.confirmed === 'true') {
+        return;
+    }
 
     event.preventDefault();
     tampilkanKonfirmasi({
@@ -228,7 +673,14 @@ const notifBadge = document.querySelector('[data-notifikasi-badge]');
 const notifDaftar = document.querySelector('[data-notifikasi-daftar]');
 
 function setBadge(jumlah) {
-    if (!notifBadge) return;
+    if (notifTrigger) {
+        notifTrigger.dataset.unread = jumlah > 0 ? '1' : '0';
+    }
+
+    if (!notifBadge) {
+        return;
+    }
+
     if (jumlah > 0) {
         notifBadge.textContent = jumlah > 99 ? '99+' : String(jumlah);
         notifBadge.classList.remove('hidden');
@@ -239,8 +691,24 @@ function setBadge(jumlah) {
     }
 }
 
+function ikonNotifikasi(jenis) {
+    const peta = {
+        kunjungan_baru: 'user-plus',
+        status_antrean: 'clipboard-list',
+        resep_difinalisasi: 'pill',
+        tindak_lanjut_obat: 'package-check',
+        penyerahan_obat: 'package-check',
+        stok_obat_menipis: 'package',
+        administratif: 'settings',
+    };
+
+    return peta[jenis] ?? 'bell';
+}
+
 function renderNotifikasi(data) {
-    if (!notifDaftar) return;
+    if (!notifDaftar) {
+        return;
+    }
     setBadge(data.belum_dibaca);
 
     if (!data.notifikasi.length) {
@@ -251,6 +719,7 @@ function renderNotifikasi(data) {
                 <p class="mt-1 text-[11px] text-slate-400">Pemberitahuan akan muncul di sini.</p>
             </div>`;
         window.renderLucide(notifDaftar);
+
         return;
     }
 
@@ -270,24 +739,6 @@ function renderNotifikasi(data) {
     window.renderLucide(notifDaftar);
 }
 
-function ikonNotifikasi(jenis) {
-    const peta = {
-        kunjungan_baru: 'user-plus',
-        status_antrean: 'clipboard-list',
-        resep_difinalisasi: 'pill',
-        tindak_lanjut_obat: 'package-check',
-        penyerahan_obat: 'package-check',
-        administratif: 'settings',
-    };
-    return peta[jenis] ?? 'bell';
-}
-
-function escapeHtml(value) {
-    const div = document.createElement('div');
-    div.textContent = value ?? '';
-    return div.innerHTML;
-}
-
 async function muatNotifikasi() {
     try {
         const { data } = await window.axios.get('/notifikasi');
@@ -302,12 +753,16 @@ notifTrigger?.addEventListener('click', () => {
     document.querySelector('[data-profile-dropdown]')?.classList.add('hidden');
     notifPanel.classList.toggle('hidden');
     notifTrigger.setAttribute('aria-expanded', String(!terbuka));
-    if (!terbuka) muatNotifikasi();
+    if (!terbuka) {
+        muatNotifikasi();
+    }
 });
 
 notifDaftar?.addEventListener('click', async (event) => {
     const item = event.target.closest('[data-notifikasi-item]');
-    if (!item) return;
+    if (!item) {
+        return;
+    }
 
     const id = item.dataset.notifikasiItem;
     try {
@@ -317,7 +772,9 @@ notifDaftar?.addEventListener('click', async (event) => {
     }
 
     const tautan = item.dataset.tautan;
-    if (tautan) window.location.assign(tautan);
+    if (tautan) {
+        window.location.assign(tautan);
+    }
 });
 
 document.querySelector('[data-notifikasi-tandai-semua]')?.addEventListener('click', async () => {
@@ -330,359 +787,23 @@ document.querySelector('[data-notifikasi-tandai-semua]')?.addEventListener('clic
 });
 
 if (notifTrigger) {
-    muatNotifikasi();
-    setInterval(muatNotifikasi, 20000);
-}
+    let jumlahSebelumnya = null;
 
-/* ===================== Autocomplete pasien ===================== */
-const pasienCari = document.querySelector('[data-pasien-cari]');
-if (pasienCari) {
-    const input = pasienCari.querySelector('input[type="search"]');
-    const hasil = pasienCari.querySelector('[data-pasien-hasil]');
-    const tersimpan = pasienCari.querySelector('input[type="hidden"]');
-    const tampil = pasienCari.querySelector('[data-pasien-terpilih]');
-    const batal = pasienCari.querySelector('[data-pasien-batal]');
-    let timer;
-
-    input?.addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(async () => {
-            const q = input.value.trim();
-            if (q.length < 2) {
-                hasil.innerHTML = '';
-                hasil.classList.add('hidden');
-                return;
+    const notifKontainer = document.querySelector('[data-notifikasi]');
+    const desktopNotif = inisialisasiNotifikasiDesktop({
+        kontainer: notifKontainer,
+        onUnreadBerubah: (jumlah) => {
+            setBadge(jumlah);
+            if (jumlahSebelumnya !== null && jumlah !== jumlahSebelumnya && notifPanel && !notifPanel.classList.contains('hidden')) {
+                muatNotifikasi();
             }
-            try {
-                const { data } = await window.axios.get('/pasien/cari', { params: { q } });
-                hasil.innerHTML = data.hasil.length
-                    ? data.hasil.map((p) => `
-                        <button type="button" data-id="${p.id}" data-nama="${escapeHtml(p.nama)}" data-rm="${escapeHtml(p.nomor_rekam_medis)}" class="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50">
-                            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-solid text-white"><i data-lucide="user-round" class="size-4"></i></span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate text-[12px] font-semibold text-slate-700">${escapeHtml(p.nama)}</span>
-                                <span class="mt-0.5 block text-[10.5px] text-slate-400">${escapeHtml(p.nomor_rekam_medis)}${p.jenis_kelamin ? ' · ' + escapeHtml(p.jenis_kelamin) : ''}</span>
-                            </span>
-                        </button>`).join('')
-                    : '<p class="px-4 py-3 text-[11.5px] text-slate-400">Tidak ditemukan. <a href="' + (pasienCari.dataset.tambahUrl ?? '#') + '" class="font-semibold text-teal-700 hover:underline">Daftarkan pasien baru</a></p>';
-                hasil.classList.remove('hidden');
-                window.renderLucide(hasil);
-            } catch {
-                // Abaikan.
-            }
-        }, 250);
+            jumlahSebelumnya = jumlah;
+        },
     });
 
-    hasil?.addEventListener('click', (event) => {
-        const tombol = event.target.closest('[data-id]');
-        if (!tombol) return;
-        tersimpan.value = tombol.dataset.id;
-        tampil.classList.remove('hidden');
-        tampil.querySelector('[data-nama]').textContent = tombol.dataset.nama;
-        tampil.querySelector('[data-rm]').textContent = tombol.dataset.rm;
-        input.value = tombol.dataset.nama;
-        hasil.classList.add('hidden');
+    notifTrigger.addEventListener('click', () => {
+        desktopNotif?.perbaruiUiIzin?.();
     });
-
-    batal?.addEventListener('click', () => {
-        tersimpan.value = '';
-        tampil.classList.add('hidden');
-        input.value = '';
-        hasil.innerHTML = '';
-        hasil.classList.add('hidden');
-    });
-}
-
-/* ===================== Repeater dinamis ===================== */
-function indeksUlang(kontainer) {
-    const prefix = kontainer.dataset.repeaterPrefix;
-    kontainer.querySelectorAll('[data-repeater-row]').forEach((baris, indeks) => {
-        baris.querySelectorAll('[data-repeater-field]').forEach((field) => {
-            const nama = field.dataset.repeaterField;
-            field.setAttribute('name', `${prefix}[${indeks}][${nama}]`);
-        });
-    });
-}
-
-for (const kontainer of document.querySelectorAll('[data-repeater]')) {
-    const templat = kontainer.querySelector('template');
-    const tambah = kontainer.querySelector('[data-repeater-tambah]');
-
-    tambah?.addEventListener('click', () => {
-        if (!templat) return;
-        const klon = templat.content.firstElementChild.cloneNode(true);
-        kontainer.querySelector('[data-repeater-daftar]')?.appendChild(klon);
-        window.renderLucide(klon);
-        indeksUlang(kontainer);
-    });
-
-    kontainer.addEventListener('click', (event) => {
-        const hapus = event.target.closest('[data-repeater-hapus]');
-        if (!hapus) return;
-        hapus.closest('[data-repeater-row]')?.remove();
-        indeksUlang(kontainer);
-    });
-
-    indeksUlang(kontainer);
-}
-
-/* ===================== Grafik (Chart.js, dimuat sesuai kebutuhan) ===================== */
-const grafik = document.querySelector('[data-grafik-kunjungan]');
-if (grafik) {
-    (async () => {
-        const { default: Chart } = await import('chart.js/auto');
-        const label = JSON.parse(grafik.dataset.label ?? '[]');
-        const jumlah = JSON.parse(grafik.dataset.jumlah ?? '[]');
-
-        new Chart(grafik, {
-            type: 'bar',
-            data: {
-                labels: label,
-                datasets: [{
-                    label: 'Kunjungan',
-                    data: jumlah,
-                    backgroundColor: 'rgba(13, 92, 86, 0.85)',
-                    hoverBackgroundColor: '#0a4a45',
-                    borderRadius: 8,
-                    borderSkipped: false,
-                    maxBarThickness: 36,
-                }],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { displayColors: false },
-                },
-                scales: {
-                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef2f1' } },
-                    x: { grid: { display: false } },
-                },
-            },
-        });
-    })();
-}
-
-/* ===================== Cetak ===================== */
-for (const tombol of document.querySelectorAll('[data-cetak]')) {
-    tombol.addEventListener('click', () => window.print());
-}
-
-/* ===================== Panggilan antrean: ding + suara ===================== */
-let konteksAudio = null;
-
-function pastikanKonteksAudio() {
-    try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return null;
-        konteksAudio = konteksAudio || new AudioContextClass();
-        if (konteksAudio.state === 'suspended') konteksAudio.resume();
-        return konteksAudio;
-    } catch {
-        return null;
-    }
-}
-
-function bunyikanDing() {
-    const ctx = pastikanKonteksAudio();
-    if (!ctx) return;
-    const mulai = ctx.currentTime;
-    [880, 1174.66].forEach((frekuensi, urutan) => {
-        const osilator = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const t = mulai + urutan * 0.3;
-        osilator.type = 'sine';
-        osilator.frequency.value = frekuensi;
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-        osilator.connect(gain).connect(ctx.destination);
-        osilator.start(t);
-        osilator.stop(t + 0.55);
-    });
-}
-
-function pilihSuaraIndonesia() {
-    if (!('speechSynthesis' in window)) return null;
-    const daftar = window.speechSynthesis.getVoices() || [];
-    return daftar.find((suara) => (suara.lang || '').toLowerCase().startsWith('id')) ?? null;
-}
-
-function ucapkanTeks(teks) {
-    return new Promise((selesai) => {
-        if (!('speechSynthesis' in window)) {
-            selesai();
-            return;
-        }
-        const u = new SpeechSynthesisUtterance(teks);
-        u.lang = 'id-ID';
-        u.rate = 0.92;
-        u.pitch = 1;
-        const suara = pilihSuaraIndonesia();
-        if (suara) u.voice = suara;
-        u.onend = () => selesai();
-        u.onerror = () => selesai();
-        window.speechSynthesis.speak(u);
-    });
-}
-
-function tunggu(ms) {
-    return new Promise((selesai) => setTimeout(selesai, ms));
-}
-
-let sedangMemanggil = false;
-
-window.panggilAntrean = async function panggilAntrean(kode, dokter) {
-    if (sedangMemanggil) return;
-    sedangMemanggil = true;
-    try {
-        bunyikanDing();
-        await tunggu(820);
-        const kalimat = `Nomor Antrian ${kode}, silakan memasuki ruangan ${dokter ?? 'dr. Sumarwanto'}`;
-        await ucapkanTeks(kalimat);
-        await tunggu(900);
-        await ucapkanTeks(kalimat);
-    } finally {
-        sedangMemanggil = false;
-    }
-};
-
-if ('speechSynthesis' in window) {
-    window.speechSynthesis.onvoiceschanged = () => pilihSuaraIndonesia();
-}
-
-for (const tombol of document.querySelectorAll('[data-panggil-antrean]')) {
-    tombol.addEventListener('click', async () => {
-        if (tombol.dataset.sibuk === '1') return;
-        tombol.dataset.sibuk = '1';
-        tombol.disabled = true;
-
-        try {
-            const { data } = await window.axios.post(tombol.dataset.url);
-            await window.panggilAntrean(data.kode_antrean, data.nama_dokter);
-            window.location.reload();
-        } catch (error) {
-            tombol.dataset.sibuk = '0';
-            tombol.disabled = false;
-            window.alert(error?.response?.data?.message ?? 'Gagal memanggil pasien.');
-        }
-    });
-}
-
-/* ===================== Monitor TV antrean ===================== */
-const monitor = document.querySelector('[data-monitor-antrean]');
-if (monitor) {
-    const url = monitor.dataset.url;
-    const elemen = {
-        kode: monitor.querySelector('[data-monitor-kode]'),
-        nama: monitor.querySelector('[data-monitor-nama]'),
-        dokter: monitor.querySelector('[data-monitor-dokter]'),
-        label: monitor.querySelector('[data-monitor-label-aktif]'),
-        jam: monitor.querySelector('[data-monitor-jam]'),
-        tanggal: monitor.querySelector('[data-monitor-tanggal]'),
-        tombolAktifkan: monitor.querySelector('[data-monitor-aktifkan]'),
-        labelAktifkan: monitor.querySelector('[data-monitor-aktifkan-label]'),
-        tombolFullscreen: monitor.querySelector('[data-monitor-fullscreen]'),
-    };
-
-    const petaJumlah = { menunggu: 'menunggu', dipanggil: 'dipanggil', konsultasi: 'sedang_konsultasi', selesai: 'selesai' };
-    const petaDaftar = { menunggu: 'menunggu', dipanggil: 'dipanggil', konsultasi: 'sedang_konsultasi', selesai: 'selesai' };
-    const warnaBadge = {
-        menunggu: 'bg-amber-400/15 text-amber-200',
-        dipanggil: 'bg-sky-400/15 text-sky-200',
-        sedang_konsultasi: 'bg-emerald-400/15 text-emerald-200',
-        selesai: 'bg-slate-400/15 text-slate-200',
-    };
-
-    let terakhirId = null;
-    let suaraSiap = false;
-
-    function renderDaftar(kunci, daftar) {
-        const wadah = monitor.querySelector(`[data-monitor-daftar="${kunci}"]`);
-        if (!wadah) return;
-
-        if (!daftar || !daftar.length) {
-            wadah.innerHTML = '<p class="px-2 py-5 text-center text-[12px] text-teal-200/40">Belum ada antrean</p>';
-            return;
-        }
-
-        wadah.innerHTML = daftar.map((item) => `
-            <div class="flex items-center gap-3 rounded-xl bg-white/[.05] px-3 py-2.5 ring-1 ring-white/5">
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[12px] font-bold text-white">${escapeHtml(item.kode.replace('A-', ''))}</span>
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate text-[12.5px] font-semibold text-teal-50">${escapeHtml(item.nama)}</span>
-                    <span class="mt-0.5 block text-[10.5px] text-teal-200/50">${escapeHtml(item.kode)}</span>
-                </span>
-                <span class="rounded-md px-2 py-0.5 text-[10px] font-semibold ${warnaBadge[item.status] ?? 'bg-white/10 text-teal-100'}">${escapeHtml(item.status_label ?? '')}</span>
-            </div>`).join('');
-    }
-
-    function renderAktif(item) {
-        if (!elemen.kode) return;
-        if (!item) {
-            elemen.kode.textContent = 'A-000';
-            elemen.nama.textContent = '—';
-            elemen.dokter.textContent = 'dr. Sumarwanto';
-            if (elemen.label) elemen.label.textContent = 'Menunggu panggilan';
-            return;
-        }
-        elemen.kode.textContent = item.kode;
-        elemen.nama.textContent = item.nama;
-        elemen.dokter.textContent = item.dokter;
-        if (elemen.label) elemen.label.textContent = item.status === 'dipanggil' ? 'Sedang Dipanggil' : 'Sedang Konsultasi';
-    }
-
-    function renderSemua(data) {
-        if (elemen.jam) elemen.jam.textContent = data.jam;
-        if (elemen.tanggal) elemen.tanggal.textContent = data.tanggal;
-        renderAktif(data.aktif);
-
-        Object.entries(petaDaftar).forEach(([kunci, kunciData]) => renderDaftar(kunci, data.kelompok[kunciData]));
-        Object.entries(petaJumlah).forEach(([kunci, kunciData]) => {
-            const el = monitor.querySelector(`[data-monitor-jumlah="${kunci}"]`);
-            if (el) el.textContent = data.jumlah[kunciData] ?? 0;
-        });
-    }
-
-    async function muatMonitor() {
-        try {
-            const { data } = await window.axios.get(url);
-            renderSemua(data);
-
-            const item = data.aktif;
-            if (item && item.id !== terakhirId) {
-                terakhirId = item.id;
-                if (suaraSiap && item.status === 'dipanggil') {
-                    window.panggilAntrean(item.kode, item.dokter);
-                }
-            }
-        } catch {
-            // Pertahankan tampilan terakhir bila koneksi terputus.
-        }
-    }
-
-    elemen.tombolAktifkan?.addEventListener('click', async () => {
-        suaraSiap = true;
-        elemen.tombolAktifkan.classList.remove('bg-teal-solid');
-        elemen.tombolAktifkan.classList.add('bg-emerald-600');
-        if (elemen.labelAktifkan) elemen.labelAktifkan.textContent = 'Suara Aktif';
-        bunyikanDing();
-        await tunggu(700);
-        await ucapkanTeks('Suara panggilan antrean telah aktif.');
-        muatMonitor();
-    });
-
-    elemen.tombolFullscreen?.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen?.();
-        } else {
-            document.exitFullscreen?.();
-        }
-    });
-
-    muatMonitor();
-    setInterval(muatMonitor, 4000);
 }
 
 /* ===================== Jam & tanggal navbar ===================== */
@@ -711,3 +832,55 @@ if (elemenJam || elemenTanggal) {
     perbaruiWaktu();
     setInterval(perbaruiWaktu, 1000);
 }
+
+/* ===================== Mulai ===================== */
+(() => {
+    let tersimpan = null;
+    try {
+        tersimpan = window.localStorage.getItem(KUNCI_SIDEBAR);
+    } catch {
+        /* mode privat */
+    }
+
+    document.body.classList.toggle('sidebar-terbuka', layarDesktop() && tersimpan !== '0');
+    segarkanStateSidebar();
+    aturOverlaySidebar();
+})();
+
+window.renderLucide();
+
+segarkanMenuAktif();
+sinkronkanBreadcrumb();
+
+inisialisasiNavigasi({
+    sebelumGanti: bersihkanHalaman,
+    setelahGanti: () => {
+        try {
+            // Sidebar tidak disentuh: state hover/peek tetap seperti sebelum navigasi.
+            segarkanMenuAktif();
+            sinkronkanBreadcrumb();
+
+            if (!layarDesktop()) {
+                tutupSidebar();
+            }
+
+            muatHalaman();
+        } catch (kesalahan) {
+            console.error('Gagal menyiapkan fitur halaman:', kesalahan);
+        }
+    },
+});
+
+try {
+    muatHalaman();
+} catch (kesalahan) {
+    console.error('Gagal menyiapkan fitur halaman:', kesalahan);
+}
+
+// Presence global: satu heartbeat per sesi, tidak terikat pada halaman tertentu.
+inisialisasiPresence({ url: document.body.dataset.presenceUrl });
+
+// Transisi sidebar baru diaktifkan setelah paint pertama agar tidak berkedip.
+window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => document.documentElement.classList.remove('pra-muat'));
+});

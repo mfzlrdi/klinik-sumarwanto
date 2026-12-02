@@ -12,6 +12,7 @@ use App\Services\LayananNotifikasi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StatusKunjunganController extends Controller
 {
@@ -21,7 +22,59 @@ class StatusKunjunganController extends Controller
     {
         $this->authorize('panggil', $kunjungan);
 
-        return $this->ubahStatus($request, $kunjungan, StatusKunjungan::Dipanggil, 'Pasien dipanggil', 'Antrean '.$kunjungan->kodeAntrean().' telah dipanggil.');
+        $kunjungan->loadMissing('pasien');
+        $namaPasien = $kunjungan->pasien?->nama_lengkap;
+        $pesan = $namaPasien
+            ? 'Antrean '.$kunjungan->kodeAntrean().' ('.$namaPasien.') dipanggil.'
+            : 'Antrean '.$kunjungan->kodeAntrean().' dipanggil.';
+
+        return $this->ubahStatus($request, $kunjungan, StatusKunjungan::Dipanggil, 'Pasien dipanggil', $pesan);
+    }
+
+    public function panggilUlang(Request $request, Kunjungan $kunjungan): RedirectResponse|JsonResponse
+    {
+        $this->authorize('panggilUlang', $kunjungan);
+
+        abort_unless($kunjungan->status_kunjungan?->value === 'dipanggil', 422, 'Hanya antrean yang sedang dipanggil yang dapat dipanggil ulang.');
+
+        $kunjungan->forceFill(['dipanggil_pada' => now()])->save();
+        $kunjungan->loadMissing('pasien');
+
+        $namaPasien = $kunjungan->pasien?->nama_lengkap;
+        $pesan = $namaPasien
+            ? 'Antrean '.$kunjungan->kodeAntrean().' ('.$namaPasien.') dipanggil ulang.'
+            : 'Antrean '.$kunjungan->kodeAntrean().' dipanggil ulang.';
+
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Status, 'kunjungan', $kunjungan->id_kunjungan, ['aksi' => 'panggil_ulang']);
+
+        if ($request->expectsJson()) {
+            $kunjungan->loadMissing('dokter.pengguna');
+
+            return response()->json([
+                'ok' => true,
+                'kode_antrean' => $kunjungan->kodeAntrean(),
+                'status' => $kunjungan->status_kunjungan?->value,
+                'status_label' => $kunjungan->status_kunjungan?->label(),
+                'nama_dokter' => $this->namaDokter($kunjungan),
+                'dipanggil_pada' => $kunjungan->dipanggil_pada?->format('H:i'),
+                'pesan' => $pesan,
+            ]);
+        }
+
+        return back()->with('toast', ['jenis' => 'sukses', 'judul' => 'Panggilan ulang', 'pesan' => $pesan]);
+    }
+
+    public function kembalikan(Request $request, Kunjungan $kunjungan): RedirectResponse|JsonResponse
+    {
+        $this->authorize('kembalikan', $kunjungan);
+
+        abort_unless($kunjungan->status_kunjungan?->value === 'dipanggil', 422, 'Hanya antrean yang dipanggil yang dapat dikembalikan ke menunggu.');
+
+        $kunjungan->loadMissing('pasien');
+        $namaPasien = $kunjungan->pasien?->nama_lengkap;
+        $pesan = 'Antrean '.$kunjungan->kodeAntrean().($namaPasien ? ' ('.$namaPasien.')' : '').' dikembalikan ke daftar menunggu.';
+
+        return $this->ubahStatus($request, $kunjungan, StatusKunjungan::Menunggu, 'Antrean dikembalikan', $pesan);
     }
 
     public function mulaiKonsultasi(Request $request, Kunjungan $kunjungan): RedirectResponse|JsonResponse
@@ -53,29 +106,92 @@ class StatusKunjunganController extends Controller
             'alasan_pembatalan' => ['required', 'string', 'max:500'],
         ])['alasan_pembatalan'];
 
-        $kunjungan->forceFill([
-            'status_kunjungan' => StatusKunjungan::Dibatalkan->value,
-            'catatan_administratif' => $alasan,
-        ])->save();
+        $dari = '';
 
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Pembatalan, 'kunjungan', $kunjungan->id_kunjungan, ['alasan' => $alasan]);
+        $kunjungan = DB::transaction(function () use ($kunjungan, $alasan, &$dari): Kunjungan {
+            $terkunci = Kunjungan::query()->whereKey($kunjungan->getKey())->lockForUpdate()->firstOrFail();
+            $dari = $terkunci->status_kunjungan?->value ?? 'menunggu';
 
-        $this->beriTahuResepsionis('Pendaftaran dibatalkan', 'Kunjungan antrean '.$kunjungan->kodeAntrean().' telah dibatalkan.');
+            abort_unless(
+                StatusKunjungan::bolehTransisi($dari, StatusKunjungan::Dibatalkan->value),
+                422,
+                'Kunjungan yang sudah selesai atau dibatalkan tidak dapat dibatalkan.'
+            );
+
+            $terkunci->forceFill([
+                'status_kunjungan' => StatusKunjungan::Dibatalkan->value,
+                'catatan_administratif' => $alasan,
+            ])->save();
+
+            return $terkunci;
+        });
+
+        $kunjungan->loadMissing('pasien');
+        $namaPasien = $kunjungan->pasien?->nama_lengkap;
+        $pesan = 'Antrean '.$kunjungan->kodeAntrean().($namaPasien ? ' ('.$namaPasien.')' : '').' dibatalkan.';
+
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Pembatalan, 'kunjungan', $kunjungan->id_kunjungan, [
+            'dari' => $dari,
+            'ke' => StatusKunjungan::Dibatalkan->value,
+            'alasan' => $alasan,
+        ]);
+
+        $this->beriTahuResepsionis('Pendaftaran dibatalkan', $pesan);
 
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'status' => 'dibatalkan', 'pesan' => 'Pendaftaran dibatalkan.']);
+            return response()->json(['ok' => true, 'status' => 'dibatalkan', 'pesan' => $pesan]);
         }
 
-        return back()->with('toast', ['jenis' => 'peringatan', 'judul' => 'Kunjungan dibatalkan', 'pesan' => 'Pendaftaran telah dibatalkan.']);
+        return back()->with('toast', ['jenis' => 'peringatan', 'judul' => 'Kunjungan dibatalkan', 'pesan' => $pesan]);
     }
 
     private function ubahStatus(Request $request, Kunjungan $kunjungan, StatusKunjungan $target, string $judul, string $pesan): RedirectResponse|JsonResponse
     {
-        $dari = $kunjungan->status_kunjungan?->value ?? 'menunggu';
+        $dari = '';
 
-        abort_unless(StatusKunjungan::bolehTransisi($dari, $target->value), 422, 'Transisi status tidak sah.');
+        $kunjungan = DB::transaction(function () use ($kunjungan, $target, &$dari): Kunjungan {
+            $terkunci = Kunjungan::query()->whereKey($kunjungan->getKey())->lockForUpdate()->firstOrFail();
+            $dari = $terkunci->status_kunjungan?->value ?? 'menunggu';
 
-        $kunjungan->forceFill(['status_kunjungan' => $target->value])->save();
+            abort_unless(StatusKunjungan::bolehTransisi($dari, $target->value), 422, 'Transisi status tidak sah.');
+
+            if ($target === StatusKunjungan::Dipanggil) {
+                $aktifLain = Kunjungan::query()
+                    ->whereDate('tanggal_kunjungan', $terkunci->tanggal_kunjungan ?? today())
+                    ->whereKeyNot($terkunci->getKey())
+                    ->whereIn('status_kunjungan', [StatusKunjungan::Dipanggil->value, StatusKunjungan::SedangKonsultasi->value])
+                    ->lockForUpdate()
+                    ->first();
+
+                abort_if(
+                    $aktifLain !== null,
+                    422,
+                    'Antrean '.$aktifLain?->kodeAntrean().' masih aktif dipanggil atau sedang konsultasi. Selesaikan atau kembalikan terlebih dahulu.'
+                );
+            }
+
+            $atribut = ['status_kunjungan' => $target->value];
+
+            if ($target === StatusKunjungan::Dipanggil) {
+                $atribut['dipanggil_pada'] = now();
+            }
+
+            if ($target === StatusKunjungan::SedangKonsultasi) {
+                $atribut['mulai_konsultasi_pada'] = now();
+            }
+
+            if ($target === StatusKunjungan::Selesai) {
+                $atribut['selesai_pada'] = now();
+            }
+
+            if ($target === StatusKunjungan::Menunggu) {
+                $atribut['dipanggil_pada'] = null;
+            }
+
+            $terkunci->forceFill($atribut)->save();
+
+            return $terkunci;
+        });
 
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Status, 'kunjungan', $kunjungan->id_kunjungan, ['dari' => $dari, 'ke' => $target->value]);
 
@@ -91,6 +207,7 @@ class StatusKunjunganController extends Controller
                 'status' => $target->value,
                 'status_label' => $target->label(),
                 'nama_dokter' => $this->namaDokter($kunjungan),
+                'dipanggil_pada' => $kunjungan->dipanggil_pada?->format('H:i'),
                 'pesan' => $pesan,
             ]);
         }

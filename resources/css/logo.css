@@ -1,0 +1,83 @@
+/* ====== Animasi ikon logo (berbeda untuk setiap ikon) ====== */
+@keyframes logo-ecg {
+    from { stroke-dashoffset: 160; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes logo-beat {
+    0%, 100% { transform: scale(1); }
+    16% { transform: scale(1.16); }
+    32% { transform: scale(1); }
+    48% { transform: scale(1.1); }
+    64% { transform: scale(1); }
+}
+
+@keyframes logo-swing {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+}
+
+@keyframes logo-breathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-2px) scale(1.05); }
+}
+
+@keyframes logo-wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(-8deg); }
+    30% { transform: rotate(8deg); }
+    45% { transform: rotate(-5deg); }
+    60% { transform: rotate(5deg); }
+    75% { transform: rotate(0deg); }
+}
+
+@keyframes logo-shield {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(129, 199, 168, 0)); }
+    50% { transform: scale(1.08); filter: drop-shadow(0 0 6px rgba(129, 199, 168, .55)); }
+}
+
+.logo-anim-ecg path,
+.logo-anim-ecg line,
+.logo-anim-ecg polyline {
+    stroke-dasharray: 160;
+    animation: logo-ecg 2.6s linear infinite;
+}
+
+.logo-anim-beat {
+    transform-origin: center;
+    animation: logo-beat 1.9s ease-in-out infinite;
+}
+
+.logo-anim-swing {
+    transform-origin: top center;
+    animation: logo-swing 2.8s ease-in-out infinite;
+}
+
+.logo-anim-breathe {
+    transform-origin: center;
+    animation: logo-breathe 3.4s ease-in-out infinite;
+}
+
+.logo-anim-wiggle {
+    transform-origin: center;
+    animation: logo-wiggle 3s ease-in-out infinite;
+}
+
+.logo-anim-shield {
+    transform-origin: center;
+    animation: logo-shield 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-anim-ecg path,
+    .logo-anim-ecg line,
+    .logo-anim-ecg polyline,
+    .logo-anim-beat,
+    .logo-anim-swing,
+    .logo-anim-breathe,
+    .logo-anim-wiggle,
+    .logo-anim-shield {
+        animation: none;
+    }
+}

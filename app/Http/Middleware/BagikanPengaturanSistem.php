@@ -12,7 +12,7 @@ class BagikanPengaturanSistem
 {
     /**
      * Membagikan konfigurasi sistem ke seluruh view sekali per request
-     * agar sidebar, navbar, dan landing page konsisten.
+     * agar sidebar, halaman masuk, monitor antrean, dan dokumen cetak konsisten.
      */
     public function handle(Request $request, Closure $next): Response
     {

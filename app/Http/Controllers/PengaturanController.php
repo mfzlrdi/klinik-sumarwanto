@@ -33,13 +33,19 @@ class PengaturanController extends Controller
             'logo_ikon' => ['required', 'in:activity,stethoscope,heart-pulse,hospital,microscope,shield-plus'],
             'logo_nama' => ['required', 'string', 'max:60'],
             'logo_subjudul' => ['nullable', 'string', 'max:60'],
-            'tagline' => ['nullable', 'string', 'max:160'],
-            'deskripsi_singkat' => ['nullable', 'string', 'max:400'],
         ], [], [
             'nama_praktik' => 'nama praktik',
+            'alamat_praktik' => 'alamat praktik',
+            'nomor_telepon' => 'nomor telepon',
+            'jam_operasional' => 'jam operasional',
             'logo_ikon' => 'ikon logo',
             'logo_nama' => 'nama logo',
+            'logo_subjudul' => 'subjudul logo',
         ]);
+
+        $sebelum = collect(array_keys($data))
+            ->mapWithKeys(fn (string $nama): array => [$nama => (string) (PengaturanSistem::nilai($nama, '') ?? '')])
+            ->all();
 
         foreach ($data as $nama => $nilai) {
             PengaturanSistem::updateOrCreate(
@@ -48,7 +54,15 @@ class PengaturanController extends Controller
             );
         }
 
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Perbarui, 'pengaturan_sistem', 0);
+        $sesudah = collect($data)->map(fn (mixed $v): string => (string) ($v ?? ''))->all();
+
+        CatatanAktivitas::catat(
+            $request->user(),
+            JenisAktivitas::Perbarui,
+            'pengaturan_sistem',
+            0,
+            array_merge(['subjek' => 'Konfigurasi Praktik'], CatatanAktivitas::diff($sebelum, $sesudah)),
+        );
 
         return back()->with('toast', ['jenis' => 'sukses', 'judul' => 'Pengaturan tersimpan', 'pesan' => 'Perubahan konfigurasi sistem berhasil disimpan.']);
     }

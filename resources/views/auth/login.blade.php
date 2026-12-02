@@ -1,208 +1,244 @@
+@php
+    $ic =
+        'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"';
+    $adaError = $errors->any();
+    $logoIkon = $pengaturanSistem['logo_ikon'] ?? 'activity';
+    $logoNama = $pengaturanSistem['logo_nama'] ?? 'Praktik Dokter';
+    $logoSubjudul = $pengaturanSistem['logo_subjudul'] ?? 'dr. Sumarwanto';
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#153c3a">
-    <meta name="description" content="Masuk ke Sistem Informasi Administrasi Pelayanan Pasien Praktik Dokter dr. Sumarwanto.">
-    <title>Masuk · Praktik Dokter dr. Sumarwanto</title>
+    <meta name="theme-color" content="#0d5c56">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Masuk - {{ $logoNama }}</title>
+    <meta name="description" content="Masuk ke portal administrasi pelayanan pasien Praktik Dokter Umum dr. Sumarwanto.">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        :root {
-            font-family: 'DM Sans', 'Instrument Sans', sans-serif;
-        }
-
-        .login-canvas {
-            background-image: radial-gradient(#cddbd6 .72px, transparent .72px);
-            background-position: -5px -5px;
-            background-size: 21px 21px;
-        }
-
-        .form-control:focus {
-            outline: 3px solid rgba(52, 130, 114, .12);
-            border-color: #368474;
-        }
-
-        .brand-grid {
-            background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px);
-            background-size: 54px 54px;
-            mask-image: linear-gradient(135deg, rgba(0, 0, 0, .8), transparent 80%);
-        }
-
-        .login-enter {
-            animation: login-enter .45s ease-out both;
-        }
-
-        @keyframes login-enter {
-            from { opacity: 0; transform: translateY(9px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        input:-webkit-autofill,
-        input:-webkit-autofill:hover,
-        input:-webkit-autofill:focus {
-            -webkit-text-fill-color: #1d3431;
-            -webkit-box-shadow: 0 0 0 1000px white inset;
-            transition: background-color 5000s ease-in-out 0s;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-        }
-    </style>
+    <link rel="preload" as="image" href="{{ asset('images/dokter-clay-pasangan-1x.webp') }}"
+        imagesrcset="{{ asset('images/dokter-clay-pasangan-1x.webp') }} 1x, {{ asset('images/dokter-clay-pasangan.webp') }} 2x"
+        media="(min-width: 1024px)" fetchpriority="high">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    @vite(['resources/css/login.css', 'resources/js/login.js'])
 </head>
 
-<body class="min-h-screen bg-white text-slate-800 antialiased">
-    <div class="grid min-h-screen lg:grid-cols-[minmax(0,1.02fr)_minmax(480px,.98fr)]">
-        <aside class="relative hidden min-h-screen flex-col overflow-hidden bg-[#153c3a] px-12 py-10 text-white lg:flex xl:px-16">
-            <div class="brand-grid pointer-events-none absolute inset-0"></div>
-            <div class="pointer-events-none absolute -right-32 top-[34%] h-[34rem] w-[34rem] rounded-full border border-white/[.075]"></div>
-            <div class="pointer-events-none absolute -right-[4.5rem] top-[40%] h-[22rem] w-[22rem] rounded-full border border-white/[.08]"></div>
-            <div class="pointer-events-none absolute -right-2 top-[47%] h-[10rem] w-[10rem] rounded-full border border-white/[.12]"></div>
+<body class="bg-background font-sans text-foreground">
+    <main class="login-page lg:grid lg:grid-cols-[1.08fr_1fr]">
 
-            <a class="relative z-10 flex w-fit items-center gap-3.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href="{{ route('login') }}" aria-label="Praktik Dokter dr. Sumarwanto">
-                <span class="flex size-11 items-center justify-center rounded-[15px] border border-white/10 bg-white/[.09] text-emerald-100 shadow-sm">
-                    <i data-lucide="activity" class="size-[23px]"></i>
-                </span>
-                <span class="leading-tight">
-                    <span class="block text-sm font-semibold tracking-[.008em] text-white">Praktik dr. Sumarwanto</span>
-                    <span class="mt-1 block text-[11px] font-medium tracking-[.05em] text-teal-100/65">PRAKTIK DOKTER UMUM</span>
-                </span>
-            </a>
+        {{-- Panggung kiri: hero bergelombang di ponsel, panel claymorphism di desktop --}}
+        <section class="login-stage" aria-label="Informasi layanan">
+            <svg class="pointer-events-none absolute h-0 w-0" aria-hidden="true" focusable="false">
+                <defs>
+                    <clipPath id="login-clay-blob" clipPathUnits="objectBoundingBox">
+                        <path
+                            d="M0.07 0.03C0.18 0 0.34 0.015 0.48 0.008C0.62 0 0.76 0.005 0.86 0.03C0.95 0.055 0.985 0.11 0.975 0.17C0.965 0.225 1 0.265 0.985 0.33C0.97 0.395 0.945 0.425 0.965 0.49C0.985 0.555 0.955 0.6 0.975 0.665C0.995 0.73 0.965 0.775 0.94 0.82C0.915 0.865 0.9 0.92 0.84 0.945C0.78 0.97 0.72 0.945 0.65 0.965C0.58 0.985 0.52 1 0.44 0.985C0.36 0.97 0.32 0.935 0.25 0.95C0.18 0.965 0.12 0.99 0.07 0.955C0.02 0.92 0.04 0.85 0.025 0.78C0.01 0.71 0.035 0.665 0.015 0.6C-0.005 0.535 0.02 0.49 0.008 0.425C-0.004 0.36 0.02 0.315 0.01 0.25C0 0.185 0.025 0.14 0.015 0.09C0.01 0.06 0.04 0.045 0.07 0.03Z" />
+                    </clipPath>
+                </defs>
+            </svg>
+            <div class="login-clay-shell">
+                <div class="login-clay-panel">
 
-            <div class="relative z-10 my-auto -translate-y-5 py-16">
-                <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/[.12] bg-white/[.055] px-3.5 py-2 text-[11px] font-medium tracking-[.07em] text-[#c8e0d9]">
-                    <span class="size-1.5 rounded-full bg-[#81c7a8]"></span>
-                    PELAYANAN KESEHATAN PRIMER
-                </div>
-                <h1 class="max-w-[34rem] text-[42px] font-semibold leading-[1.17] tracking-[-.045em] xl:text-[49px]">
-                    Administrasi lebih teratur,<br>pelayanan terasa <span class="text-[#9bd2b3]">lebih dekat.</span>
-                </h1>
-                <p class="mt-5 max-w-[30rem] text-[14px] leading-[1.9] text-teal-50/65">
-                    Satu ruang kerja untuk pendaftaran, antrean, dan pelayanan pasien di Praktik Dokter Umum dr. Sumarwanto.
-                </p>
+                    <div class="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-white/10 blur-2xl"
+                        aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-teal-200/20 blur-3xl"
+                        aria-hidden="true"></div>
 
-                <div class="mt-11 grid max-w-[32rem] grid-cols-2 gap-3">
-                    <div class="rounded-2xl border border-white/[.11] bg-white/[.055] p-4.5 transition-colors hover:bg-white/[.085]">
-                        <span class="flex size-9 items-center justify-center rounded-xl bg-[#b4dfc0]/[.12] text-[#b4dfc0]"><i data-lucide="users" class="size-[17px]"></i></span>
-                        <h2 class="mt-4 text-[13px] font-semibold">Data pasien terpusat</h2>
-                        <p class="mt-1.5 text-[11.5px] leading-[1.75] text-teal-50/55">Informasi administrasi tersusun dalam satu tempat.</p>
+                    <header class="mt-8 relative z-[2] flex animate-rise items-center gap-3">
+                        <div
+                            class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-teal-700 shadow-[0_12px_24px_-12px_rgba(2,40,37,.7)]">
+                            <x-logo-ikon :ikon="$logoIkon" kelas="size-6" />
+                        </div>
+                        <div class="min-w-0">
+                            <p class="truncate font-bold">{{ $logoNama }}</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-100/80">
+                                {{ $logoSubjudul }}</p>
+                        </div>
+                    </header>
+
+                    <div class="relative z-[2] mt-7 max-w-md animate-rise lg:mt-12" style="animation-delay:.08s">
+                        <h1 class="login-headline">
+                            Administrasi lebih teratur, pelayanan terasa
+                            <span class="relative inline-block">lebih dekat.
+                                <svg class="absolute -bottom-2 left-0 w-full text-teal-200/80" viewBox="0 0 220 12"
+                                    fill="none" aria-hidden="true">
+                                    <path d="M3 8c40-5 80-6 120-4 35 2 65 3 94 1" stroke="currentColor" stroke-width="4"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </span>
+                        </h1>
+                        <p class="login-hero-sub">
+                            Satu ruang kerja untuk pendaftaran, antrean, pemeriksaan, dan riwayat pasien.
+                        </p>
                     </div>
-                    <div class="rounded-2xl border border-white/[.11] bg-white/[.055] p-4.5 transition-colors hover:bg-white/[.085]">
-                        <span class="flex size-9 items-center justify-center rounded-xl bg-[#b4dfc0]/[.12] text-[#b4dfc0]"><i data-lucide="clipboard-list" class="size-[17px]"></i></span>
-                        <h2 class="mt-4 text-[13px] font-semibold">Antrean lebih tertata</h2>
-                        <p class="mt-1.5 text-[11.5px] leading-[1.75] text-teal-50/55">Alur kunjungan yang lebih mudah dipantau bersama.</p>
-                    </div>
-                </div>
 
-                <div class="mt-10 flex items-center gap-3">
-                    <span class="flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[.075] text-[#b4dfc0]"><i data-lucide="shield-check" class="size-[17px]"></i></span>
-                    <div>
-                        <p class="text-[11.5px] font-medium text-white/90">Akses sesuai peran</p>
-                        <p class="mt-0.5 text-[10.5px] text-teal-50/50">Informasi terjaga untuk pengguna berwenang.</p>
+                    {{-- Gelombang panel tebal untuk tampilan ponsel --}}
+                    <div class="login-hero-waves" aria-hidden="true">
+                        <svg viewBox="0 0 480 140" preserveAspectRatio="none" focusable="false">
+                            <path class="login-wave login-wave--back"
+                                d="M-30 62C12 40 52 70 96 70C140 70 176 44 226 42C276 40 312 64 360 66C408 68 470 48 510 54L510 140L-30 140Z" />
+                            <path class="login-wave login-wave--mid"
+                                d="M-30 82C16 56 58 88 104 90C150 92 186 62 234 58C282 54 318 84 366 86C414 88 470 66 510 72L510 140L-30 140Z" />
+                            <path class="login-wave login-wave--front"
+                                d="M-30 100C18 74 62 96 110 104C158 112 196 82 244 78C292 74 330 100 378 102C426 104 470 86 510 92L510 140L-30 140Z" />
+                        </svg>
+                    </div>
+
+                    <div class="login-duo relative z-[2] mt-auto hidden pt-8 lg:block">
+                        <div class="relative mx-auto flex w-full max-w-[560px] items-end justify-center">
+                            <img src="{{ asset('images/dokter-clay-pasangan-1x.webp') }}"
+                                srcset="{{ asset('images/dokter-clay-pasangan-1x.webp') }} 1x, {{ asset('images/dokter-clay-pasangan.webp') }} 2x"
+                                alt="Ilustrasi dokter dan perawat dengan jas putih dan seragam teal" width="304"
+                                height="560" fetchpriority="high" decoding="async"
+                                class="relative z-10 w-auto animate-rise" style="animation-delay:.3s">
+                        </div>
+                    </div>
+
+                    <div
+                        class="animate-floaty absolute right-[7%] top-[22%] z-30 hidden w-max rounded-2xl bg-white px-3 py-2.5 text-slate-800 shadow-[0_16px_30px_-14px_rgba(2,40,37,.55)] ring-1 ring-teal-100 lg:block">
+                        <div class="flex items-center gap-2.5">
+                            <span class="grid h-8 w-8 place-items-center rounded-lg bg-teal-50 text-teal-700">
+                                <svg class="h-4 w-4" {!! $ic !!}>
+                                    <path d="M12 6v6l4 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20" />
+                                </svg>
+                            </span>
+                            <div class="leading-tight">
+                                <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Antrean aktif
+                                </p>
+                                <p class="mt-0.5 text-[12px] font-semibold"><span
+                                        class="text-teal-700">{{ $antreanAktif ?? '-' }}</span> · Sedang dilayani</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="animate-floaty absolute bottom-[14%] left-[7%] z-30 hidden w-max rounded-2xl bg-white px-3 py-2.5 text-slate-800 shadow-[0_16px_30px_-14px_rgba(2,40,37,.55)] ring-1 ring-teal-100 lg:block"
+                        style="animation-delay:1.4s">
+                        <div class="flex items-center gap-2.5">
+                            <span class="grid h-8 w-8 place-items-center rounded-lg bg-teal-50 text-teal-700">
+                                <svg class="h-4 w-4" {!! $ic !!}>
+                                    <path
+                                        d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+                                </svg>
+                            </span>
+                            <div class="leading-tight">
+                                <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Pasien hari ini</p>
+                                <p class="mt-0.5 text-[14px] font-bold text-teal-700">{{ $pasienHariIni ?? 0 }} <span
+                                        class="text-[10px] font-medium text-slate-400">pasien</span></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <div class="relative z-10 flex items-center justify-between border-t border-white/10 pt-5 text-[10.5px] text-teal-50/45">
-                <span>Praktik Dokter Umum · dr. Sumarwanto</span>
-                <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-[#81c7a8]"></span>Sistem operasional</span>
-            </div>
-        </aside>
+        {{-- Panel kanan: formulir --}}
+        <section class="login-form-panel">
+            <div class="login-form-inner">
+                <div id="login-card" data-has-error="{{ $adaError ? 1 : 0 }}" class="login-form-card">
 
-        <main class="login-canvas relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-8 sm:px-8">
-            <div class="pointer-events-none absolute inset-0 bg-white/[.78]"></div>
-            <div class="login-enter relative z-10 w-full max-w-[404px]">
-                <div class="mb-8 flex items-center gap-3.5 lg:hidden">
-                    <span class="flex size-11 items-center justify-center rounded-[15px] bg-[#1d514b] text-white shadow-sm shadow-[#153c3a]/15"><i data-lucide="activity" class="size-[22px]"></i></span>
-                    <span>
-                        <span class="block text-sm font-semibold tracking-[-.02em] text-[#173e3a]">Praktik dr. Sumarwanto</span>
-                        <span class="mt-1 block text-[10px] font-medium tracking-[.1em] text-[#648079]">PRAKTIK DOKTER UMUM</span>
-                    </span>
-                </div>
-
-                <section class="rounded-[22px] border border-[#e8eeeb] bg-white p-7 shadow-[0_18px_65px_rgba(33,74,62,.065)] sm:p-9">
-                    <div class="mb-7 flex size-[45px] items-center justify-center rounded-[14px] border border-[#e0efeb] bg-[#f1f8f6] text-[#318172]">
-                        <i data-lucide="heart-pulse" class="size-[21px]"></i>
-                    </div>
-                    <p class="text-[11px] font-semibold uppercase tracking-[.11em] text-[#458778]">PORTAL ADMINISTRASI KLINIK</p>
-                    <h1 class="mt-2.5 text-[27px] font-semibold tracking-[-.045em] text-[#19342f] sm:text-[29px]">Selamat datang</h1>
-                    <p class="mt-1.5 text-[13px] leading-6 text-[#72817d]">Masuk untuk melanjutkan pekerjaan Anda.</p>
-
-                    <div class="mt-7 grid grid-cols-2 rounded-[11px] border border-[#e8eeec] bg-[#f7f9f8] p-[3px]" role="tablist" aria-label="Pilih jenis akun">
-                        <button type="button" data-login-tab="dokter" data-login-url="{{ route('login') }}" role="tab" aria-selected="{{ $akun === 'dokter' ? 'true' : 'false' }}" class="rounded-[8px] px-3 py-[10px] text-[12px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#388477] {{ $akun === 'dokter' ? 'bg-white text-[#275e55] shadow-[0_1px_4px_rgba(35,66,56,.12)]' : 'text-[#798781] hover:text-[#315e55]' }}">
-                            <span class="inline-flex items-center justify-center gap-2"><i data-lucide="stethoscope" class="size-[15px]"></i>Dokter / Admin</span>
-                        </button>
-                        <button type="button" data-login-tab="resepsionis" data-login-url="{{ route('login') }}" role="tab" aria-selected="{{ $akun === 'resepsionis' ? 'true' : 'false' }}" class="rounded-[8px] px-3 py-[10px] text-[12px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#388477] {{ $akun === 'resepsionis' ? 'bg-white text-[#275e55] shadow-[0_1px_4px_rgba(35,66,56,.12)]' : 'text-[#798781] hover:text-[#315e55]' }}">
-                            <span class="inline-flex items-center justify-center gap-2"><i data-lucide="users" class="size-[15px]"></i>Resepsionis</span>
-                        </button>
-                    </div>
+                    <p class="mt-8 text-[12px] font-bold uppercase tracking-[0.22em] text-primary">Portal Administrasi Klinik</p>
+                    <h2 class="mt-2 text-[1.75rem] font-extrabold tracking-tight sm:text-3xl"><span
+                            id="greeting">Selamat datang</span></h2>
+                    <p class="mt-1.5 text-sm leading-6 text-muted-foreground">Masuk untuk melanjutkan ke ruang kerja
+                        Anda. Sistem akan mengarahkan sesuai peran akun.</p>
 
                     @if (session('status'))
-                        <div role="status" class="mt-5 flex items-start gap-2.5 rounded-[10px] border border-[#d8eae1] bg-[#f1f8f4] px-3.5 py-3 text-[12px] leading-5 text-[#3e7259]">
-                            <i data-lucide="check" class="mt-0.5 size-4 shrink-0"></i>{{ session('status') }}
-                        </div>
+                        <p class="mt-5 rounded-xl bg-secondary px-3.5 py-2.5 text-sm font-medium text-primary"
+                            role="status">{{ session('status') }}</p>
                     @endif
 
-                    @if ($errors->has('alamat_email') && !old('alamat_email'))
-                        <div role="alert" class="mt-5 flex items-start gap-2.5 rounded-[10px] border border-[#f0dedd] bg-[#fff8f7] px-3.5 py-3 text-[12px] leading-5 text-[#a44f4a]">
-                            <i data-lucide="shield-check" class="mt-0.5 size-4 shrink-0"></i>{{ $errors->first('alamat_email') }}
-                        </div>
-                    @endif
-
-                    <form class="mt-6 space-y-[18px]" action="{{ route('login.store') }}" method="POST" novalidate>
+                    <form id="login-form" method="POST" action="{{ route('login.store') }}" novalidate
+                        class="mt-7 space-y-5">
                         @csrf
+
                         <div>
-                            <label for="alamat_email" class="mb-2 block text-[12px] font-semibold text-[#334541]">Alamat email</label>
-                            <div class="relative">
-                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8e9c97]"><i data-lucide="user-round" class="size-[17px]"></i></span>
-                                <input id="alamat_email" name="alamat_email" type="email" value="{{ old('alamat_email', $akun === 'dokter' ? 'dokter@praktik.test' : 'resepsionis@praktik.test') }}" autocomplete="username" inputmode="email" required autofocus placeholder="nama@praktik.test" aria-describedby="email-bantuan email-error" @class(['form-control block w-full rounded-[10px] border bg-white py-[11px] pl-[41px] pr-3.5 text-[13px] text-[#233a35] placeholder:text-[#b4beb9]', 'border-[#dfe7e4]' => !$errors->has('alamat_email'), 'border-[#e2a9a4]' => $errors->has('alamat_email')])>
+                            <label for="email" class="field-label">Alamat email</label>
+                            <div class="field-wrap">
+                                <svg class="field-icon" {!! $ic !!}>
+                                    <path d="M4 4h16v16H4zM22 6l-10 7L2 6" />
+                                </svg>
+                                <input id="email" name="alamat_email" type="email" inputmode="email"
+                                    value="{{ old('alamat_email') }}" autocomplete="email" autocapitalize="none"
+                                    spellcheck="false" required autofocus placeholder="nama@praktik.test"
+                                    aria-describedby="email-error"
+                                    @if ($errors->has('alamat_email')) aria-invalid="true" @endif class="field-input">
+                                <svg id="email-ok"
+                                    class="absolute right-3.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-primary"
+                                    {!! $ic !!}>
+                                    <path d="M20 6 9 17l-5-5" />
+                                </svg>
                             </div>
-                            <p id="email-bantuan" class="mt-1.5 text-[10.5px] text-[#8a9792]">Gunakan alamat email akun praktik Anda.</p>
-                            @error('alamat_email')
-                                <p id="email-error" class="mt-1.5 text-[11px] text-[#b84d47]" role="alert">{{ $message }}</p>
-                            @enderror
+                            <p id="email-error" class="field-error" role="alert"
+                                @if (!$errors->has('alamat_email')) hidden @endif>{{ $errors->first('alamat_email') }}
+                            </p>
                         </div>
 
                         <div>
-                            <div class="mb-2 flex items-center justify-between gap-2">
-                                <label for="kata_sandi" class="text-[12px] font-semibold text-[#334541]">Kata sandi</label>
-                                <span class="text-[10.5px] font-medium text-[#368273]">Akses staf terdaftar</span>
+                            <div class="flex items-center justify-between gap-3">
+                                <label for="password" class="field-label">Kata sandi</label>
+                                @if (Route::has('password.request'))
+                                    <a href="{{ route('password.request') }}"
+                                        class="rounded text-xs font-semibold text-primary hover:underline">Lupa kata
+                                        sandi?</a>
+                                @endif
                             </div>
-                            <div data-password-toggle class="relative">
-                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8e9c97]"><i data-lucide="shield-check" class="size-[17px]"></i></span>
-                                <input id="kata_sandi" name="kata_sandi" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi" aria-describedby="sandi-error" @class(['form-control block w-full rounded-[10px] border bg-white py-[11px] pl-[41px] pr-11 text-[13px] text-[#233a35] placeholder:text-[#b4beb9]', 'border-[#dfe7e4]' => !$errors->has('kata_sandi'), 'border-[#e2a9a4]' => $errors->has('kata_sandi')])>
-                                <button type="button" data-password-toggle="kata_sandi" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[10px] text-[#84938e] transition-colors hover:text-[#317568] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#388477]"><i data-lucide="eye" class="size-[17px]"></i></button>
+                            <div class="field-wrap">
+                                <svg class="field-icon" {!! $ic !!}>
+                                    <path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" />
+                                </svg>
+                                <input id="password" name="kata_sandi" type="password"
+                                    autocomplete="current-password" required placeholder="Masukkan kata sandi"
+                                    aria-describedby="password-error caps"
+                                    @if ($errors->has('kata_sandi')) aria-invalid="true" @endif
+                                    class="field-input field-input--password">
+                                <button type="button" id="pw-toggle" class="field-toggle"
+                                    aria-label="Tampilkan kata sandi" aria-controls="password" aria-pressed="false">
+                                    <svg id="eye-open" class="h-4 w-4" {!! $ic !!}>
+                                        <path
+                                            d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6" />
+                                    </svg>
+                                    <svg id="eye-closed" class="hidden h-4 w-4" {!! $ic !!}>
+                                        <path
+                                            d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 22 12a14 14 0 0 1-2.2 3.2M6.6 6.6A14 14 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+                                    </svg>
+                                </button>
                             </div>
-                            @error('kata_sandi')
-                                <p id="sandi-error" class="mt-1.5 text-[11px] text-[#b84d47]" role="alert">{{ $message }}</p>
-                            @enderror
+                            <p id="caps" class="field-support" hidden aria-live="polite">
+                                <svg class="h-3.5 w-3.5 shrink-0" {!! $ic !!}>
+                                    <path d="M4 6h16v12H4zM7 10h10" />
+                                </svg>
+                                Caps Lock aktif — periksa huruf besar/kecil.
+                            </p>
+                            <p id="password-error" class="field-error" role="alert"
+                                @if (!$errors->has('kata_sandi')) hidden @endif>{{ $errors->first('kata_sandi') }}</p>
                         </div>
 
-                        <label for="ingat_saya" class="inline-flex cursor-pointer items-center gap-2.5 text-[11.5px] text-[#5f716b]">
-                            <input id="ingat_saya" name="ingat_saya" type="checkbox" value="1" @checked(old('ingat_saya')) class="size-[15px] rounded border-[#ccd8d3] accent-[#2d796c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#388477]">
+                        <label class="remember">
+                            <input type="checkbox" id="ingat_saya" name="ingat_saya" value="1"
+                                @checked(old('ingat_saya'))>
                             Ingat saya di perangkat ini
                         </label>
 
-                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#245f55] px-4 py-[12px] text-[12.5px] font-semibold text-white shadow-[0_3px_7px_rgba(33,85,72,.13)] transition-colors hover:bg-[#1b5047] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#347f71] active:bg-[#17483f]">
-                            Masuk ke aplikasi <i data-lucide="arrow-right" class="size-[16px]"></i>
+                        <button id="submit-btn" type="submit" class="btn-primary" data-loading="0">
+                            <span class="btn-idle inline-flex items-center gap-2">Masuk ke aplikasi
+                                <svg class="btn-arrow h-4 w-4" {!! $ic !!}>
+                                    <path d="M5 12h14M13 6l6 6-6 6" />
+                                </svg>
+                            </span>
+                            <span class="btn-loading"><span class="btn-spinner"></span>Memverifikasi…</span>
                         </button>
                     </form>
+                </div>
 
-                    <div class="mt-6 flex items-start gap-2.5 border-t border-[#eef1ef] pt-5 text-[10.5px] leading-[1.75] text-[#8b9792]">
-                        <i data-lucide="shield-check" class="mt-[1px] size-4 shrink-0 text-[#4e9884]"></i>
-                        <p>Akses dibatasi untuk tenaga praktik. Aktivitas akun tercatat untuk menjaga keamanan informasi.</p>
-                    </div>
-                </section>
-
-                <footer class="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[10.5px] leading-5 text-[#89958f]">
-                    <span>© {{ now()->year }} Praktik dr. Sumarwanto</span><span class="text-[#c0c9c5]">·</span><span>Sistem administrasi pelayanan pasien</span>
-                </footer>
+                <p class="login-copyright">© {{ date('Y') }} {{ $logoNama }} · Sistem administrasi pelayanan
+                    pasien</p>
             </div>
-        </main>
-    </div>
+        </section>
+    </main>
 </body>
 
 </html>

@@ -17,10 +17,35 @@
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <div class="space-y-4">
             <section class="rounded-2xl border border-slate-200 bg-white p-5">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Status kunjungan</h2>
-                    <x-status-kunjungan :status="$kunjungan->status_kunjungan" />
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <x-status-kunjungan :status="$kunjungan->status_kunjungan" />
+                        @if ($kunjungan->lewatHariBelumSelesai())
+                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10.5px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                                <i data-lucide="triangle-alert" class="size-3 shrink-0" aria-hidden="true"></i>
+                                Lewat Hari · Perlu Diselesaikan
+                            </span>
+                        @endif
+                    </div>
                 </div>
+
+                @if ($kunjungan->lewatHariBelumSelesai())
+                    <div class="mt-3 flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-[11.5px] leading-5 text-amber-800">
+                        <i data-lucide="clock" class="mt-0.5 size-4 shrink-0 text-amber-600"></i>
+                        <span>Konsultasi ini berasal dari tanggal {{ $kunjungan->tanggal_kunjungan?->translatedFormat('j F Y') }} dan tidak dibatalkan otomatis agar catatan medis tetap aman. Silakan selesaikan pemeriksaan.</span>
+                    </div>
+                @endif
+
+                @if ($kunjungan->status_kunjungan === \App\Enums\StatusKunjungan::Dibatalkan && $kunjungan->catatan_administratif)
+                    <div class="mt-3 flex items-start gap-2.5 rounded-xl border border-rose-200/80 bg-rose-50/70 px-3.5 py-2.5 text-[11.5px] leading-5 text-rose-800">
+                        <i data-lucide="info" class="mt-0.5 size-4 shrink-0 text-rose-600"></i>
+                        <div>
+                            <p class="font-semibold text-rose-900">{{ $kunjungan->dibatalkanOtomatis() ? 'Pembatalan Otomatis' : 'Alasan Pembatalan' }}</p>
+                            <p class="mt-0.5 whitespace-pre-line text-rose-700">{{ $kunjungan->catatan_administratif }}</p>
+                        </div>
+                    </div>
+                @endif
 
                 <div class="mt-4 flex flex-wrap gap-2">
                     @can('panggil', $kunjungan)
@@ -28,9 +53,22 @@
                             <button type="button" data-panggil-antrean data-url="{{ route('kunjungan.panggil', $kunjungan) }}" data-dokter="{{ $kunjungan->dokter?->pengguna?->nama_lengkap ?? 'dr. Sumarwanto' }}" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-3 py-2 text-[11.5px] font-semibold text-white hover:bg-teal-deep"><i data-lucide="phone-call" class="size-3.5"></i>Panggil</button>
                         @endif
                     @endcan
+                    @can('panggilUlang', $kunjungan)
+                        @if ($kunjungan->status_kunjungan?->value === 'dipanggil')
+                            <button type="button" data-panggil-antrean data-url="{{ route('kunjungan.panggil-ulang', $kunjungan) }}" data-dokter="{{ $kunjungan->dokter?->pengguna?->nama_lengkap ?? 'dr. Sumarwanto' }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50"><i data-lucide="megaphone" class="size-3.5"></i>Panggil Ulang</button>
+                        @endif
+                    @endcan
                     @can('mulaiKonsultasi', $kunjungan)
                         @if ($kunjungan->status_kunjungan?->value === 'dipanggil')
                             <form method="POST" action="{{ route('kunjungan.mulai-konsultasi', $kunjungan) }}">@csrf<input type="hidden" name="lanjut" value="1"><button class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-3 py-2 text-[11.5px] font-semibold text-white hover:bg-teal-deep"><i data-lucide="play" class="size-3.5"></i>Mulai Pemeriksaan</button></form>
+                        @endif
+                    @endcan
+                    @can('kembalikan', $kunjungan)
+                        @if ($kunjungan->status_kunjungan?->value === 'dipanggil')
+                            <form method="POST" action="{{ route('kunjungan.kembalikan', $kunjungan) }}" data-confirm data-confirm-title="Kembalikan antrean" data-confirm-message="Antrean {{ $kunjungan->kodeAntrean() }} akan kembali ke status menunggu. Lanjutkan?" data-confirm-label="Ya, kembalikan">
+                                @csrf
+                                <button class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50"><i data-lucide="undo-2" class="size-3.5"></i>Kembalikan</button>
+                            </form>
                         @endif
                     @endcan
                     @can('selesai', $kunjungan)
@@ -38,7 +76,7 @@
                             <form method="POST" action="{{ route('kunjungan.selesai', $kunjungan) }}" data-confirm data-confirm-title="Selesaikan kunjungan" data-confirm-message="Pastikan pemeriksaan telah selesai. Kunjungan akan ditandai selesai." data-confirm-label="Ya, selesaikan">@csrf<button class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-[11.5px] font-semibold text-white hover:bg-emerald-700"><i data-lucide="check-circle-2" class="size-3.5"></i>Selesaikan</button></form>
                         @endif
                     @endcan
-                    @if (($pengguna?->memilikiPeran('dokter', 'administrator') ?? false) && in_array($kunjungan->status_kunjungan?->value, ['dipanggil', 'sedang_konsultasi'], true))
+                    @if (($pengguna?->memilikiPeran('dokter', 'administrator') ?? false) && $kunjungan->status_kunjungan?->value === 'sedang_konsultasi')
                         <a href="{{ route('pemeriksaan.show', $kunjungan) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-[11.5px] font-semibold text-teal-700 hover:bg-teal-100"><i data-lucide="stethoscope" class="size-3.5"></i>Halaman Pemeriksaan</a>
                     @endif
                     @can('batalkan', $kunjungan)
@@ -48,6 +86,11 @@
                                 <input type="hidden" name="alasan_pembatalan" value="Dibatalkan oleh petugas.">
                                 <button class="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-[11.5px] font-semibold text-white hover:bg-rose-700"><i data-lucide="x-circle" class="size-3.5"></i>Batalkan</button>
                             </form>
+                        @endif
+                    @endcan
+                    @can('create', \App\Models\Kunjungan::class)
+                        @if ($kunjungan->status_kunjungan === \App\Enums\StatusKunjungan::Dibatalkan)
+                            <a href="{{ route('kunjungan.create', ['id_pasien' => $kunjungan->id_pasien]) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-3 py-2 text-[11.5px] font-semibold text-white hover:bg-teal-deep"><i data-lucide="user-plus" class="size-3.5"></i>Daftarkan Ulang Hari Ini</a>
                         @endif
                     @endcan
                 </div>

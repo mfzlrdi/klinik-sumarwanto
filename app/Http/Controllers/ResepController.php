@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\JenisAktivitas;
 use App\Enums\StatusResep;
+use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\Dokter;
 use App\Models\Kunjungan;
@@ -18,6 +19,8 @@ use Illuminate\View\View;
 
 class ResepController extends Controller
 {
+    use MengurutkanTabel;
+
     public function __construct(private LayananResep $layananResep) {}
 
     public function index(Request $request): View
@@ -28,9 +31,10 @@ class ResepController extends Controller
 
         $resep = Resep::query()
             ->with(['kunjungan.pasien', 'dokter.pengguna', 'rincianResep'])
-            ->when($status !== '', fn ($q) => $q->where('status_resep', $status))
-            ->latest('dibuat_pada')
-            ->paginate(15)
+            ->when($status !== '', fn ($q) => $q->where('status_resep', $status));
+
+        $resep = $this->urutkan($request, $resep, ['nomor_resep', 'dibuat_pada', 'status_resep'], 'dibuat_pada', 'desc')
+            ->paginate($this->perPage())
             ->withQueryString();
 
         return view('resep.index', ['resep' => $resep, 'status' => $status]);
@@ -69,14 +73,26 @@ class ResepController extends Controller
             return $resep;
         });
 
+        $peringatanStok = $this->peringatanStokResep($data['rincian']);
+
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Buat, 'resep', $resep->id_resep, ['nomor_resep' => $resep->nomor_resep]);
 
-        $tujuan = $request->string('konteks')->toString() === 'pemeriksaan'
-            ? route('pemeriksaan.show', $kunjungan)
+        $konteksPemeriksaan = $request->string('konteks')->toString() === 'pemeriksaan';
+        $tujuan = $konteksPemeriksaan
+            ? route('pemeriksaan.show', ['kunjungan' => $kunjungan, 'tab' => 'resep'])
             : route('resep.show', $resep);
 
-        return redirect($tujuan)
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Resep dibuat', 'pesan' => 'Resep disimpan sebagai draf dan dapat difinalisasi.']);
+        $toast = $peringatanStok !== null
+            ? ['jenis' => 'peringatan', 'judul' => 'Resep dibuat dengan catatan stok', 'pesan' => $peringatanStok]
+            : ['jenis' => 'sukses', 'judul' => 'Resep dibuat', 'pesan' => 'Resep disimpan sebagai draf dan dapat difinalisasi.'];
+
+        $respons = redirect($tujuan)->with('toast', $toast);
+
+        if ($peringatanStok !== null) {
+            $respons->with('peringatan_stok_resep', $peringatanStok);
+        }
+
+        return $konteksPemeriksaan ? $respons->with('active_tab', 'resep') : $respons;
     }
 
     public function show(Resep $resep): View
@@ -116,14 +132,26 @@ class ResepController extends Controller
             $this->simpanRincian($resep, $data['rincian']);
         });
 
+        $peringatanStok = $this->peringatanStokResep($data['rincian']);
+
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Perbarui, 'resep', $resep->id_resep);
 
-        $tujuan = $request->string('konteks')->toString() === 'pemeriksaan'
-            ? route('pemeriksaan.show', $resep->id_kunjungan)
+        $konteksPemeriksaan = $request->string('konteks')->toString() === 'pemeriksaan';
+        $tujuan = $konteksPemeriksaan
+            ? route('pemeriksaan.show', ['kunjungan' => $resep->id_kunjungan, 'tab' => 'resep'])
             : route('resep.show', $resep);
 
-        return redirect($tujuan)
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Resep diperbarui', 'pesan' => 'Perubahan resep berhasil disimpan.']);
+        $toast = $peringatanStok !== null
+            ? ['jenis' => 'peringatan', 'judul' => 'Resep diperbarui dengan catatan stok', 'pesan' => $peringatanStok]
+            : ['jenis' => 'sukses', 'judul' => 'Resep diperbarui', 'pesan' => 'Perubahan resep berhasil disimpan.'];
+
+        $respons = redirect($tujuan)->with('toast', $toast);
+
+        if ($peringatanStok !== null) {
+            $respons->with('peringatan_stok_resep', $peringatanStok);
+        }
+
+        return $konteksPemeriksaan ? $respons->with('active_tab', 'resep') : $respons;
     }
 
     public function finalisasi(Request $request, Resep $resep): RedirectResponse
@@ -136,7 +164,9 @@ class ResepController extends Controller
 
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Finalisasi, 'resep', $resep->id_resep, ['nomor_resep' => $resep->nomor_resep]);
 
-        return back()->with('toast', ['jenis' => 'sukses', 'judul' => 'Resep difinalisasi', 'pesan' => 'Resep telah disahkan dan tugas tindak lanjut obat dibuat.']);
+        return back()
+            ->with('active_tab', 'resep')
+            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Resep difinalisasi', 'pesan' => 'Resep telah disahkan dan tugas tindak lanjut obat dibuat.']);
     }
 
     public function batalkan(Request $request, Resep $resep): RedirectResponse
@@ -163,10 +193,13 @@ class ResepController extends Controller
         return view('resep.cetak', ['resep' => $resep]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function validasi(Request $request): array
     {
         return $request->validate([
-            'catatan_resep' => ['nullable', 'string'],
+            'catatan_resep' => ['nullable', 'string', 'max:2000'],
             'rincian' => ['required', 'array', 'min:1'],
             'rincian.*.id_obat' => ['required', 'integer', 'exists:obat,id_obat'],
             'rincian.*.dosis' => ['nullable', 'string', 'max:80'],
@@ -175,8 +208,24 @@ class ResepController extends Controller
             'rincian.*.lama_penggunaan_hari' => ['nullable', 'integer', 'min:1'],
             'rincian.*.jumlah_diresepkan' => ['required', 'integer', 'min:1'],
             'rincian.*.satuan_jumlah' => ['nullable', 'string', 'max:30'],
-            'rincian.*.petunjuk_penggunaan' => ['nullable', 'string'],
-        ], [], ['rincian' => 'rincian obat']);
+            'rincian.*.petunjuk_penggunaan' => ['nullable', 'string', 'max:500'],
+        ], [
+            'rincian.required' => 'Tambahkan minimal 1 obat sebelum menyimpan resep.',
+            'rincian.min' => 'Tambahkan minimal 1 obat sebelum menyimpan resep.',
+            'rincian.*.id_obat.required' => 'Obat wajib dipilih pada setiap baris resep.',
+            'rincian.*.id_obat.exists' => 'Obat yang dipilih tidak ditemukan di katalog.',
+            'rincian.*.jumlah_diresepkan.required' => 'Jumlah obat wajib diisi pada setiap baris resep.',
+            'rincian.*.jumlah_diresepkan.integer' => 'Jumlah obat harus berupa bilangan bulat.',
+            'rincian.*.jumlah_diresepkan.min' => 'Jumlah obat minimal 1.',
+            'rincian.*.lama_penggunaan_hari.integer' => 'Lama penggunaan harus berupa bilangan bulat.',
+            'rincian.*.lama_penggunaan_hari.min' => 'Lama penggunaan minimal 1 hari.',
+        ], [
+            'rincian' => 'rincian obat',
+            'rincian.*.id_obat' => 'obat',
+            'rincian.*.jumlah_diresepkan' => 'jumlah obat',
+            'rincian.*.lama_penggunaan_hari' => 'lama penggunaan',
+            'catatan_resep' => 'catatan resep',
+        ]);
     }
 
     private function simpanRincian(Resep $resep, array $daftar): void
@@ -203,5 +252,56 @@ class ResepController extends Controller
     private function dokterAktif(Request $request): ?int
     {
         return Dokter::query()->where('id_pengguna', $request->user()->id_pengguna)->value('id_dokter');
+    }
+
+    /**
+     * Susun pesan peringatan bila jumlah obat yang diresepkan melebihi stok katalog saat ini.
+     *
+     * @param  array<int, array<string, mixed>>  $daftar
+     */
+    private function peringatanStokResep(array $daftar): ?string
+    {
+        /** @var array<int, int> $totalPerObat */
+        $totalPerObat = [];
+
+        foreach ($daftar as $item) {
+            $idObat = (int) ($item['id_obat'] ?? 0);
+            $jumlah = (int) ($item['jumlah_diresepkan'] ?? 0);
+
+            if ($idObat <= 0 || $jumlah <= 0) {
+                continue;
+            }
+
+            $totalPerObat[$idObat] = ($totalPerObat[$idObat] ?? 0) + $jumlah;
+        }
+
+        if ($totalPerObat === []) {
+            return null;
+        }
+
+        $daftarObat = Obat::query()
+            ->whereIn('id_obat', array_keys($totalPerObat))
+            ->get()
+            ->keyBy('id_obat');
+
+        /** @var list<string> $melebihi */
+        $melebihi = [];
+
+        foreach ($totalPerObat as $idObat => $totalDiminta) {
+            $obat = $daftarObat->get($idObat);
+
+            if ($obat === null || $obat->stok >= $totalDiminta) {
+                continue;
+            }
+
+            $satuan = $obat->satuan_obat ?: 'unit';
+            $melebihi[] = "{$obat->namaLengkap()} (diminta: {$totalDiminta} {$satuan}, tersedia: {$obat->stok} {$satuan})";
+        }
+
+        if ($melebihi === []) {
+            return null;
+        }
+
+        return 'Stok klinik saat ini belum mencukupi untuk: '.implode('; ', $melebihi).'. Pertimbangkan untuk merujuk resep ke apotek luar saat tindak lanjut.';
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\JenisDiagnosa;
 use App\Enums\StatusKunjungan;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['id_pasien', 'id_dokter', 'tanggal_kunjungan', 'nomor_antrean', 'keluhan_awal', 'status_kunjungan', 'id_pengguna_pendaftar', 'catatan_administratif'])]
+#[Fillable(['id_pasien', 'id_dokter', 'tanggal_kunjungan', 'nomor_antrean', 'keluhan_awal', 'status_kunjungan', 'dipanggil_pada', 'mulai_konsultasi_pada', 'selesai_pada', 'id_pengguna_pendaftar', 'catatan_administratif'])]
 class Kunjungan extends Model
 {
     use HasFactory;
@@ -29,6 +30,9 @@ class Kunjungan extends Model
             'tanggal_kunjungan' => 'date',
             'nomor_antrean' => 'integer',
             'status_kunjungan' => StatusKunjungan::class,
+            'dipanggil_pada' => 'datetime',
+            'mulai_konsultasi_pada' => 'datetime',
+            'selesai_pada' => 'datetime',
         ];
     }
 
@@ -62,8 +66,27 @@ class Kunjungan extends Model
         return $this->hasMany(SuratKeteranganSakit::class, 'id_kunjungan');
     }
 
+    public function diagnosaUtama(): ?Diagnosa
+    {
+        return $this->rekamMedis?->diagnosa?->firstWhere('jenis_diagnosa', JenisDiagnosa::Utama)
+            ?? $this->rekamMedis?->diagnosa?->first();
+    }
+
     public function kodeAntrean(): string
     {
         return 'A-'.str_pad((string) $this->nomor_antrean, 3, '0', STR_PAD_LEFT);
+    }
+
+    public function lewatHariBelumSelesai(): bool
+    {
+        return $this->status_kunjungan === StatusKunjungan::SedangKonsultasi
+            && $this->tanggal_kunjungan !== null
+            && $this->tanggal_kunjungan->lt(today());
+    }
+
+    public function dibatalkanOtomatis(): bool
+    {
+        return $this->status_kunjungan === StatusKunjungan::Dibatalkan
+            && str_contains((string) $this->catatan_administratif, 'Dibatalkan otomatis');
     }
 }

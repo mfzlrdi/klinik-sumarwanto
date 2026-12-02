@@ -11,8 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['nama_lengkap', 'alamat_email', 'kata_sandi', 'status_aktif', 'token_ingatan', 'terakhir_masuk_pada'])]
+#[Fillable(['nama_lengkap', 'alamat_email', 'foto_profil', 'kata_sandi', 'status_aktif', 'token_ingatan', 'terakhir_masuk_pada', 'terakhir_aktif_pada'])]
 #[Hidden(['kata_sandi', 'token_ingatan'])]
 class Pengguna extends Authenticatable
 {
@@ -40,7 +41,20 @@ class Pengguna extends Authenticatable
             'kata_sandi' => 'hashed',
             'status_aktif' => 'boolean',
             'terakhir_masuk_pada' => 'datetime',
+            'terakhir_aktif_pada' => 'datetime',
         ];
+    }
+
+    /**
+     * Inisial nama untuk avatar cadangan saat foto tidak tersedia.
+     */
+    public function inisial(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->nama_lengkap)))
+            ->filter()
+            ->take(2)
+            ->map(fn (string $bagian): string => mb_strtoupper(mb_substr($bagian, 0, 1)))
+            ->implode('');
     }
 
     public function peran(): BelongsToMany
@@ -79,5 +93,18 @@ class Pengguna extends Authenticatable
             ->pluck('nama_peran')
             ->map(fn (string $nama): string => ucfirst($nama))
             ->implode(' · ');
+    }
+
+    public function urlFotoProfil(): ?string
+    {
+        if (! $this->foto_profil) {
+            return null;
+        }
+
+        if (! Storage::disk('public')->exists($this->foto_profil)) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->foto_profil);
     }
 }

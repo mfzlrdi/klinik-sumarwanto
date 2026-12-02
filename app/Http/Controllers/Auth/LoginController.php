@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\JenisAktivitas;
 use App\Http\Controllers\Controller;
+use App\Models\CatatanAktivitas;
+use App\Models\Kunjungan;
+use App\Services\LayananPresence;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,10 +17,20 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
-    public function create(Request $request): View
+    public function __construct(private LayananPresence $presence) {}
+
+    public function create(): View
     {
+        $hariIni = Kunjungan::query()->whereDate('tanggal_kunjungan', today());
+
+        $aktif = (clone $hariIni)
+            ->whereIn('status_kunjungan', ['dipanggil', 'sedang_konsultasi'])
+            ->orderByDesc('diperbarui_pada')
+            ->first();
+
         return view('auth.login', [
-            'akun' => $request->query('akun') === 'resepsionis' ? 'resepsionis' : 'dokter',
+            'antreanAktif' => $aktif?->kodeAntrean(),
+            'pasienHariIni' => (clone $hariIni)->count(),
         ]);
     }
 
@@ -57,11 +71,26 @@ class LoginController extends Controller
         $request->session()->regenerate();
         $request->user()->forceFill(['terakhir_masuk_pada' => now()])->save();
 
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Masuk, 'autentikasi', $request->user()->id_pengguna, [
+            'subjek' => $request->user()->nama_lengkap,
+        ]);
+
         return redirect()->intended(route('dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        $pengguna = $request->user();
+
+        if ($pengguna !== null) {
+            // Tandai offline seketika agar widget tim praktik tidak menunggu jendela online habis.
+            $this->presence->tandaiKeluar($pengguna);
+
+            CatatanAktivitas::catat($pengguna, JenisAktivitas::Keluar, 'autentikasi', $pengguna->id_pengguna, [
+                'subjek' => $pengguna->nama_lengkap,
+            ]);
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

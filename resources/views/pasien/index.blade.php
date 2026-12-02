@@ -31,29 +31,29 @@
                 <table class="w-full min-w-[680px] text-left">
                     <thead>
                         <tr class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
-                            <th class="px-5 py-3">No. RM</th>
-                            <th class="px-5 py-3">Nama Lengkap</th>
-                            <th class="px-5 py-3">Jenis Kelamin</th>
-                            <th class="px-5 py-3">Usia</th>
-                            <th class="px-5 py-3">Kunjungan</th>
+                            <x-sortable-th kunci="nomor_rekam_medis" label="No. RM" />
+                            <x-sortable-th kunci="nama_lengkap" label="Nama Lengkap" />
+                            <x-sortable-th kunci="jenis_kelamin" label="Jenis Kelamin" />
+                            <x-sortable-th kunci="tanggal_lahir" label="Usia" />
+                            <x-sortable-th kunci="kunjungan_count" label="Kunjungan" />
                             <th class="px-5 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50">
                         @foreach ($pasien as $item)
                             <tr class="transition-colors hover:bg-slate-50/60">
-                                <td class="px-5 py-3.5"><span class="rounded-md bg-teal-50 px-2 py-1 font-mono text-[11px] font-semibold text-teal-700">{{ $item->nomor_rekam_medis }}</span></td>
+                                <td class="px-5 py-3.5"><x-kode-rekam-medis :nomor="$item->nomor_rekam_medis" /></td>
                                 <td class="px-5 py-3.5">
-                                    <a href="{{ route('pasien.show', $item) }}" class="font-semibold text-slate-700 hover:text-teal-700 hover:underline">{{ $item->nama_lengkap }}</a>
+                                    <a href="{{ route('pasien.show', $item) }}" class="font-semibold text-slate-700 hover:text-teal-700 text-[13px] hover:underline">{{ $item->nama_lengkap }}</a>
                                 </td>
                                 <td class="px-5 py-3.5 text-[12px] text-slate-500">{{ $item->jenis_kelamin?->label() ?? '-' }}</td>
                                 <td class="px-5 py-3.5 text-[12px] text-slate-500">{{ $item->usia() !== null ? $item->usia().' thn' : '-' }}</td>
                                 <td class="px-5 py-3.5"><span class="text-[12px] font-medium text-slate-600">{{ $item->kunjungan_count }}</span></td>
                                 <td class="px-5 py-3.5">
                                     <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('pasien.show', $item) }}" class="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-teal-50 hover:text-teal-700" title="Lihat detail"><i data-lucide="eye" class="size-4"></i></a>
+                                        <x-aksi-tombol :href="route('pasien.show', $item)" ikon="eye" warna="sky" judul="Lihat detail" />
                                         @can('update', $item)
-                                            <a href="{{ route('pasien.edit', $item) }}" class="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-600" title="Edit"><i data-lucide="pencil" class="size-4"></i></a>
+                                            <x-aksi-tombol :href="route('pasien.edit', $item)" ikon="pencil" warna="amber" judul="Edit" />
                                         @endcan
                                     </div>
                                 </td>
@@ -62,7 +62,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="border-t border-slate-100 px-5 py-3.5">{{ $pasien->links() }}</div>
+            <x-pagination :paginator="$pasien" />
         @endif
     </section>
 @endsection

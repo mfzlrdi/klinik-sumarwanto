@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\JenisAktivitas;
+use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\Dokter;
 use App\Models\Pengguna;
@@ -13,11 +14,16 @@ use Illuminate\View\View;
 
 class DokterController extends Controller
 {
-    public function index(): View
+    use MengurutkanTabel;
+
+    public function index(Request $request): View
     {
         Gate::authorize('viewAny', Dokter::class);
 
-        $dokter = Dokter::query()->with('pengguna')->latest('dibuat_pada')->paginate(12);
+        $dokter = Dokter::query()->with('pengguna');
+        $dokter = $this->urutkan($request, $dokter, ['nomor_sip', 'nomor_telepon_profesional', 'status_aktif'], 'dibuat_pada', 'desc')
+            ->paginate($this->perPage())
+            ->withQueryString();
 
         return view('dokter.index', ['dokter' => $dokter]);
     }
@@ -28,6 +34,7 @@ class DokterController extends Controller
 
         $daftarPengguna = Pengguna::query()
             ->whereHas('peran', fn ($q) => $q->where('nama_peran', 'dokter'))
+            ->whereDoesntHave('dokter')
             ->get();
 
         return view('dokter.create', ['daftarPengguna' => $daftarPengguna]);
@@ -60,7 +67,10 @@ class DokterController extends Controller
 
         return view('dokter.edit', [
             'dokter' => $dokter->loadMissing('pengguna'),
-            'daftarPengguna' => Pengguna::query()->whereHas('peran', fn ($q) => $q->where('nama_peran', 'dokter'))->get(),
+            'daftarPengguna' => Pengguna::query()
+                ->whereHas('peran', fn ($q) => $q->where('nama_peran', 'dokter'))
+                ->where(fn ($q) => $q->whereDoesntHave('dokter')->orWhere('id_pengguna', $dokter->id_pengguna))
+                ->get(),
         ]);
     }
 

@@ -70,7 +70,8 @@ class SuratKeteranganSakitController extends Controller
 
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Hapus, 'surat_keterangan_sakit', $suratKeteranganSakit->id_surat_keterangan_sakit);
 
-        return redirect()->route('pemeriksaan.show', $idKunjungan)
+        return redirect()->route('pemeriksaan.show', ['kunjungan' => $idKunjungan, 'tab' => 'surat'])
+            ->with('active_tab', 'surat')
             ->with('toast', ['jenis' => 'sukses', 'judul' => 'Surat dihapus', 'pesan' => 'Surat keterangan sakit telah dihapus.']);
     }
 

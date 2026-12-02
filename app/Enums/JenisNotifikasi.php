@@ -9,6 +9,7 @@ enum JenisNotifikasi: string
     case ResepDifinalisasi = 'resep_difinalisasi';
     case TindakLanjutObat = 'tindak_lanjut_obat';
     case PenyerahanObat = 'penyerahan_obat';
+    case StokObatMenipis = 'stok_obat_menipis';
     case Administratif = 'administratif';
 
     public function label(): string
@@ -19,6 +20,7 @@ enum JenisNotifikasi: string
             self::ResepDifinalisasi => 'Resep Difinalisasi',
             self::TindakLanjutObat => 'Tindak Lanjut Obat',
             self::PenyerahanObat => 'Penyerahan Obat',
+            self::StokObatMenipis => 'Stok Obat Menipis',
             self::Administratif => 'Administratif',
         };
     }

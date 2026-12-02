@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\JenisAktivitas;
+use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\Pasien;
 use App\Models\RekamMedis;
@@ -15,6 +16,8 @@ use Illuminate\View\View;
 
 class PasienController extends Controller
 {
+    use MengurutkanTabel;
+
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', Pasien::class);
@@ -30,9 +33,10 @@ class PasienController extends Controller
                         ->orWhere('nomor_telepon', 'like', "%{$cari}%");
                 });
             })
-            ->withCount('kunjungan')
-            ->latest('diperbarui_pada')
-            ->paginate(10)
+            ->withCount('kunjungan');
+
+        $pasien = $this->urutkan($request, $pasien, ['nomor_rekam_medis', 'nama_lengkap', 'jenis_kelamin', 'tanggal_lahir', 'kunjungan_count'], 'diperbarui_pada', 'desc')
+            ->paginate($this->perPage())
             ->withQueryString();
 
         return view('pasien.index', ['pasien' => $pasien, 'cari' => $cari]);
@@ -49,7 +53,8 @@ class PasienController extends Controller
                 $query->where(function ($q) use ($cari): void {
                     $q->where('nama_lengkap', 'like', "%{$cari}%")
                         ->orWhere('nomor_rekam_medis', 'like', "%{$cari}%")
-                        ->orWhere('nomor_identitas', 'like', "%{$cari}%");
+                        ->orWhere('nomor_identitas', 'like', "%{$cari}%")
+                        ->orWhere('nomor_telepon', 'like', "%{$cari}%");
                 });
             })
             ->orderBy('nama_lengkap')
@@ -61,6 +66,10 @@ class PasienController extends Controller
                 'nomor_rekam_medis' => $p->nomor_rekam_medis,
                 'jenis_kelamin' => $p->jenis_kelamin?->label(),
                 'tanggal_lahir' => $p->tanggal_lahir?->format('d/m/Y'),
+                'usia' => $p->usia(),
+                'nomor_telepon' => $p->nomor_telepon,
+                'nomor_identitas' => $p->nomor_identitas,
+                'alamat' => $p->alamat,
             ]);
 
         return response()->json(['hasil' => $hasil]);
@@ -109,7 +118,7 @@ class PasienController extends Controller
         Gate::authorize('view', $pasien);
 
         $pasien->loadCount('kunjungan');
-        $riwayat = $pasien->kunjungan()->with('dokter.pengguna')->latest('tanggal_kunjungan')->latest('nomor_antrean')->limit(10)->get();
+        $riwayat = $pasien->kunjungan()->with(['dokter.pengguna', 'rekamMedis.dokter.pengguna'])->latest('tanggal_kunjungan')->latest('nomor_antrean')->limit(10)->get();
 
         return view('pasien.show', ['pasien' => $pasien, 'riwayat' => $riwayat]);
     }
@@ -129,7 +138,8 @@ class PasienController extends Controller
             ->with(['kunjungan.dokter.pengguna', 'diagnosa', 'tindakanMedis', 'resep'])
             ->whereHas('kunjungan', fn ($q) => $q->where('id_pasien', $pasien->id_pasien))
             ->latest('dibuat_pada')
-            ->paginate(10);
+            ->paginate($this->perPage())
+            ->withQueryString();
 
         return view('pasien.riwayat-medis', ['pasien' => $pasien, 'riwayat' => $riwayat]);
     }
@@ -155,9 +165,33 @@ class PasienController extends Controller
             'alamat_email' => 'alamat email',
         ]);
 
-        $pasien->update($data);
+        $sebelum = [
+            'nama_lengkap' => $pasien->nama_lengkap,
+            'nomor_identitas' => $pasien->nomor_identitas ?? '',
+            'tanggal_lahir' => $pasien->tanggal_lahir?->format('Y-m-d') ?? '',
+            'jenis_kelamin' => $pasien->jenis_kelamin?->value ?? '',
+            'nomor_telepon' => $pasien->nomor_telepon ?? '',
+            'alamat_email' => $pasien->alamat_email ?? '',
+            'alamat' => $pasien->alamat ?? '',
+        ];
 
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Perbarui, 'pasien', $pasien->id_pasien);
+        $pasien->update($data);
+        $pasien->refresh();
+
+        $diff = CatatanAktivitas::diff($sebelum, [
+            'nama_lengkap' => $pasien->nama_lengkap,
+            'nomor_identitas' => $pasien->nomor_identitas ?? '',
+            'tanggal_lahir' => $pasien->tanggal_lahir?->format('Y-m-d') ?? '',
+            'jenis_kelamin' => $pasien->jenis_kelamin?->value ?? '',
+            'nomor_telepon' => $pasien->nomor_telepon ?? '',
+            'alamat_email' => $pasien->alamat_email ?? '',
+            'alamat' => $pasien->alamat ?? '',
+        ]);
+
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Perbarui, 'pasien', $pasien->id_pasien, array_merge(
+            ['subjek' => "{$pasien->nama_lengkap} ({$pasien->nomor_rekam_medis})"],
+            $diff,
+        ));
 
         return redirect()->route('pasien.show', $pasien)
             ->with('toast', ['jenis' => 'sukses', 'judul' => 'Data diperbarui', 'pesan' => 'Perubahan data pasien berhasil disimpan.']);
@@ -167,9 +201,12 @@ class PasienController extends Controller
     {
         Gate::authorize('delete', $pasien);
 
+        $idPasien = $pasien->id_pasien;
+        $subjek = "{$pasien->nama_lengkap} ({$pasien->nomor_rekam_medis})";
+
         $pasien->delete();
 
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Hapus, 'pasien', $pasien->id_pasien);
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Hapus, 'pasien', $idPasien, ['subjek' => $subjek]);
 
         return redirect()->route('pasien.index')
             ->with('toast', ['jenis' => 'sukses', 'judul' => 'Pasien dihapus', 'pesan' => 'Data pasien telah dihapus dari sistem.']);

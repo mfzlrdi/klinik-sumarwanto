@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\AnalitikController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CatatanAktivitasController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokterController;
 use App\Http\Controllers\KunjunganController;
-use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\MonitorAntreanController;
 use App\Http\Controllers\NotifikasiController;
@@ -15,19 +15,22 @@ use App\Http\Controllers\PemenuhanResepController;
 use App\Http\Controllers\PemeriksaanController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\PresenceController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RekamMedisController;
 use App\Http\Controllers\ResepController;
 use App\Http\Controllers\StatusKunjunganController;
+use App\Http\Controllers\StokNotifikasiController;
 use App\Http\Controllers\SuratKeteranganSakitController;
+use App\Models\Pengguna;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/', LandingController::class)->name('beranda');
 
 // Monitor antrean untuk TV ruang tunggu (data disamarkan, tanpa data klinis).
 Route::get('/monitor-antrean', [MonitorAntreanController::class, 'index'])->name('antrean.monitor');
 Route::get('/monitor-antrean/data', [MonitorAntreanController::class, 'data'])->name('antrean.monitor.data');
 
 Route::middleware('guest')->group(function (): void {
+    Route::get('/', [LoginController::class, 'create'])->name('beranda');
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
 });
@@ -36,8 +39,23 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->middleware('role:dokter,resepsionis,administrator')->name('dashboard');
     Route::post('/keluar', [LoginController::class, 'destroy'])->name('logout');
 
+    // Presence: heartbeat ringan semua pengguna + polling status tim (khusus administrator).
+    // Kedua rute ini tidak dicatat ke breadcrumb maupun catatan aktivitas.
+    Route::post('/presence/heartbeat', [PresenceController::class, 'heartbeat'])
+        ->middleware('throttle:presence')
+        ->name('presence.heartbeat');
+    Route::get('/dashboard/tim-praktik', [PresenceController::class, 'timPraktik'])
+        ->middleware(['role:administrator', 'throttle:presence'])
+        ->name('dashboard.tim-praktik');
+
+    // Profil pengguna (semua peran): halaman data akun, keamanan, dan data profesi.
+    Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::post('/profil/validasi', [ProfilController::class, 'validasi'])->middleware('throttle:profil')->name('profil.validasi');
+
     // Notifikasi (poling ringan).
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/terbaru', [NotifikasiController::class, 'terbaru'])->name('notifikasi.terbaru');
     Route::post('/notifikasi/tandai-semua-dibaca', [NotifikasiController::class, 'tandaiSemuaDibaca'])->name('notifikasi.tandai-semua');
     Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'tandaiDibaca'])->name('notifikasi.baca');
 
@@ -63,7 +81,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/kunjungan/{kunjungan}/panggil', [StatusKunjunganController::class, 'panggil'])->middleware('role:dokter,administrator')->name('kunjungan.panggil');
     Route::post('/kunjungan/{kunjungan}/mulai-konsultasi', [StatusKunjunganController::class, 'mulaiKonsultasi'])->middleware('role:dokter,administrator')->name('kunjungan.mulai-konsultasi');
     Route::post('/kunjungan/{kunjungan}/selesai', [StatusKunjunganController::class, 'selesai'])->middleware('role:dokter,administrator')->name('kunjungan.selesai');
-    Route::post('/kunjungan/{kunjungan}/batalkan', [StatusKunjunganController::class, 'batalkan'])->middleware('role:resepsionis,administrator')->name('kunjungan.batalkan');
+    Route::post('/kunjungan/{kunjungan}/batalkan', [StatusKunjunganController::class, 'batalkan'])->middleware('role:dokter,resepsionis,administrator')->name('kunjungan.batalkan');
+    Route::post('/kunjungan/{kunjungan}/panggil-ulang', [StatusKunjunganController::class, 'panggilUlang'])->middleware('role:dokter,administrator')->name('kunjungan.panggil-ulang');
+    Route::post('/kunjungan/{kunjungan}/kembalikan', [StatusKunjunganController::class, 'kembalikan'])->middleware('role:dokter,administrator')->name('kunjungan.kembalikan');
 
     // Halaman pemeriksaan terpadu (RME + resep + surat sakit).
     Route::get('/pemeriksaan/{kunjungan}', [PemeriksaanController::class, 'show'])->middleware('role:dokter,administrator')->name('pemeriksaan.show');
@@ -90,19 +110,22 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/resep/{resep}', [ResepController::class, 'update'])->middleware('role:dokter,administrator')->name('resep.update');
     Route::post('/resep/{resep}/finalisasi', [ResepController::class, 'finalisasi'])->middleware('role:dokter,administrator')->name('resep.finalisasi');
     Route::post('/resep/{resep}/batalkan', [ResepController::class, 'batalkan'])->middleware('role:dokter,administrator')->name('resep.batalkan');
-    Route::get('/resep/{resep}/cetak', [ResepController::class, 'cetak'])->middleware('role:dokter,administrator')->name('resep.cetak');
+    Route::get('/resep/{resep}/cetak', [ResepController::class, 'cetak'])->middleware('role:dokter,resepsionis,administrator')->name('resep.cetak');
 
-    // Katalog obat (administrator mengelola, dokter & resepsionis melihat).
-    Route::get('/obat', [ObatController::class, 'index'])->middleware('role:dokter,resepsionis,administrator')->name('obat.index');
+    // Katalog obat: hanya administrator yang boleh mengelola dan melihat.
+    Route::get('/obat', [ObatController::class, 'index'])->middleware('role:administrator')->name('obat.index');
     Route::get('/obat/buat', [ObatController::class, 'create'])->middleware('role:administrator')->name('obat.create');
     Route::post('/obat', [ObatController::class, 'store'])->middleware('role:administrator')->name('obat.store');
     Route::get('/obat/{obat}/edit', [ObatController::class, 'edit'])->middleware('role:administrator')->name('obat.edit');
     Route::put('/obat/{obat}', [ObatController::class, 'update'])->middleware('role:administrator')->name('obat.update');
     Route::delete('/obat/{obat}', [ObatController::class, 'destroy'])->middleware('role:administrator')->name('obat.destroy');
 
+    // Laporan stok menipis dari resepsionis ke administrator.
+    Route::post('/stok/notifikasi', StokNotifikasiController::class)->middleware('role:resepsionis,administrator')->name('stok.notifikasi');
+
     // Tindak lanjut resep (resepsionis & administrator).
-    Route::get('/pemenuhan', [PemenuhanResepController::class, 'index'])->middleware('role:resepsionis,administrator')->name('pemenuhan.index');
-    Route::get('/pemenuhan/{pemenuhanResep}', [PemenuhanResepController::class, 'show'])->middleware('role:resepsionis,administrator')->name('pemenuhan.show');
+    Route::get('/pemenuhan', [PemenuhanResepController::class, 'index'])->middleware('role:dokter,resepsionis,administrator')->name('pemenuhan.index');
+    Route::get('/pemenuhan/{pemenuhanResep}', [PemenuhanResepController::class, 'show'])->middleware('role:dokter,resepsionis,administrator')->name('pemenuhan.show');
     Route::post('/pemenuhan/{pemenuhanResep}/status', [PemenuhanResepController::class, 'perbaruiStatus'])->middleware('role:resepsionis,administrator')->name('pemenuhan.status');
     Route::post('/pemenuhan/{pemenuhanResep}/serahkan', [PemenuhanResepController::class, 'serahkan'])->middleware('role:resepsionis,administrator')->name('pemenuhan.serahkan');
 
@@ -111,8 +134,14 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('dokter', DokterController::class)->except(['show'])->middleware('role:administrator');
 
     // Laporan (administrator & dokter).
-    Route::get('/laporan', LaporanController::class)->middleware('role:administrator,dokter')->name('laporan.index');
-    Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->middleware('role:administrator,dokter')->name('laporan.cetak');
+    Route::get('/laporan', LaporanController::class)->middleware('role:administrator')->name('laporan.index');
+    Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->middleware('role:administrator')->name('laporan.cetak');
+    Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor'])->middleware('role:administrator')->name('laporan.ekspor');
+
+    // Analitik praktik (administrator).
+    Route::get('/analitik', [AnalitikController::class, 'index'])->middleware('role:administrator')->name('analitik.index');
+    Route::get('/analitik/csv', [AnalitikController::class, 'csv'])->middleware('role:administrator')->name('analitik.csv');
+    Route::get('/analitik/excel', [AnalitikController::class, 'excel'])->middleware('role:administrator')->name('analitik.excel');
 
     // Pengaturan sistem & audit (administrator).
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->middleware('role:administrator')->name('pengaturan.index');

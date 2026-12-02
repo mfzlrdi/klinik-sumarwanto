@@ -9,11 +9,11 @@ class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_landing_page_dapat_diakses_tanpa_login(): void
+    public function test_halaman_awal_menampilkan_halaman_login(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Masuk Aplikasi')
+            ->assertSee('Masuk ke aplikasi')
             ->assertSee('Praktik Dokter');
     }
 }

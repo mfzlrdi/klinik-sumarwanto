@@ -32,10 +32,19 @@ class AuthentikasiTest extends TestCase
         RateLimiter::clear('email@example.test|127.0.0.1');
     }
 
-    public function test_hal_login_menyediakan_kedua_jenis_akun(): void
+    public function test_hal_login_dapat_dirender_dengan_formulir_masuk(): void
     {
-        $this->get('/masuk')->assertOk()->assertSee('Praktik dr. Sumarwanto')->assertSee('Dokter / Admin');
-        $this->get('/masuk?akun=resepsionis')->assertOk()->assertSee('Resepsionis')->assertSee('value="resepsionis@praktik.test"', false);
+        $this->get('/masuk')
+            ->assertOk()
+            ->assertSee('Praktik Dokter')
+            ->assertSee('dr. Sumarwanto')
+            ->assertSee('Portal Administrasi Klinik')
+            ->assertSee('Antrean aktif')
+            ->assertSee('Pasien hari ini')
+            ->assertSee('name="alamat_email"', false)
+            ->assertSee('name="kata_sandi"', false)
+            ->assertSee('name="ingat_saya"', false)
+            ->assertSee('Masuk ke aplikasi');
     }
 
     public function test_pengguna_tanpa_sesi_diarahkan_ke_halaman_login(): void
@@ -75,6 +84,22 @@ class AuthentikasiTest extends TestCase
         $this->get('/dashboard')->assertOk()->assertSee('Resepsionis');
         $this->post('/keluar')->assertRedirect(route('login'));
         $this->assertGuest();
+    }
+
+    public function test_sapaan_dashboard_menampilkan_nama_lengkap_bukan_gelar_saja(): void
+    {
+        $dokter = Pengguna::query()->where('nama_lengkap', 'dr. Sumarwanto')->firstOrFail();
+
+        $sapaan = match (true) {
+            now()->hour < 11 => 'Selamat pagi',
+            now()->hour < 15 => 'Selamat siang',
+            now()->hour < 19 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
+
+        $this->actingAs($dokter)->get('/dashboard')
+            ->assertOk()
+            ->assertSee($sapaan.', dr. Sumarwanto');
     }
 
     public function test_kata_sandi_yang_salah_ditolak_tanpa_membuka_sesi(): void

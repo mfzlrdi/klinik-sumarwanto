@@ -1,0 +1,617 @@
+@import 'tailwindcss' source(none);
+@import './logo.css';
+
+@source '../views/auth/login.blade.php';
+@source '../views/components/logo-ikon.blade.php';
+@source '../js/login.js';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --color-background: oklch(0.985 0.006 190);
+    --color-foreground: oklch(0.22 0.03 200);
+    --color-card: oklch(1 0 0);
+    --color-primary: oklch(0.52 0.1 190);
+    --color-primary-deep: oklch(0.33 0.06 195);
+    --color-primary-foreground: oklch(0.99 0 0);
+    --color-secondary: oklch(0.95 0.025 185);
+    --color-muted: oklch(0.96 0.01 190);
+    --color-muted-foreground: oklch(0.5 0.025 200);
+    --color-accent: oklch(0.85 0.1 175);
+    --color-accent-foreground: oklch(0.25 0.05 195);
+    --color-destructive: oklch(0.577 0.245 27.325);
+    --color-warning: oklch(0.52 0.12 70);
+    --color-border: oklch(0.91 0.015 190);
+}
+
+html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* ---------------------------------------------------------------------------
+   Panggung kiri: hero bergelombang di ponsel, panel claymorphism di desktop.
+--------------------------------------------------------------------------- */
+.login-page {
+    min-height: 100vh;
+    overflow-x: clip;
+}
+
+.login-clay-shell {
+    position: relative;
+}
+
+.login-clay-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 1.5rem 1.375rem 8.5rem;
+    color: #fff;
+    background-color: #0d6e66;
+    background-image:
+        radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, .18), transparent 55%),
+        radial-gradient(80% 80% at 100% 100%, rgba(2, 40, 37, .5), transparent 60%),
+        linear-gradient(155deg, #169287 0%, #0d6e66 45%, #084f49 100%);
+}
+
+.login-clay-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, .16) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    opacity: .35;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
+}
+
+.login-headline {
+    font-size: clamp(1.6rem, 1.2rem + 1.7vw, 3.05rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+}
+
+.login-hero-sub {
+    max-width: 27rem;
+    margin-top: .85rem;
+    font-size: .8125rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, .87);
+}
+
+.login-hero-note {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    margin-top: 1rem;
+    padding: .3rem .65rem;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: rgba(255, 255, 255, .94);
+}
+
+/* Gelombang berlapis: tiga panel tebal yang bergerak sangat halus. */
+.login-hero-waves {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    z-index: 1;
+    height: 8.5rem;
+    pointer-events: none;
+    /* Tutup celah 1-3px akibat animasi gelombang agar tidak muncul garis gelap. */
+    background: linear-gradient(to bottom, transparent calc(100% - 4px), var(--color-background) calc(100% - 4px));
+}
+
+.login-hero-waves svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.login-wave {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    will-change: transform;
+}
+
+.login-wave--back {
+    fill: rgba(255, 255, 255, .07);
+    animation: wave-drift 12s ease-in-out infinite alternate;
+}
+
+.login-wave--mid {
+    fill: rgba(255, 255, 255, .16);
+    animation: wave-drift 9.5s ease-in-out infinite alternate-reverse;
+}
+
+.login-wave--front {
+    fill: var(--color-background);
+    animation: wave-settle 7.5s ease-in-out infinite;
+}
+
+.login-duo img {
+    height: 380px;
+    width: auto;
+    max-width: 100%;
+    filter: drop-shadow(0 26px 28px rgba(2, 40, 37, .4));
+}
+
+/* ---------------------------------------------------------------------------
+   Panel formulir
+--------------------------------------------------------------------------- */
+.login-form-panel {
+    position: relative;
+    z-index: 2;
+    padding: 0 1rem 2.25rem;
+}
+
+.login-form-inner {
+    width: 100%;
+    max-width: 26.5rem;
+    margin: -1.9rem auto 0;
+}
+
+.login-form-card {
+    position: relative;
+    padding: 1.6rem 1.25rem 1.5rem;
+    border: 1px solid color-mix(in oklab, var(--color-border) 80%, transparent);
+    border-radius: 1.55rem;
+    background: var(--color-card);
+    box-shadow:
+        0 32px 60px -44px rgba(3, 48, 44, .65),
+        0 10px 24px -20px rgba(3, 48, 44, .4);
+    animation: card-in .5s cubic-bezier(.2, .7, .2, 1) both;
+    animation-delay: .05s;
+}
+
+.login-copyright {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: .75rem;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+}
+
+/* ---------------------------------------------------------------------------
+   Formulir
+--------------------------------------------------------------------------- */
+.field-label {
+    display: block;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+}
+
+.field-wrap {
+    position: relative;
+    margin-top: .4rem;
+}
+
+.field-icon {
+    position: absolute;
+    top: 50%;
+    left: .9rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-muted-foreground);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.field-input {
+    width: 100%;
+    height: 3rem;
+    padding: .75rem 2.75rem .75rem 2.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: .9rem;
+    background: var(--color-card);
+    color: var(--color-foreground);
+    font-size: .875rem;
+    outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.field-input::placeholder {
+    color: color-mix(in oklab, var(--color-muted-foreground) 72%, transparent);
+}
+
+.field-input:hover {
+    border-color: color-mix(in oklab, var(--color-primary) 34%, var(--color-border));
+}
+
+.field-input:focus,
+.field-input:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-card);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 16%, transparent);
+    outline: none;
+}
+
+.field-input[aria-invalid="true"] {
+    border-color: var(--color-destructive);
+}
+
+.field-input[aria-invalid="true"]:focus {
+    border-color: var(--color-destructive);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-destructive) 14%, transparent);
+}
+
+.field-input--password {
+    padding-right: 3.4rem;
+}
+
+.field-toggle {
+    position: absolute;
+    top: 50%;
+    right: .2rem;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: .75rem;
+    color: var(--color-muted-foreground);
+    transform: translateY(-50%);
+    transition: background-color .18s ease, color .18s ease;
+}
+
+.field-toggle:hover {
+    background: var(--color-muted);
+    color: var(--color-primary-deep);
+}
+
+.field-error {
+    margin-top: .45rem;
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-destructive);
+}
+
+.field-support {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin-top: .45rem;
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-warning);
+}
+
+.remember {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: .6rem;
+    cursor: pointer;
+    font-size: .8125rem;
+    line-height: 1.4;
+    color: var(--color-muted-foreground);
+}
+
+.remember input {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    border-radius: .3rem;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.btn-primary {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border-radius: .9rem;
+    background: var(--color-primary-deep);
+    color: var(--color-primary-foreground);
+    font-size: .9375rem;
+    font-weight: 600;
+    box-shadow: 0 16px 28px -20px rgba(3, 48, 44, .95);
+    transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.btn-primary:hover:not([data-loading="1"]) {
+    background: var(--color-primary);
+    box-shadow: 0 20px 32px -20px rgba(3, 48, 44, .9);
+    transform: translateY(-1px);
+}
+
+.btn-primary:active:not([data-loading="1"]) {
+    transform: translateY(0) scale(.985);
+}
+
+.btn-primary[data-loading="1"] {
+    cursor: progress;
+}
+
+.btn-primary .btn-loading {
+    display: none;
+}
+
+.btn-primary[data-loading="1"] .btn-loading {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.btn-primary[data-loading="1"] .btn-idle {
+    display: none;
+}
+
+.btn-arrow {
+    transition: transform .18s ease;
+}
+
+.btn-primary:hover .btn-arrow {
+    transform: translateX(3px);
+}
+
+.btn-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(255, 255, 255, .38);
+    border-top-color: #fff;
+    border-radius: 999px;
+    animation: spin .7s linear infinite;
+}
+
+a:focus-visible,
+button:focus-visible,
+.remember:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Desktop
+--------------------------------------------------------------------------- */
+@media (min-width: 640px) {
+    .login-form-card {
+        padding: 1.9rem 1.75rem 1.75rem;
+    }
+
+    .login-duo img {
+        height: 460px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .login-stage {
+        padding: 1.25rem;
+    }
+
+    .login-clay-shell {
+        height: 100%;
+        filter: drop-shadow(0 30px 55px rgba(3, 52, 48, .35));
+    }
+
+    .login-clay-panel {
+        min-height: calc(100vh - 2.5rem);
+        padding: 2.5rem;
+        clip-path: url(#login-clay-blob);
+    }
+
+    .login-clay-panel::after {
+        opacity: .4;
+    }
+
+    .login-hero-sub {
+        font-size: .875rem;
+        line-height: 1.6;
+    }
+
+    .login-hero-note,
+    .login-hero-waves {
+        display: none;
+    }
+
+    .login-duo img {
+        height: clamp(430px, 52vh, 560px);
+    }
+
+    .login-form-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 2rem;
+    }
+
+    .login-form-inner {
+        margin-top: 0;
+    }
+
+    .login-form-card {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Animasi
+--------------------------------------------------------------------------- */
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes floaty {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(.8);
+        opacity: .7;
+    }
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+@keyframes ecg {
+    from {
+        stroke-dashoffset: 400;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-6px);
+    }
+    75% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes card-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(.992);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes wave-drift {
+    from {
+        transform: translate3d(-9px, 0, 0);
+    }
+    to {
+        transform: translate3d(9px, 0, 0);
+    }
+}
+
+@keyframes wave-settle {
+    0%, 100% {
+        transform: translate3d(0, 1px, 0);
+    }
+    50% {
+        transform: translate3d(0, -3px, 0);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@utility animate-rise {
+    animation: rise .7s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+@utility animate-floaty {
+    animation: floaty 5s ease-in-out infinite;
+}
+
+@utility animate-pulse-ring {
+    animation: pulse-ring 2s ease-out infinite;
+}
+
+@utility animate-ecg {
+    stroke-dasharray: 400;
+    animation: ecg 2.4s linear infinite;
+}
+
+@utility animate-shake {
+    animation: shake .35s ease;
+}
+
+/* ---------------------------------------------------------------------------
+   Ponsel & tablet: gambar dokter hilang, form tanpa card di atas latar terang,
+   panel teal beserta gelombangnya tetap menjadi pembuka halaman.
+--------------------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+    .login-form-panel {
+        position: relative;
+        z-index: 2;
+        margin-top: -4px;
+        padding: 0 1rem 2.5rem;
+        background: var(--color-background);
+    }
+
+    .login-stage .login-clay-panel {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .login-headline {
+        font-size: clamp(1.4rem, 7vw, 2rem);
+    }
+
+    .login-form-inner {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 100%;
+        margin: -2rem 0 0;
+    }
+
+    .login-form-card {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+
+    .login-wave,
+    .login-hero-waves {
+        animation: none !important;
+    }
+}

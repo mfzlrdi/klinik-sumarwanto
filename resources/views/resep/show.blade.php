@@ -6,7 +6,7 @@
     <x-page-header judul="Resep {{ $resep->nomor_resep }}" deskripsi="Detail resep obat untuk {{ $resep->kunjungan->pasien->nama_lengkap }}.">
         <div class="flex items-center gap-2">
             <a href="{{ route('resep.index') }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-[12px] font-semibold text-slate-600 hover:bg-slate-50"><i data-lucide="arrow-left" class="size-4"></i>Kembali</a>
-            <a href="{{ route('resep.cetak', $resep) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-[12px] font-semibold text-slate-600 hover:bg-slate-50"><i data-lucide="printer" class="size-4"></i>Cetak</a>
+            <a href="{{ route('resep.cetak', ['resep' => $resep, 'kembali' => request()->getRequestUri()]) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-[12px] font-semibold text-slate-600 hover:bg-slate-50"><i data-lucide="printer" class="size-4"></i>Cetak</a>
             @if ($resep->status_resep?->value === 'draf')
                 <a href="{{ route('resep.edit', $resep) }}" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-3.5 py-2 text-[12px] font-semibold text-white shadow-sm hover:bg-teal-deep"><i data-lucide="pencil" class="size-4"></i>Edit</a>
                 <form method="POST" action="{{ route('resep.finalisasi', $resep) }}" data-confirm data-confirm-title="Finalisasi resep" data-confirm-message="Resep akan disahkan dan tugas tindak lanjut obat dikirim ke resepsionis. Lanjutkan?" data-confirm-label="Ya, finalisasi">
@@ -24,6 +24,13 @@
         </div>
     </x-page-header>
 
+    @if (session('peringatan_stok_resep'))
+        <div role="status" class="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 text-[12px] leading-5 text-amber-900">
+            <i data-lucide="triangle-alert" class="mt-0.5 size-4 shrink-0 text-amber-600"></i>
+            <p class="font-medium">{{ session('peringatan_stok_resep') }}</p>
+        </div>
+    @endif
+
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <section class="h-fit rounded-2xl border border-slate-200 bg-white p-5">
             <div class="flex items-center justify-between">
@@ -33,7 +40,7 @@
             <dl class="mt-4 space-y-3 text-[12.5px]">
                 <div class="flex justify-between"><dt class="text-slate-400">Pasien</dt><dd class="font-semibold text-slate-700">{{ $resep->kunjungan->pasien->nama_lengkap }}</dd></div>
                 <div class="flex justify-between"><dt class="text-slate-400">Antrean</dt><dd class="font-semibold text-slate-700">{{ $resep->kunjungan->kodeAntrean() }}</dd></div>
-                <div class="flex justify-between"><dt class="text-slate-400">Dokter</dt><dd class="font-semibold text-slate-700">dr. {{ $resep->dokter?->pengguna?->nama_lengkap ?? '-' }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-400">Dokter</dt><dd class="font-semibold text-slate-700">{{ $resep->dokter?->pengguna?->nama_lengkap ?? '-' }}</dd></div>
                 @if ($resep->difinalisasi_pada)
                     <div class="flex justify-between"><dt class="text-slate-400">Difinalisasi</dt><dd class="font-semibold text-slate-700">{{ $resep->difinalisasi_pada->translatedFormat('j F Y H:i') }}</dd></div>
                 @endif

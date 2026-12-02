@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="pra-muat">
 
 <head>
     <meta charset="utf-8">
@@ -16,7 +16,43 @@
     $pengguna = $pengguna ?? auth()->user()?->loadMissing('peran');
 @endphp
 
-<body class="min-h-screen bg-[#f6f9f8] text-slate-800 antialiased">
+<body data-presence-url="{{ route('presence.heartbeat') }}"
+    class="app-shell min-h-screen overflow-x-clip bg-[#f6f9f8] text-slate-800 antialiased">
+    <script>
+        // Terapkan status sidebar sebelum paint pertama agar tidak berkedip saat pindah halaman.
+        (() => {
+            try {
+                if (window.innerWidth >= 1024 && localStorage.getItem('klinik-sidebar-terbuka') !== '0') {
+                    document.body.classList.add('sidebar-terbuka');
+                }
+            } catch {
+                /* mode privat */
+            }
+        })();
+    </script>
+
+    <noscript>
+        <style>
+            @media (min-width: 1024px) {
+                .sidebar-panel { width: 268px !important; }
+                .konten-utama { padding-left: 268px !important; }
+
+                .sidebar-label,
+                .sidebar-brand-text,
+                .sidebar-user-meta,
+                .sidebar-section-title,
+                .sidebar-indicator {
+                    opacity: 1 !important;
+                    transform: none !important;
+                }
+
+                [data-kemajuan-navigasi] { display: none; }
+            }
+        </style>
+    </noscript>
+
+    <div data-kemajuan-navigasi data-aktif="0" aria-hidden="true"><span></span></div>
+
     <div data-sidebar-overlay class="no-print fixed inset-0 z-30 hidden bg-slate-900/50 opacity-0 backdrop-blur-[2px] transition-opacity" aria-hidden="true"></div>
 
     <x-sidebar :pengguna="$pengguna" />
@@ -24,16 +60,23 @@
     <div data-konten class="konten-utama min-h-screen">
         <x-navbar :pengguna="$pengguna" />
 
-        <main class="mx-auto max-w-[1440px] px-4 pb-12 pt-6 sm:px-7 lg:px-9 lg:pt-8">
-            @yield('content')
+        <main class="w-full px-4 pb-12 pt-5 sm:px-6 lg:px-8 lg:pt-7 xl:px-10">
+            {{-- Satu-satunya bagian yang diganti oleh navigasi klien. --}}
+            <div data-halaman tabindex="-1" class="halaman-isi outline-none">
+                <x-breadcrumb />
+                @yield('content')
+            </div>
         </main>
+
+        {{-- Skrip khusus halaman dieksekusi ulang setiap kali konten diganti. --}}
+        <div data-skrip-halaman>@stack('scripts')</div>
     </div>
+
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-pengumuman-navigasi></div>
 
     <x-toast />
 
     <x-confirm-modal />
-
-    @stack('scripts')
 </body>
 
 </html>

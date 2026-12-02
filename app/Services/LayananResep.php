@@ -72,7 +72,7 @@ class LayananResep
             $this->notifikasi->kirim(
                 $petugas,
                 JenisNotifikasi::ResepDifinalisasi,
-                'Resep selesai — perlu tindak lanjut',
+                'Resep selesai - perlu tindak lanjut',
                 'Resep untuk antrean '.$resep->kunjungan?->kodeAntrean().' telah difinalisasi. Silakan periksa tugas tindak lanjut obat.',
                 ['id_kunjungan' => $resep->id_kunjungan, 'id_resep' => $resep->id_resep],
             );

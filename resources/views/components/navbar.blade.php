@@ -1,35 +1,46 @@
 @props(['pengguna'])
 
-<header class="no-print sticky top-0 z-20 flex h-[68px] items-center gap-2 border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur sm:gap-3 sm:px-7 lg:px-9">
-    <button data-sidebar-toggle type="button" aria-label="Buka atau tutup navigasi" aria-controls="sidebar" aria-expanded="true" class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600">
-        <i data-lucide="menu" class="size-5"></i>
+<header data-navbar class="no-print sticky top-0 z-20 flex h-[72px] items-center gap-2 border-b border-slate-200/70 bg-white px-4 sm:gap-3 sm:px-6 lg:px-8">
+    <button data-sidebar-toggle type="button" aria-label="Buka atau tutup navigasi" aria-controls="sidebar" aria-expanded="true" class="group flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600">
+        <i data-lucide="panel-left-close" data-ikon-sidebar class="size-5 transition-transform duration-200 group-hover:scale-110"></i>
     </button>
 
-    <form class="relative ml-1 hidden w-[230px] md:block" action="{{ route('pasien.index') }}" method="GET" role="search">
-        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 size-[15px] -translate-y-1/2 text-slate-400"></i>
-        <input type="search" name="cari" aria-label="Cari pasien" placeholder="Cari pasien…" class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+    <form class="relative hidden w-[250px] md:block" action="{{ route('pasien.index') }}" method="GET" role="search">
+        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 size-[15px] -translate-y-1/2 text-slate-400"></i>
+        <input type="search" name="cari" aria-label="Cari pasien" placeholder="Cari pasien…" class="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-3 text-[12.5px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20">
     </form>
 
-    <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
-        <div class="hidden items-center gap-2 rounded-lg border border-slate-200/70 bg-white px-3 py-1.5 md:flex" title="Waktu lokal">
-            <i data-lucide="clock" class="size-4 text-teal-600"></i>
-            <div class="leading-tight">
-                <p data-jam class="font-mono text-[12.5px] font-semibold tracking-tight text-slate-700">00.00.00</p>
-                <p data-tanggal class="text-[9.5px] text-slate-400">—</p>
-            </div>
+    <div class="ml-auto flex items-center gap-1 sm:gap-1.5">
+        <div class="navbar-jam-widget group hidden items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 transition-colors hover:border-teal-200 hover:bg-teal-50/40 lg:flex" title="Waktu lokal">
+            <span class="flex size-7 items-center justify-center rounded-lg bg-teal-50 text-teal-600 transition-colors group-hover:bg-white">
+                <i data-lucide="clock" class="navbar-jam size-[15px]"></i>
+            </span>
+            <span class="leading-none">
+                <span data-jam class="block font-mono text-[13px] font-semibold tabular-nums tracking-tight text-slate-700">00.00</span>
+                <span data-tanggal class="mt-1 block whitespace-nowrap text-[9px] font-medium text-slate-400">-</span>
+            </span>
         </div>
 
-        <a href="{{ route('antrean.monitor') }}" target="_blank" rel="noopener" aria-label="Buka monitor antrean" title="Monitor antrean (TV) di tab baru" class="flex size-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600">
-            <i data-lucide="monitor" class="size-[19px]"></i>
+        <a href="{{ route('antrean.monitor') }}" target="_blank" rel="noopener" aria-label="Buka monitor antrean" title="Monitor antrean (TV) di tab baru" class="group flex size-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600">
+            <i data-lucide="monitor" class="size-[19px] transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3"></i>
         </a>
 
-        <div class="relative" data-notifikasi>
-            <button type="button" data-notifikasi-trigger aria-haspopup="true" aria-expanded="false" class="relative flex size-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600" aria-label="Notifikasi">
+        <button type="button" data-layar-penuh aria-pressed="false" aria-keyshortcuts="F" aria-label="Masuk layar penuh (F)"
+            class="group relative flex size-9 items-center justify-center rounded-xl text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600">
+            <i data-lucide="maximize" class="layar-penuh-masuk size-[19px] transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3"></i>
+            <span class="pointer-events-none absolute left-1/2 top-[calc(100%+8px)] z-40 flex -translate-x-1/2 -translate-y-1 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                <span data-layar-penuh-label>Layar penuh</span>
+                <kbd class="rounded bg-white/20 px-1 py-0.5 text-[9px] leading-none">F</kbd>
+            </span>
+        </button>
+
+        <div class="relative" data-notifikasi data-pengguna-id="{{ $pengguna->id_pengguna }}">
+            <button type="button" data-notifikasi-trigger data-unread="{{ $pengguna->jumlahNotifikasiBelumDibaca() > 0 ? '1' : '0' }}" aria-haspopup="true" aria-expanded="false" class="navbar-bell relative flex size-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600" aria-label="Notifikasi">
                 <i data-lucide="bell" class="size-[19px]"></i>
                 <span data-notifikasi-badge class="absolute -right-0.5 -top-0.5 hidden min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-white">0</span>
             </button>
 
-            <div data-notifikasi-panel class="absolute right-0 top-[calc(100%+10px)] z-30 hidden w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,40,35,.16)] sm:w-[380px]">
+            <div data-notifikasi-panel class="navbar-dropdown absolute right-0 top-[calc(100%+10px)] z-30 hidden w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,40,35,.16)] sm:w-[380px]">
                 <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                     <div class="flex items-center gap-2">
                         <i data-lucide="bell" class="size-4 text-teal-600"></i>
@@ -37,31 +48,73 @@
                     </div>
                     <button type="button" data-notifikasi-tandai-semua class="text-[11px] font-medium text-teal-700 hover:text-teal-800 hover:underline">Tandai semua dibaca</button>
                 </div>
-                <div data-notifikasi-daftar class="dashboard-scrollbar max-h-[380px] overflow-y-auto"></div>
+
+                {{-- Kontrol Izin Notifikasi Desktop Windows --}}
+                <div data-notif-desktop class="hidden">
+                    <div data-notif-desktop-state="default" class="hidden flex-wrap items-center justify-between gap-2.5 border-b border-teal-100/90 bg-teal-soft/55 px-4 py-2.5">
+                        <div class="flex min-w-0 flex-1 items-center gap-2 text-[11px] leading-4 text-slate-600">
+                            <i data-lucide="monitor" class="size-3.5 shrink-0 text-teal-solid"></i>
+                            <span>Terima pop-up Windows saat tab diminimalkan.</span>
+                        </div>
+                        <button type="button" data-notif-desktop-aktifkan class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-solid px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-teal-deep">
+                            <i data-lucide="bell-ring" class="size-3.5"></i>Aktifkan Notifikasi Desktop
+                        </button>
+                    </div>
+
+                    <div data-notif-desktop-state="granted" class="hidden border-b border-emerald-100 bg-emerald-50/75 px-4 py-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                                <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                                Notifikasi desktop aktif
+                            </span>
+                            <button type="button" data-notif-desktop-uji class="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-50">
+                                Uji
+                            </button>
+                        </div>
+                        <label class="mt-1.5 flex cursor-pointer items-center gap-1.5 text-[10.5px] text-emerald-800/90">
+                            <input type="checkbox" data-notif-desktop-selalu class="size-3.5 rounded border-emerald-300 text-teal-solid focus:ring-teal-500/30">
+                            <span>Tampilkan juga saat tab ini sedang aktif</span>
+                        </label>
+                    </div>
+
+                    <div data-notif-desktop-state="denied" class="hidden flex items-start gap-2 border-b border-amber-200/80 bg-amber-50/80 px-4 py-2.5 text-[11px] leading-4 text-amber-800">
+                        <i data-lucide="triangle-alert" class="mt-0.5 size-3.5 shrink-0 text-amber-600"></i>
+                        <p>
+                            <span class="font-semibold">Notifikasi desktop diblokir browser.</span>
+                            Klik ikon gembok/info di bilah alamat URL, ubah izin Notifikasi menjadi <strong class="font-semibold">Izinkan</strong>, lalu muat ulang halaman.
+                        </p>
+                    </div>
+                </div>
+
+                <div data-notifikasi-daftar class="dashboard-scrollbar max-h-[420px] overflow-y-auto"></div>
+                <a href="{{ route('notifikasi.index') }}" class="flex items-center justify-center gap-1.5 border-t border-slate-100 px-4 py-2.5 text-[11.5px] font-semibold text-teal-700 transition-colors hover:bg-slate-50 hover:text-teal-800">
+                    Lihat Semua Notifikasi <i data-lucide="chevron-right" class="size-3.5"></i>
+                </a>
             </div>
         </div>
 
-        <span class="hidden h-7 w-px bg-slate-200 sm:block"></span>
+        <span class="mx-0.5 hidden h-6 w-px bg-slate-200 sm:block"></span>
 
         <div class="relative" data-profile-menu>
-            <button type="button" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 rounded-lg py-1 pl-1 pr-1.5 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600">
-                <span class="flex size-8 items-center justify-center rounded-full bg-teal-solid text-[10px] font-semibold text-white">
-                    {{ collect(explode(' ', $pengguna->nama_lengkap))->take(2)->map(fn ($b) => mb_strtoupper(mb_substr($b, 0, 1)))->implode('') }}
-                </span>
+            <button type="button" aria-haspopup="true" aria-expanded="false" class="group flex items-center gap-2 rounded-xl border border-transparent py-1 pl-1 pr-1.5 transition-colors hover:border-slate-200 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-teal-600">
+                <x-avatar :akun="$pengguna" ukuran="size-8" teks="text-[10px]" />
                 <span class="hidden text-left sm:block">
                     <span class="block max-w-[140px] truncate text-[11.5px] font-semibold text-slate-700">{{ $pengguna->nama_lengkap }}</span>
                     <span class="mt-0.5 block text-[9.5px] text-slate-400">{{ $pengguna->namaPeran() }}</span>
                 </span>
-                <i data-lucide="chevron-down" class="hidden size-4 text-slate-400 sm:block"></i>
+                <i data-lucide="chevron-down" class="hidden size-4 text-slate-400 transition-transform duration-200 group-hover:text-slate-600 sm:block"></i>
             </button>
 
-            <div data-profile-dropdown class="absolute right-0 top-[calc(100%+10px)] z-20 hidden w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_10px_34px_rgba(15,40,35,.14)]">
+            <div data-profile-dropdown class="navbar-dropdown absolute right-0 top-[calc(100%+10px)] z-20 hidden w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-[0_10px_34px_rgba(15,40,35,.14)]">
                 <div class="px-3 py-2.5">
                     <p class="truncate text-[12px] font-semibold text-slate-800">{{ $pengguna->nama_lengkap }}</p>
                     <p class="mt-0.5 truncate text-[10.5px] text-slate-400">{{ $pengguna->alamat_email }}</p>
                 </div>
                 <div class="my-1 border-t border-slate-100"></div>
-                <form method="POST" action="{{ route('logout') }}">
+                <a href="{{ route('profil.index') }}" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12px] text-slate-600 transition-colors hover:bg-teal-50 hover:text-teal-700">
+                    <i data-lucide="user-round" class="size-4"></i>Edit Profil
+                </a>
+                <form method="POST" action="{{ route('logout') }}" data-confirm data-confirm-title="Keluar dari aplikasi?" data-confirm-message="Sesi Anda akan diakhiri dan Anda perlu masuk kembali untuk melanjutkan." data-confirm-label="Ya, keluar" data-confirm-ikon="log-out">
                     @csrf
                     <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12px] text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600">
                         <i data-lucide="log-out" class="size-4"></i>Keluar dari aplikasi

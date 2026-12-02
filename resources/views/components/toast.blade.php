@@ -6,15 +6,15 @@
 @endphp
 
 @if (count($toasts))
-    <div class="toast-stack fixed right-4 top-4 z-[60] flex w-[calc(100vw-2rem)] max-w-[360px] flex-col gap-3 sm:right-6 sm:top-6" role="region" aria-label="Pemberitahuan">
+    <div class="no-print toast-stack fixed right-4 top-4 z-[60] flex w-[calc(100vw-2rem)] max-w-[360px] flex-col gap-3 sm:right-6 sm:top-6" role="region" aria-label="Pemberitahuan">
         @foreach ($toasts as $toast)
             @php
                 $jenis = $toast['jenis'] ?? 'sukses';
                 $peta = [
-                    'sukses' => ['icon' => 'circle-check', 'kelas' => 'border-emerald-200', 'ikonWarna' => 'text-emerald-500', 'judulWarna' => 'text-emerald-800'],
-                    'galat' => ['icon' => 'circle-x', 'kelas' => 'border-rose-200', 'ikonWarna' => 'text-rose-500', 'judulWarna' => 'text-rose-800'],
-                    'peringatan' => ['icon' => 'triangle-alert', 'kelas' => 'border-amber-200', 'ikonWarna' => 'text-amber-500', 'judulWarna' => 'text-amber-800'],
-                    'info' => ['icon' => 'info', 'kelas' => 'border-sky-200', 'ikonWarna' => 'text-sky-500', 'judulWarna' => 'text-sky-800'],
+                    'sukses' => ['icon' => 'circle-check', 'kelas' => 'border-emerald-200', 'ikonWarna' => 'text-emerald-500', 'judulWarna' => 'text-emerald-800', 'barWarna' => 'bg-emerald-500'],
+                    'galat' => ['icon' => 'circle-x', 'kelas' => 'border-rose-200', 'ikonWarna' => 'text-rose-500', 'judulWarna' => 'text-rose-800', 'barWarna' => 'bg-rose-500'],
+                    'peringatan' => ['icon' => 'triangle-alert', 'kelas' => 'border-amber-200', 'ikonWarna' => 'text-amber-500', 'judulWarna' => 'text-amber-800', 'barWarna' => 'bg-amber-500'],
+                    'info' => ['icon' => 'info', 'kelas' => 'border-sky-200', 'ikonWarna' => 'text-sky-500', 'judulWarna' => 'text-sky-800', 'barWarna' => 'bg-sky-500'],
                 ];
                 $gaya = $peta[$jenis] ?? $peta['sukses'];
             @endphp
@@ -34,7 +34,7 @@
                         <i data-lucide="x" class="size-4"></i>
                     </button>
                 </div>
-                <span class="absolute inset-x-0 bottom-0 h-[3px] bg-current opacity-20" data-toast-progress></span>
+                <span data-toast-progress class="toast-progress absolute inset-x-0 bottom-0 h-[3px] {{ $gaya['barWarna'] }}"></span>
             </div>
         @endforeach
     </div>

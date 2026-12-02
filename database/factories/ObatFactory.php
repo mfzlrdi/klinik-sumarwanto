@@ -17,6 +17,8 @@ class ObatFactory extends Factory
             'kekuatan_obat' => fake()->optional(0.7)->randomElement(['500 mg', '250 mg', '100 mg', '50 mg']),
             'bentuk_sediaan' => fake()->randomElement(['Tablet', 'Kapsul', 'Sirup', 'Salep']),
             'satuan_obat' => fake()->randomElement(['tablet', 'kapsul', 'botol', 'tube']),
+            'stok' => fake()->numberBetween(5, 90),
+            'stok_minimum' => 10,
             'status_aktif' => true,
         ];
     }

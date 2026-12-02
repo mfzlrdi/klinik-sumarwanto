@@ -14,7 +14,7 @@ class ResepPolicy
 
     public function view(Pengguna $pengguna, Resep $resep): bool
     {
-        return $pengguna->memilikiPeran('dokter', 'administrator');
+        return $pengguna->memilikiPeran('dokter', 'resepsionis', 'administrator');
     }
 
     public function create(Pengguna $pengguna): bool

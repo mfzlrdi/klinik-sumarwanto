@@ -9,12 +9,12 @@ class ObatPolicy
 {
     public function viewAny(Pengguna $pengguna): bool
     {
-        return $pengguna->memilikiPeran('dokter', 'resepsionis', 'administrator');
+        return $pengguna->memilikiPeran('administrator');
     }
 
     public function view(Pengguna $pengguna, Obat $obat): bool
     {
-        return $pengguna->memilikiPeran('dokter', 'resepsionis', 'administrator');
+        return $pengguna->memilikiPeran('administrator');
     }
 
     public function create(Pengguna $pengguna): bool

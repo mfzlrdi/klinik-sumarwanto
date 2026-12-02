@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\JenisAktivitas;
+use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\Pengguna;
 use App\Models\Peran;
@@ -10,15 +11,21 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class PenggunaController extends Controller
 {
-    public function index(): View
+    use MengurutkanTabel;
+
+    public function index(Request $request): View
     {
         Gate::authorize('viewAny', Pengguna::class);
 
-        $daftarPengguna = Pengguna::query()->with('peran')->latest('dibuat_pada')->paginate(12);
+        $daftarPengguna = Pengguna::query()->with('peran');
+        $daftarPengguna = $this->urutkan($request, $daftarPengguna, ['nama_lengkap', 'alamat_email', 'status_aktif'], 'dibuat_pada', 'desc')
+            ->paginate($this->perPage())
+            ->withQueryString();
 
         return view('pengguna.index', ['daftarPengguna' => $daftarPengguna]);
     }
@@ -37,14 +44,22 @@ class PenggunaController extends Controller
         $data = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:120'],
             'alamat_email' => ['required', 'email', 'max:190', 'unique:pengguna,alamat_email'],
-            'kata_sandi' => ['required', 'string', 'min:8'],
+            'kata_sandi' => ['required', 'string', Password::min(8)->letters()->numbers(), 'confirmed'],
+            'kata_sandi_confirmation' => ['required', 'string'],
             'status_aktif' => ['sometimes', 'boolean'],
             'peran' => ['required', 'array', 'min:1'],
             'peran.*' => ['required', 'integer', 'exists:peran,id_peran'],
-        ], [], [
+        ], [
+            'kata_sandi.required' => 'Kata sandi wajib diisi.',
+            'kata_sandi.min' => 'Kata sandi minimal 8 karakter.',
+            'kata_sandi.letters' => 'Kata sandi harus mengandung huruf.',
+            'kata_sandi.numbers' => 'Kata sandi harus mengandung angka.',
+            'kata_sandi.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ], [
             'nama_lengkap' => 'nama lengkap',
             'alamat_email' => 'alamat email',
             'kata_sandi' => 'kata sandi',
+            'kata_sandi_confirmation' => 'konfirmasi kata sandi',
             'peran' => 'peran',
         ]);
 
@@ -79,16 +94,29 @@ class PenggunaController extends Controller
         $data = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:120'],
             'alamat_email' => ['required', 'email', 'max:190', 'unique:pengguna,alamat_email,'.$pengguna->id_pengguna.',id_pengguna'],
-            'kata_sandi' => ['nullable', 'string', 'min:8'],
+            'kata_sandi' => ['nullable', 'string', Password::min(8)->letters()->numbers(), 'confirmed'],
+            'kata_sandi_confirmation' => ['nullable', 'string'],
             'status_aktif' => ['sometimes', 'boolean'],
             'peran' => ['required', 'array', 'min:1'],
             'peran.*' => ['required', 'integer', 'exists:peran,id_peran'],
-        ], [], [
+        ], [
+            'kata_sandi.min' => 'Kata sandi minimal 8 karakter.',
+            'kata_sandi.letters' => 'Kata sandi harus mengandung huruf.',
+            'kata_sandi.numbers' => 'Kata sandi harus mengandung angka.',
+            'kata_sandi.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ], [
             'nama_lengkap' => 'nama lengkap',
             'alamat_email' => 'alamat email',
             'kata_sandi' => 'kata sandi',
+            'kata_sandi_confirmation' => 'konfirmasi kata sandi',
             'peran' => 'peran',
         ]);
+
+        $sebelum = [
+            'nama_lengkap' => $pengguna->nama_lengkap,
+            'alamat_email' => $pengguna->alamat_email,
+            'status_aktif' => (bool) $pengguna->status_aktif,
+        ];
 
         $pengguna->update([
             'nama_lengkap' => $data['nama_lengkap'],
@@ -96,13 +124,29 @@ class PenggunaController extends Controller
             'status_aktif' => $request->boolean('status_aktif', true),
         ]);
 
-        if ($request->filled('kata_sandi')) {
+        $sandiDiubah = $request->filled('kata_sandi');
+        if ($sandiDiubah) {
             $pengguna->update(['kata_sandi' => Hash::make($data['kata_sandi'])]);
         }
 
         $pengguna->peran()->sync($data['peran']);
+        $pengguna->refresh();
 
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Perbarui, 'pengguna', $pengguna->id_pengguna);
+        $diff = CatatanAktivitas::diff($sebelum, [
+            'nama_lengkap' => $pengguna->nama_lengkap,
+            'alamat_email' => $pengguna->alamat_email,
+            'status_aktif' => (bool) $pengguna->status_aktif,
+        ]);
+
+        if ($sandiDiubah) {
+            $diff['sebelum']['kata_sandi'] = '••••••••';
+            $diff['sesudah']['kata_sandi'] = 'Diperbarui';
+        }
+
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Perbarui, 'pengguna', $pengguna->id_pengguna, array_merge(
+            ['subjek' => "{$pengguna->nama_lengkap} ({$pengguna->alamat_email})"],
+            $diff,
+        ));
 
         return redirect()->route('pengguna.index')
             ->with('toast', ['jenis' => 'sukses', 'judul' => 'Akun diperbarui', 'pesan' => 'Perubahan data akun berhasil disimpan.']);
@@ -112,9 +156,12 @@ class PenggunaController extends Controller
     {
         Gate::authorize('delete', $pengguna);
 
+        $idAkun = $pengguna->id_pengguna;
+        $subjek = "{$pengguna->nama_lengkap} ({$pengguna->alamat_email})";
+
         $pengguna->delete();
 
-        CatatanAktivitas::catat($request->user(), JenisAktivitas::Hapus, 'pengguna', $pengguna->id_pengguna);
+        CatatanAktivitas::catat($request->user(), JenisAktivitas::Hapus, 'pengguna', $idAkun, ['subjek' => $subjek]);
 
         return redirect()->route('pengguna.index')
             ->with('toast', ['jenis' => 'sukses', 'judul' => 'Akun dihapus', 'pesan' => 'Akun pengguna telah dihapus.']);

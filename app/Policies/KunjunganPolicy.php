@@ -32,6 +32,16 @@ class KunjunganPolicy
         return $pengguna->memilikiPeran('dokter', 'administrator');
     }
 
+    public function panggilUlang(Pengguna $pengguna, Kunjungan $kunjungan): bool
+    {
+        return $pengguna->memilikiPeran('dokter', 'administrator');
+    }
+
+    public function kembalikan(Pengguna $pengguna, Kunjungan $kunjungan): bool
+    {
+        return $pengguna->memilikiPeran('dokter', 'administrator');
+    }
+
     public function mulaiKonsultasi(Pengguna $pengguna, Kunjungan $kunjungan): bool
     {
         return $pengguna->memilikiPeran('dokter', 'administrator');
@@ -44,6 +54,6 @@ class KunjunganPolicy
 
     public function batalkan(Pengguna $pengguna, Kunjungan $kunjungan): bool
     {
-        return $pengguna->memilikiPeran('resepsionis', 'administrator');
+        return $pengguna->memilikiPeran('dokter', 'resepsionis', 'administrator');
     }
 }

@@ -49,7 +49,7 @@ Satu akun dapat memiliki lebih dari satu peran (akun dr. Sumarwanto memiliki `do
 4. Buat database dan jalankan migration + seeder:
 
    ```bash
-   mysql -u root -e "CREATE DATABASE IF NOT EXISTS sistem_informasi_praktik_dokter CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   mysql -u root -e "CREATE DATABASE IF NOT EXISTS sistem_informasi_praktik_dokter_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
    php artisan migrate --seed
    ```
 
@@ -68,6 +68,7 @@ Satu akun dapat memiliki lebih dari satu peran (akun dr. Sumarwanto memiliki `do
 | --- | --- | --- |
 | Dokter + Administrator | `dokter@praktik.test` | `DokterDemo123!` |
 | Resepsionis | `resepsionis@praktik.test` | `ResepsionisDemo123!` |
+| Administrator | `admin@praktik.test` | `AdminDemo123!` |
 
 ## Kamus data
 
@@ -140,7 +141,7 @@ Alur penting tercakup dalam feature test: autentikasi, otorisasi antar-peran, pe
 ## Batasan yang diketahui
 
 - Notifikasi waktu nyata memakai polling AJAX ringan (bukan WebSocket/Reverb) karena di lingkungan lokal; data tetap persisten di database.
-- Pengelolaan stok obat belum diaktifkan (katalog obat hanya sebagai referensi resep).
+- Pengelolaan stok obat belum diaktifkan (katalog obat hanya sebagai referensi resep). Revisi menjai Stok obat. Sekarang sudah berkurang otomatis saat obat diserahkan. Di versi lama stok hanya diubah manual. Detailnya ada di jawaban 5.
 - Koreksi resep yang telah difinalisasi dilakukan melalui alur pembatalan yang terlacak (bukan penimpaan langsung).
 - Suara panggilan bergantung pada dukungan browser terhadap Web Speech API (Chrome/Edge umumnya menyediakan suara `id-ID`).
 - Monitor antrean bersifat publik dengan nama disamarkan (mis. "Budi S."); tidak menampilkan data klinis.

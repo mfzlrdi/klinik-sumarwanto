@@ -34,7 +34,13 @@ class MonitorAntreanController extends Controller
             'aktif' => $aktif ? $this->ringkas($aktif) : null,
             'kelompok' => collect($kelompok)->map(fn ($daftar) => $daftar->map(fn (Kunjungan $k) => $this->ringkas($k))->values())->all(),
             'jumlah' => collect($kelompok)->map(fn ($daftar) => $daftar->count())->all(),
-            'jam' => now()->format('H:i'),
+            'total' => [
+                'menunggu' => (clone $dasar)->where('status_kunjungan', 'menunggu')->count(),
+                'dipanggil' => (clone $dasar)->where('status_kunjungan', 'dipanggil')->count(),
+                'sedang_konsultasi' => (clone $dasar)->where('status_kunjungan', 'sedang_konsultasi')->count(),
+                'selesai' => (clone $dasar)->where('status_kunjungan', 'selesai')->count(),
+            ],
+            'jam' => now()->format('H:i:s'),
             'tanggal' => now()->locale('id')->translatedFormat('l, j F Y'),
         ]);
     }

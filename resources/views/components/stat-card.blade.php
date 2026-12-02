@@ -1,27 +1,93 @@
-@props(['icon', 'label', 'value', 'warna' => 'teal', 'keterangan' => null])
+@props([
+    'icon',
+    'label',
+    'value',
+    'warna' => 'teal',
+    'keterangan' => null,
+    'delta' => null,
+    'deltaLabel' => 'vs kemarin',
+    'tren' => [],
+    'rincian' => null,
+    'progres' => null,
+])
 
 @php
-    $warnaPeta = [
-        'teal' => 'bg-teal-50 text-teal-600',
-        'biru' => 'bg-sky-50 text-sky-600',
-        'amber' => 'bg-amber-50 text-amber-600',
-        'ungu' => 'bg-violet-50 text-violet-600',
-        'merah' => 'bg-rose-50 text-rose-600',
+    $petaWarna = [
+        'teal' => ['ikon' => 'bg-teal-50 text-teal-600', 'garis' => 'text-teal-500', 'bar' => 'bg-teal-500'],
+        'biru' => ['ikon' => 'bg-sky-50 text-sky-600', 'garis' => 'text-sky-500', 'bar' => 'bg-sky-500'],
+        'amber' => ['ikon' => 'bg-amber-50 text-amber-600', 'garis' => 'text-amber-500', 'bar' => 'bg-amber-500'],
+        'ungu' => ['ikon' => 'bg-violet-50 text-violet-600', 'garis' => 'text-violet-500', 'bar' => 'bg-violet-500'],
+        'merah' => ['ikon' => 'bg-rose-50 text-rose-600', 'garis' => 'text-rose-500', 'bar' => 'bg-rose-500'],
     ];
-    $ikonWarna = $warnaPeta[$warna] ?? $warnaPeta['teal'];
+    $peta = $petaWarna[$warna] ?? $petaWarna['teal'];
+
+    $nilaiTren = array_values(array_map(fn ($nilai): int => (int) $nilai, (array) $tren));
+    $garis = '';
+    $area = '';
+    if (count($nilaiTren) > 1) {
+        $maks = max($nilaiTren);
+        $min = min($nilaiTren);
+        $rentang = max(1, $maks - $min);
+        $titik = [];
+        foreach ($nilaiTren as $indeks => $nilai) {
+            $x = round($indeks / (count($nilaiTren) - 1) * 120, 1);
+            $y = round(34 - (($nilai - $min) / $rentang) * 28, 1);
+            $titik[] = $x.','.$y;
+        }
+        $garis = implode(' ', $titik);
+        $area = 'M'.$titik[0].' L'.implode(' L', array_slice($titik, 1)).' L120,36 L0,36 Z';
+    }
+
+    $delta = $delta !== null ? (float) $delta : null;
+    $deltaClass = match (true) {
+        $delta === null => 'bg-slate-100 text-slate-500',
+        $delta > 0 => 'bg-emerald-50 text-emerald-600',
+        $delta < 0 => 'bg-rose-50 text-rose-600',
+        default => 'bg-slate-100 text-slate-500',
+    };
+    $deltaIkon = match (true) {
+        $delta === null, $delta == 0.0 => 'minus',
+        $delta > 0 => 'trending-up',
+        default => 'trending-down',
+    };
 @endphp
 
-<article {{ $attributes->merge(['class' => 'group rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_12px_28px_rgba(15,40,35,.08)] sm:p-5']) }}>
-    <div class="flex items-center justify-between">
-        <span class="text-[12px] font-medium text-slate-500">{{ $label }}</span>
-        <span class="flex size-9 items-center justify-center rounded-xl {{ $ikonWarna }} transition-transform group-hover:scale-110">
-            <i data-lucide="{{ $icon }}" class="size-[18px]"></i>
+<article {{ $attributes->merge(['class' => 'group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_12px_28px_rgba(15,40,35,.08)] sm:p-5']) }}>
+    <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+            <span class="text-[12.5px] font-medium text-slate-500">{{ $label }}</span>
+            <div class="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1">
+                <span class="text-[30px] font-semibold leading-none tracking-[-.04em] text-slate-800">{{ $value }}</span>
+                @if ($delta !== null)
+                    <span class="mb-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $deltaClass }}">
+                        <i data-lucide="{{ $deltaIkon }}" class="size-3"></i>
+                        {{ $delta > 0 ? '+' : '' }}{{ number_format($delta, 1, ',', '.') }}%
+                    </span>
+                @endif
+            </div>
+        </div>
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl {{ $peta['ikon'] }} transition-transform group-hover:scale-110">
+            <i data-lucide="{{ $icon }}" class="size-5"></i>
         </span>
     </div>
-    <div class="mt-3 flex items-end justify-between">
-        <span class="text-[26px] font-semibold leading-none tracking-[-.04em] text-slate-800">{{ $value }}</span>
-        @if ($keterangan)
-            <span class="text-[10.5px] text-slate-400">{{ $keterangan }}</span>
+
+    @if ($garis !== '')
+        <svg class="mt-3 h-9 w-full {{ $peta['garis'] }}" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">
+            <path d="{{ $area }}" class="fill-current opacity-10" />
+            <polyline points="{{ $garis }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        </svg>
+    @endif
+
+    <div class="mt-3 flex items-end justify-between gap-2">
+        <span class="min-w-0 flex-1 text-[10.5px] leading-4 text-slate-400">{{ $rincian ?? $keterangan }}</span>
+        @if ($delta !== null)
+            <span class="shrink-0 text-[9.5px] font-medium uppercase tracking-[.08em] text-slate-400">{{ $deltaLabel }}</span>
         @endif
     </div>
+
+    @if ($progres !== null)
+        <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div class="h-full rounded-full {{ $peta['bar'] }} transition-all duration-700" style="width: {{ max(0, min(100, (int) $progres)) }}%"></div>
+        </div>
+    @endif
 </article>
