@@ -7,7 +7,6 @@
 /public/fonts-manifest.dev.json
 /storage/*.key
 /storage/pail
-/scripts
 /bootstrap/cache/*.php
 !/bootstrap/cache/.gitignore
 
@@ -49,6 +48,7 @@
 /templates
 /workflows
 /tokens
+/scripts
 AGENTS.md
 CLAUDE.md
 GEMINI.md
