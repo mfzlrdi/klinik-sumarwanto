@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\JenisNotifikasi;
+use App\Services\WebPushService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,32 @@ class Notifikasi extends Model
     public const CREATED_AT = 'dibuat_pada';
 
     public const UPDATED_AT = null;
+
+    protected static function booted(): void
+    {
+        static::created(function (Notifikasi $notifikasi): void {
+            $idPenerima = (int) $notifikasi->id_pengguna_penerima;
+            if ($idPenerima <= 0) {
+                return;
+            }
+
+            $payload = [
+                'id_notifikasi' => $notifikasi->id_notifikasi,
+                'judul' => $notifikasi->judul_notifikasi,
+                'pesan' => $notifikasi->pesan_notifikasi,
+                'url' => $notifikasi->tautan() ?? route('dashboard'),
+                'jenis' => $notifikasi->jenis_notifikasi?->value ?? 'umum',
+                'tag' => 'klinik-notif-'.$notifikasi->id_notifikasi,
+                'ikon' => '/images/ikon-notifikasi.png',
+                'badge' => '/images/ikon-notifikasi.png',
+                'dikirim_pada' => ($notifikasi->dibuat_pada ?? now())->toIso8601String(),
+            ];
+
+            dispatch(static function () use ($idPenerima, $payload): void {
+                app(WebPushService::class)->kirimKePengguna($idPenerima, $payload);
+            })->afterResponse();
+        });
+    }
 
     protected function casts(): array
     {
@@ -55,11 +82,15 @@ class Notifikasi extends Model
         $data = $this->data_tambahan ?? [];
 
         return match ($this->jenis_notifikasi?->value) {
-            'kunjungan_baru', 'status_antrean' => isset($data['id_kunjungan']) ? route('kunjungan.show', $data['id_kunjungan']) : null,
+            'kunjungan_baru', 'status_antrean' => isset($data['id_kunjungan'])
+                ? route('kunjungan.show', $data['id_kunjungan'])
+                : route('kunjungan.index'),
             'resep_difinalisasi', 'tindak_lanjut_obat' => route('pemenuhan.index'),
-            'penyerahan_obat' => isset($data['id_resep']) ? route('resep.show', $data['id_resep']) : null,
-            'stok_obat_menipis' => route('obat.index'),
-            default => null,
+            'penyerahan_obat' => isset($data['id_resep'])
+                ? route('resep.show', $data['id_resep'])
+                : route('pemenuhan.index'),
+            'stok_obat_menipis' => route('obat.index', ['stok' => 'menipis']),
+            default => route('dashboard'),
         };
     }
 }

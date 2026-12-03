@@ -22,6 +22,7 @@ use App\Http\Controllers\ResepController;
 use App\Http\Controllers\StatusKunjunganController;
 use App\Http\Controllers\StokNotifikasiController;
 use App\Http\Controllers\SuratKeteranganSakitController;
+use App\Http\Controllers\WebPushController;
 use App\Models\Pengguna;
 use Illuminate\Support\Facades\Route;
 
@@ -53,9 +54,13 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::post('/profil/validasi', [ProfilController::class, 'validasi'])->middleware('throttle:profil')->name('profil.validasi');
 
-    // Notifikasi (poling ringan).
+    // Notifikasi (poling ringan & Web Push VAPID).
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::get('/notifikasi/terbaru', [NotifikasiController::class, 'terbaru'])->name('notifikasi.terbaru');
+    Route::get('/notifikasi/push/konfigurasi', [WebPushController::class, 'konfigurasi'])->name('notifikasi.push.konfigurasi');
+    Route::post('/notifikasi/push/langganan', [WebPushController::class, 'simpan'])->name('notifikasi.push.simpan');
+    Route::delete('/notifikasi/push/langganan', [WebPushController::class, 'hapus'])->name('notifikasi.push.hapus');
+    Route::post('/notifikasi/push/uji', [WebPushController::class, 'uji'])->name('notifikasi.push.uji');
     Route::post('/notifikasi/tandai-semua-dibaca', [NotifikasiController::class, 'tandaiSemuaDibaca'])->name('notifikasi.tandai-semua');
     Route::post('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'tandaiDibaca'])->name('notifikasi.baca');
 

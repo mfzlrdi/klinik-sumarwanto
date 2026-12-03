@@ -800,6 +800,11 @@ if (notifTrigger) {
             }
             jumlahSebelumnya = jumlah;
         },
+        onPushDiterima: () => {
+            if (notifPanel && !notifPanel.classList.contains('hidden')) {
+                muatNotifikasi();
+            }
+        },
     });
 
     notifTrigger.addEventListener('click', () => {

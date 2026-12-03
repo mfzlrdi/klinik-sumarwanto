@@ -6,6 +6,7 @@ use App\Enums\JenisAktivitas;
 use App\Http\Controllers\Controller;
 use App\Models\CatatanAktivitas;
 use App\Models\Kunjungan;
+use App\Models\LanggananPush;
 use App\Services\LayananPresence;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -83,6 +84,15 @@ class LoginController extends Controller
         $pengguna = $request->user();
 
         if ($pengguna !== null) {
+            // Lepaskan langganan Web Push perangkat ini secara deterministik sebelum sesi berakhir.
+            $endpointPush = $request->string('push_endpoint')->trim()->toString();
+            if ($endpointPush !== '') {
+                LanggananPush::query()
+                    ->where('endpoint_hash', LanggananPush::hashEndpoint($endpointPush))
+                    ->where('id_pengguna', $pengguna->id_pengguna)
+                    ->delete();
+            }
+
             // Tandai offline seketika agar widget tim praktik tidak menunggu jendela online habis.
             $this->presence->tandaiKeluar($pengguna);
 

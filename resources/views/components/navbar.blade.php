@@ -57,32 +57,37 @@
                     <button type="button" data-notifikasi-tandai-semua class="text-[11px] font-medium text-teal-700 hover:text-teal-800 hover:underline">Tandai semua dibaca</button>
                 </div>
 
-                {{-- Kontrol Izin Notifikasi Desktop Windows --}}
+                {{-- Kontrol Izin Notifikasi Desktop & Web Push --}}
                 <div data-notif-desktop class="hidden">
                     <div data-notif-desktop-state="default" class="hidden flex-wrap items-center justify-between gap-2.5 border-b border-teal-100/90 bg-teal-soft/55 px-4 py-2.5">
                         <div class="flex min-w-0 flex-1 items-center gap-2 text-[11px] leading-4 text-slate-600">
                             <i data-lucide="monitor" class="size-3.5 shrink-0 text-teal-solid"></i>
-                            <span>Terima pop-up Windows saat tab diminimalkan.</span>
+                            <span>Terima pop-up Windows di semua kondisi tab, termasuk saat tab ditutup.</span>
                         </div>
-                        <button type="button" data-notif-desktop-aktifkan class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-solid px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-teal-deep">
+                        <button type="button" data-notif-desktop-aktifkan class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-solid px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-teal-deep disabled:opacity-60">
                             <i data-lucide="bell-ring" class="size-3.5"></i>Aktifkan Notifikasi Desktop
                         </button>
                     </div>
 
-                    <div data-notif-desktop-state="granted" class="hidden border-b border-emerald-100 bg-emerald-50/75 px-4 py-2">
+                    <div data-notif-desktop-state="granted" class="hidden border-b border-emerald-100 bg-emerald-50/70 px-4 py-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-                                <span class="size-1.5 rounded-full bg-emerald-500"></span>
-                                Notifikasi desktop aktif
+                            <span class="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                                <span data-notif-push-titik class="size-1.5 shrink-0 rounded-full bg-emerald-500"></span>
+                                <span data-notif-push-label class="truncate">Web Push aktif · semua kondisi tab</span>
                             </span>
-                            <button type="button" data-notif-desktop-uji class="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-50">
-                                Uji
-                            </button>
+                            <div class="flex shrink-0 items-center gap-1.5">
+                                <button type="button" data-notif-desktop-uji class="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-60">
+                                    Uji Notifikasi Desktop
+                                </button>
+                                <button type="button" data-notif-desktop-matikan title="Matikan Web Push latar belakang di browser ini" class="hidden rounded-md px-1.5 py-0.5 text-[10.5px] font-medium text-slate-500 transition-colors hover:bg-white hover:text-rose-600 disabled:opacity-60">
+                                    Matikan
+                                </button>
+                            </div>
                         </div>
-                        <label class="mt-1.5 flex cursor-pointer items-center gap-1.5 text-[10.5px] text-emerald-800/90">
-                            <input type="checkbox" data-notif-desktop-selalu class="size-3.5 rounded border-emerald-300 text-teal-solid focus:ring-teal-500/30">
-                            <span>Tampilkan juga saat tab ini sedang aktif</span>
-                        </label>
+                        <div data-notif-desktop-diagnostik role="status" aria-live="polite" class="mt-1.5 hidden rounded-lg px-2.5 py-1.5 text-[10.5px] leading-4"></div>
+                        <p class="mt-1.5 text-[10.5px] leading-4 text-slate-500">
+                            Jika hanya masuk panel notifikasi Windows, pastikan “Show notification banners” aktif dan “Do Not Disturb” nonaktif.
+                        </p>
                     </div>
 
                     <div data-notif-desktop-state="denied" class="hidden flex items-start gap-2 border-b border-amber-200/80 bg-amber-50/80 px-4 py-2.5 text-[11px] leading-4 text-amber-800">
@@ -90,6 +95,13 @@
                         <p>
                             <span class="font-semibold">Notifikasi desktop diblokir browser.</span>
                             Klik ikon gembok/info di bilah alamat URL, ubah izin Notifikasi menjadi <strong class="font-semibold">Izinkan</strong>, lalu muat ulang halaman.
+                        </p>
+                    </div>
+
+                    <div data-notif-desktop-state="unsupported" class="hidden flex items-start gap-2 border-b border-slate-200/80 bg-slate-50 px-4 py-2.5 text-[11px] leading-4 text-slate-600">
+                        <i data-lucide="info" class="mt-0.5 size-3.5 shrink-0 text-slate-500"></i>
+                        <p>
+                            Akses lewat <strong class="font-semibold text-slate-700">HTTPS (Laragon SSL)</strong> atau <code class="rounded bg-white px-1 py-0.5 text-[10.5px] text-teal-800">http://127.0.0.1:8000</code> agar notifikasi desktop &amp; Web Push dapat aktif.
                         </p>
                     </div>
                 </div>

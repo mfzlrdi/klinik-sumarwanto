@@ -67,6 +67,11 @@ class Pengguna extends Authenticatable
         return $this->hasMany(Notifikasi::class, 'id_pengguna_penerima');
     }
 
+    public function langgananPush(): HasMany
+    {
+        return $this->hasMany(LanggananPush::class, 'id_pengguna', 'id_pengguna');
+    }
+
     public function dokter(): HasOne
     {
         return $this->hasOne(Dokter::class, 'id_pengguna');

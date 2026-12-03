@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\JenisNotifikasi;
 use App\Models\CatatanAktivitas;
+use App\Models\LanggananPush;
 use App\Models\Notifikasi;
 use App\Models\Pengguna;
 use App\Services\LayananBreadcrumb;
+use App\Services\WebPushService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mockery;
 use Tests\Concerns\MembuatPengguna;
 use Tests\TestCase;
 
@@ -106,7 +110,8 @@ class NotifikasiTest extends TestCase
             ->assertSee('data-notif-desktop', false)
             ->assertSee('data-notif-desktop-aktifkan', false)
             ->assertSee('data-notif-desktop-uji', false)
-            ->assertSee('data-notif-desktop-selalu', false)
+            ->assertSee('data-notif-push-label', false)
+            ->assertSee('data-notif-desktop-diagnostik', false)
             ->assertSee("data-pengguna-id=\"{$pengguna->id_pengguna}\"", false);
     }
 
@@ -153,5 +158,169 @@ class NotifikasiTest extends TestCase
         $jejak = session(LayananBreadcrumb::KUNCI_SESI, []);
         $this->assertCount(1, $jejak);
         $this->assertSame('/dashboard', $jejak[0]['url']);
+    }
+
+    public function test_langganan_push_menyimpan_memindahkan_kepemilikan_dan_menghapus_dengan_aman(): void
+    {
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/contoh-endpoint-perangkat-bersama';
+        $payload = [
+            'endpoint' => $endpoint,
+            'keys' => [
+                'p256dh' => 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',
+                'auth' => 'tBHItJI5svbpez7KI4CCXg',
+            ],
+            'contentEncoding' => 'aes128gcm',
+        ];
+
+        // Tamu tidak boleh mengakses endpoint langganan.
+        $this->postJson('/notifikasi/push/langganan', $payload)->assertUnauthorized();
+
+        $dokter = $this->buatPengguna(['dokter']);
+        $resepsionis = $this->buatPengguna(['resepsionis']);
+
+        // 1. Akun dokter mendaftarkan browser.
+        $this->actingAs($dokter)
+            ->postJson('/notifikasi/push/langganan', $payload)
+            ->assertOk()
+            ->assertJson([
+                'tersimpan' => true,
+                'jumlah_perangkat' => 1,
+            ]);
+
+        $this->assertDatabaseHas('langganan_push', [
+            'id_pengguna' => $dokter->id_pengguna,
+            'endpoint_hash' => LanggananPush::hashEndpoint($endpoint),
+            'content_encoding' => 'aes128gcm',
+        ]);
+
+        // 2. Akun resepsionis login di browser yang sama -> kepemilikan endpoint berpindah, tetap 1 baris.
+        $this->actingAs($resepsionis)
+            ->postJson('/notifikasi/push/langganan', $payload)
+            ->assertOk()
+            ->assertJson([
+                'tersimpan' => true,
+                'jumlah_perangkat' => 1,
+            ]);
+
+        $this->assertDatabaseCount('langganan_push', 1);
+        $this->assertDatabaseHas('langganan_push', [
+            'id_pengguna' => $resepsionis->id_pengguna,
+            'endpoint_hash' => LanggananPush::hashEndpoint($endpoint),
+        ]);
+
+        // 3. Akun lama tidak dapat menghapus langganan milik akun aktif baru.
+        $this->actingAs($dokter)
+            ->deleteJson('/notifikasi/push/langganan', ['endpoint' => $endpoint])
+            ->assertOk()
+            ->assertJson(['terhapus' => false]);
+        $this->assertDatabaseCount('langganan_push', 1);
+
+        // 4. Akun aktif dapat menghapus langganannya dengan bersih.
+        $this->actingAs($resepsionis)
+            ->deleteJson('/notifikasi/push/langganan', ['endpoint' => $endpoint])
+            ->assertOk()
+            ->assertJson([
+                'terhapus' => true,
+                'jumlah_perangkat' => 0,
+            ]);
+        $this->assertDatabaseCount('langganan_push', 0);
+    }
+
+    public function test_logout_menghapus_langganan_push_perangkat_yang_digunakan(): void
+    {
+        $resepsionis = $this->buatPengguna(['resepsionis']);
+        $endpoint = 'https://updates.push.services.mozilla.com/wpush/v2/zen-browser-endpoint';
+
+        LanggananPush::query()->create([
+            'id_pengguna' => $resepsionis->id_pengguna,
+            'endpoint' => $endpoint,
+            'endpoint_hash' => LanggananPush::hashEndpoint($endpoint),
+            'public_key' => 'kunci-publik-zen',
+            'auth_token' => 'token-auth-zen',
+            'content_encoding' => 'aes128gcm',
+        ]);
+
+        $this->actingAs($resepsionis)
+            ->post('/keluar', ['push_endpoint' => $endpoint])
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseCount('langganan_push', 0);
+    }
+
+    public function test_endpoint_push_uji_terproteksi_dan_mengembalikan_kontrak_json(): void
+    {
+        $this->postJson('/notifikasi/push/uji')->assertUnauthorized();
+
+        $dokter = $this->buatPengguna(['dokter']);
+
+        // 1. Saat belum ada langganan perangkat aktif -> 422 (tanpa panggilan jaringan eksternal).
+        $this->actingAs($dokter)
+            ->postJson('/notifikasi/push/uji')
+            ->assertStatus(422)
+            ->assertJson([
+                'berhasil' => false,
+                'terkirim' => 0,
+            ])
+            ->assertJsonStructure(['berhasil', 'terkirim', 'gagal', 'kedaluwarsa', 'pesan']);
+    }
+
+    public function test_endpoint_push_uji_mengembalikan_sukses_saat_terkirim(): void
+    {
+        $dokter = $this->buatPengguna(['dokter']);
+
+        $mockSukses = Mockery::mock(WebPushService::class);
+        $mockSukses->shouldReceive('kirimKePengguna')
+            ->once()
+            ->andReturn([
+                'terkirim' => 1,
+                'gagal' => 0,
+                'kedaluwarsa' => 0,
+                'dikonfigurasi' => true,
+                'pesan' => null,
+            ]);
+        $this->app->instance(WebPushService::class, $mockSukses);
+
+        $this->actingAs($dokter)
+            ->postJson('/notifikasi/push/uji')
+            ->assertOk()
+            ->assertJson([
+                'berhasil' => true,
+                'terkirim' => 1,
+                'gagal' => 0,
+                'kedaluwarsa' => 0,
+            ])
+            ->assertJsonStructure(['berhasil', 'terkirim', 'gagal', 'kedaluwarsa', 'pesan']);
+    }
+
+    public function test_pemetaan_tautan_lima_jenis_notifikasi_dan_pemicu_web_push_otomatis(): void
+    {
+        $dokter = $this->buatPengguna(['dokter']);
+
+        $mockPush = Mockery::mock(WebPushService::class);
+        $mockPush->shouldReceive('kirimKePengguna')
+            ->times(5)
+            ->andReturn([
+                'terkirim' => 0,
+                'gagal' => 0,
+                'kedaluwarsa' => 0,
+                'dikonfigurasi' => true,
+                'pesan' => null,
+            ]);
+        $this->app->instance(WebPushService::class, $mockPush);
+
+        $n1 = $this->buatNotifikasi($dokter, ['jenis_notifikasi' => JenisNotifikasi::KunjunganBaru->value, 'data_tambahan' => ['id_kunjungan' => 7]]);
+        $n2 = $this->buatNotifikasi($dokter, ['jenis_notifikasi' => JenisNotifikasi::StatusAntrean->value, 'data_tambahan' => null]);
+        $n3 = $this->buatNotifikasi($dokter, ['jenis_notifikasi' => JenisNotifikasi::ResepDifinalisasi->value]);
+        $n4 = $this->buatNotifikasi($dokter, ['jenis_notifikasi' => JenisNotifikasi::PenyerahanObat->value, 'data_tambahan' => ['id_resep' => 9]]);
+        $n5 = $this->buatNotifikasi($dokter, ['jenis_notifikasi' => JenisNotifikasi::StokObatMenipis->value]);
+
+        // Jalankan lifecycle afterResponse() seperti akhir permintaan HTTP.
+        $this->app->terminate();
+
+        $this->assertSame(route('kunjungan.show', 7), $n1->tautan());
+        $this->assertSame(route('kunjungan.index'), $n2->tautan());
+        $this->assertSame(route('pemenuhan.index'), $n3->tautan());
+        $this->assertSame(route('resep.show', 9), $n4->tautan());
+        $this->assertSame(route('obat.index', ['stok' => 'menipis']), $n5->tautan());
     }
 }

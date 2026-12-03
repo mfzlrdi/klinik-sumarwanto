@@ -42,6 +42,10 @@ class LayananBreadcrumb
         'resep.cetak',
         'surat-sakit.cetak',
         'notifikasi.terbaru',
+        'notifikasi.push.konfigurasi',
+        'notifikasi.push.simpan',
+        'notifikasi.push.hapus',
+        'notifikasi.push.uji',
         'presence.heartbeat',
         'dashboard.tim-praktik',
     ];
