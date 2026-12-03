@@ -193,6 +193,17 @@ export function muatHalaman() {
     /* ===================== Pendaftaran Kunjungan (Master-Detail 2 Panel) ===================== */
     inisialisasiPendaftaranKunjungan(saatDibersihkan);
 
+    /* ===================== Formulir Tambah & Edit Pasien (lazy-loaded) ===================== */
+    if (document.querySelector('[data-form-pasien]')) {
+        import('./form-pasien')
+            .then(({ inisialisasiFormPasien }) => {
+                if (document.querySelector('[data-form-pasien]')) {
+                    inisialisasiFormPasien(saatDibersihkan);
+                }
+            })
+            .catch((kesalahan) => console.error('Modul formulir pasien gagal dimuat:', kesalahan));
+    }
+
     /* ===================== Repeater dinamis ===================== */
     function indeksUlang(kontainer) {
         const prefix = kontainer.dataset.repeaterPrefix;

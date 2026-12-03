@@ -10,6 +10,13 @@
     $nilaiAlamat = (string) old('alamat', $pasien?->alamat ?? '');
     $nilaiCatatan = (string) old('catatan_administratif', $pasien?->catatan_administratif ?? '');
 
+    $nikAwalBersih = $adalahEdit ? (\App\Support\NormalisasiPasien::nik($pasien->nomor_identitas) ?? '') : '';
+    $teleponAwalBersih = $adalahEdit ? (\App\Support\NormalisasiPasien::telepon($pasien->nomor_telepon) ?? '') : '';
+
+    $nikDuplikatAwal = session('nik_duplikat_pasien');
+    $teleponDuplikatAwal = session('peringatan_telepon_duplikat');
+    $konfirmasiTeleponAwal = (bool) old('konfirmasi_telepon_duplikat', false);
+
     $inisialAwal = trim($nilaiNama) !== ''
         ? collect(preg_split('/\s+/', trim($nilaiNama)) ?: [])
             ->filter()
@@ -37,16 +44,27 @@
     }
 
     $ringkasanDemografi = collect([$usiaAwal, $labelJkAwal])->filter()->implode(' · ');
+    $nikBersihTampil = \App\Support\NormalisasiPasien::nik($nilaiNik) ?? '';
+    $teleponBersihTampil = \App\Support\NormalisasiPasien::telepon($nilaiTelepon) ?? '';
+    $panjangNikAwal = mb_strlen($nikBersihTampil);
+
     $namaValidAwal = mb_strlen(trim($nilaiNama)) >= 3;
-    $nikValidAwal = trim($nilaiNik) === '' || preg_match('/^\d{16}$/', trim($nilaiNik)) === 1;
-    $kontakValidAwal = (trim($nilaiTelepon) === '' || preg_match('/^[0-9+\-\s()]{6,30}$/', trim($nilaiTelepon)) === 1)
+    $nikValidAwal = ($nikBersihTampil === '' || preg_match('/^\d{16}$/', $nikBersihTampil) === 1) && ! is_array($nikDuplikatAwal);
+    $kontakValidAwal = ($teleponBersihTampil === '' || preg_match('/^0\d{9,14}$/', $teleponBersihTampil) === 1)
         && (trim($nilaiEmail) === '' || filter_var(trim($nilaiEmail), FILTER_VALIDATE_EMAIL) !== false);
-    $panjangNikAwal = mb_strlen(preg_replace('/\D+/', '', $nilaiNik) ?? '');
+
+    $blokirSubmitAwal = is_array($nikDuplikatAwal) || (is_array($teleponDuplikatAwal) && ! $konfirmasiTeleponAwal);
 @endphp
 
 <form method="POST"
     action="{{ $adalahEdit ? route('pasien.update', $pasien) : route('pasien.store') }}"
     data-form-pasien
+    data-cek-duplikat-url="{{ route('pasien.cek-duplikat') }}"
+    data-ignore-id="{{ $adalahEdit ? $pasien->id_pasien : '' }}"
+    data-nik-awal="{{ $nikAwalBersih }}"
+    data-telepon-awal="{{ $teleponAwalBersih }}"
+    data-nik-duplikat-awal="{{ is_array($nikDuplikatAwal) ? '1' : '0' }}"
+    data-telepon-duplikat-awal="{{ is_array($teleponDuplikatAwal) ? '1' : '0' }}"
     class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
     @csrf
     @if ($adalahEdit)
@@ -116,7 +134,7 @@
                             placeholder="Contoh: Budi Santoso"
                             aria-describedby="hint-nama-pasien err-nama-pasien"
                             @if ($errors->has('nama_lengkap')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('nama_lengkap') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                            class="w-full rounded-xl border {{ $errors->has('nama_lengkap') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
                         <x-help-text id="hint-nama-pasien" text="Tuliskan nama lengkap sesuai KTP atau kartu identitas pasien." />
                         <p id="err-nama-pasien" data-validasi-pesan="nama_lengkap" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nama_lengkap')) hidden @endunless">{{ $errors->first('nama_lengkap') }}</p>
                     </div>
@@ -124,22 +142,68 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="nomor_identitas" class="block text-[12px] font-semibold text-slate-700">Nomor identitas (NIK)</label>
-                            <span data-nik-counter class="text-[10.5px] font-semibold tabular-nums {{ $panjangNikAwal === 16 ? 'text-emerald-600' : 'text-slate-400' }}">
-                                {{ $panjangNikAwal > 0 ? $panjangNikAwal.'/16 digit' : 'Opsional · 16 digit angka' }}
+                            <span data-nik-counter class="text-[10.5px] font-semibold tabular-nums {{ is_array($nikDuplikatAwal) ? 'text-rose-600' : ($panjangNikAwal === 16 ? 'text-teal-700' : 'text-slate-400') }}">
+                                {{ $panjangNikAwal > 0 ? $panjangNikAwal.'/16' : '0/16 · Opsional' }}
                             </span>
                         </div>
-                        <input id="nomor_identitas"
-                            name="nomor_identitas"
-                            type="text"
-                            maxlength="40"
-                            inputmode="numeric"
-                            value="{{ $nilaiNik }}"
-                            placeholder="Contoh: 3374011205980004"
-                            aria-describedby="hint-nik err-nik"
-                            @if ($errors->has('nomor_identitas')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('nomor_identitas') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 font-mono text-[13px] text-slate-700 placeholder:font-sans placeholder:text-slate-400 tabular-nums transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
-                        <x-help-text id="hint-nik" text="Masukkan 16 digit angka NIK tanpa spasi (boleh dikosongkan bila tidak membawa KTP)." />
-                        <p id="err-nik" data-validasi-pesan="nomor_identitas" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nomor_identitas')) hidden @endunless">{{ $errors->first('nomor_identitas') }}</p>
+                        <div class="relative">
+                            <input id="nomor_identitas"
+                                name="nomor_identitas"
+                                type="text"
+                                maxlength="16"
+                                inputmode="numeric"
+                                autocomplete="off"
+                                value="{{ $nikBersihTampil }}"
+                                placeholder="Contoh: 3374011205980004"
+                                aria-describedby="hint-nik err-nik banner-nik-duplikat"
+                                @if ($errors->has('nomor_identitas') || is_array($nikDuplikatAwal)) aria-invalid="true" @endif
+                                class="w-full rounded-xl border {{ ($errors->has('nomor_identitas') || is_array($nikDuplikatAwal)) ? 'border-rose-500 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-3.5 pr-9 text-[13px] tracking-[0.02em] text-slate-700 placeholder:tracking-normal placeholder:text-slate-400 tabular-nums transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
+                            <span data-nik-spinner aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-3 hidden items-center text-teal-600">
+                                <i data-lucide="refresh-cw" class="size-3.5 animate-spin"></i>
+                            </span>
+                        </div>
+                        <x-help-text id="hint-nik" text="Masukkan 16 digit angka NIK sesuai KTP (boleh dikosongkan bila tidak membawa KTP)." />
+
+                        <p data-nik-valid-feedback class="mt-1.5 hidden items-center gap-1.5 text-[11.5px] font-medium text-teal-700">
+                            <i data-lucide="circle-check" class="size-3.5 shrink-0"></i>
+                            <span>NIK valid dan belum terdaftar</span>
+                        </p>
+
+                        <p id="err-nik" data-validasi-pesan="nomor_identitas" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @if (! $errors->has('nomor_identitas') || is_array($nikDuplikatAwal)) hidden @endif">{{ $errors->first('nomor_identitas') }}</p>
+
+                        {{-- Banner Hard Block NIK Duplikat (server-side fallback + live JS) --}}
+                        <div id="banner-nik-duplikat"
+                            data-nik-duplikat-banner
+                            role="alert"
+                            aria-live="polite"
+                            class="pasien-banner-masuk mt-2.5 rounded-xl border border-rose-200 bg-rose-50/80 p-3.5 text-rose-900 @unless (is_array($nikDuplikatAwal)) hidden @endunless">
+                            @if (is_array($nikDuplikatAwal))
+                                <div class="flex items-start gap-2.5">
+                                    <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                                        <i data-lucide="shield-x" class="size-3.5"></i>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-[12px] leading-5 text-rose-900">
+                                            NIK ini sudah terdaftar atas nama
+                                            <strong class="font-semibold">{{ $nikDuplikatAwal['nama_lengkap'] }}</strong>
+                                            (<span class="font-medium tabular-nums">{{ $nikDuplikatAwal['nomor_rekam_medis'] }}</span>).
+                                            Satu NIK hanya dapat dimiliki satu pasien.
+                                        </p>
+                                        <div class="mt-2.5 flex flex-wrap items-center gap-3">
+                                            <a href="{{ $nikDuplikatAwal['url_kunjungan'] }}"
+                                                class="inline-flex items-center gap-1 text-[12px] font-semibold text-teal-800 underline decoration-teal-300 underline-offset-2 transition-colors hover:text-teal-900">
+                                                <span>Daftarkan kunjungan pasien ini</span>
+                                                <i data-lucide="arrow-right" class="size-3.5"></i>
+                                            </a>
+                                            <a href="{{ $nikDuplikatAwal['url_detail'] }}"
+                                                class="text-[11.5px] font-medium text-rose-700 transition-colors hover:text-rose-900 hover:underline">
+                                                Lihat profil
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
                     <div>
@@ -172,7 +236,7 @@
                             name="jenis_kelamin"
                             aria-describedby="hint-jk err-jk"
                             @if ($errors->has('jenis_kelamin')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('jenis_kelamin') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                            class="w-full rounded-xl border {{ $errors->has('jenis_kelamin') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
                             <option value="">- Pilih jenis kelamin -</option>
                             <option value="laki_laki" @selected($nilaiJk === 'laki_laki')>Laki-laki</option>
                             <option value="perempuan" @selected($nilaiJk === 'perempuan')>Perempuan</option>
@@ -190,7 +254,7 @@
                         <i data-lucide="phone" class="size-4"></i>
                     </span>
                     <div>
-                        <h2 class="text-[13.5px] font-bold tracking-tight text-slate-800">Kontak & Alamat</h2>
+                        <h2 class="text-[13.5px] font-bold tracking-tight text-slate-800">Kontak &amp; Alamat</h2>
                         <p class="mt-0.5 text-[11.5px] text-slate-500">Informasi komunikasi aktif dan alamat tempat tinggal pasien.</p>
                     </div>
                 </div>
@@ -210,14 +274,64 @@
                                 type="tel"
                                 maxlength="30"
                                 inputmode="tel"
+                                autocomplete="tel"
                                 value="{{ $nilaiTelepon }}"
                                 placeholder="Contoh: 081234567890"
-                                aria-describedby="hint-telepon-pasien err-telepon-pasien"
+                                aria-describedby="hint-telepon-pasien err-telepon-pasien banner-telepon-duplikat"
                                 @if ($errors->has('nomor_telepon')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('nomor_telepon') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 tabular-nums transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('nomor_telepon') ? 'border-rose-400 ring-2 ring-rose-500/15' : (is_array($teleponDuplikatAwal) ? 'border-amber-400 ring-2 ring-amber-500/15' : 'border-slate-200') }} bg-white py-2.5 pl-10 pr-9 text-[13px] text-slate-700 placeholder:text-slate-400 tabular-nums transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
+                            <span data-telepon-spinner aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-3 hidden items-center text-teal-600">
+                                <i data-lucide="refresh-cw" class="size-3.5 animate-spin"></i>
+                            </span>
                         </div>
-                        <x-help-text id="hint-telepon-pasien" text="Nomor telepon/WhatsApp aktif untuk komunikasi klinik (hanya angka, +, -, spasi)." />
+                        <x-help-text id="hint-telepon-pasien" text="Format +62 atau tanda hubung otomatis dinormalisasi menjadi awalan 0 (10–15 digit)." />
+
+                        <p data-telepon-normalisasi-hint class="mt-1 hidden text-[11px] font-medium text-teal-700 tabular-nums"></p>
+
                         <p id="err-telepon-pasien" data-validasi-pesan="nomor_telepon" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nomor_telepon')) hidden @endunless">{{ $errors->first('nomor_telepon') }}</p>
+
+                        {{-- Banner Soft Warning No. Telepon Keluarga (server-side fallback + live JS) --}}
+                        <div id="banner-telepon-duplikat"
+                            data-telepon-duplikat-banner
+                            role="status"
+                            aria-live="polite"
+                            class="pasien-banner-masuk mt-2.5 rounded-xl border border-amber-200/90 bg-amber-50/80 p-3.5 text-amber-950 @unless (is_array($teleponDuplikatAwal)) hidden @endunless">
+                            @if (is_array($teleponDuplikatAwal) && ! empty($teleponDuplikatAwal['daftar_pasien']))
+                                @php
+                                    $pertama = $teleponDuplikatAwal['daftar_pasien'][0];
+                                    $sisaLainnya = max(0, (int) ($teleponDuplikatAwal['total'] ?? count($teleponDuplikatAwal['daftar_pasien'])) - 1);
+                                @endphp
+                                <div class="flex items-start gap-2.5">
+                                    <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                                        <i data-lucide="triangle-alert" class="size-3.5"></i>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-[12px] leading-5 text-amber-950">
+                                            Nomor ini sudah digunakan oleh
+                                            <strong class="font-semibold">{{ $pertama['nama_lengkap'] }}</strong>
+                                            (<span class="font-medium tabular-nums">{{ $pertama['nomor_rekam_medis'] }}</span>){{ $sisaLainnya > 0 ? " dan {$sisaLainnya} pasien lainnya" : '' }}.
+                                        </p>
+                                        <div class="mt-2">
+                                            <a href="{{ $pertama['url_kunjungan'] }}"
+                                                class="inline-flex items-center gap-1 text-[12px] font-semibold text-teal-800 underline decoration-teal-300 underline-offset-2 transition-colors hover:text-teal-900">
+                                                <span>Daftarkan kunjungan pasien ini</span>
+                                                <i data-lucide="arrow-right" class="size-3.5"></i>
+                                            </a>
+                                        </div>
+                                        <label data-konfirmasi-telepon-box class="mt-2.5 flex cursor-pointer items-start gap-2.5 rounded-lg border border-amber-200/90 bg-white/85 px-3 py-2 text-[12px] font-medium text-slate-700 transition-colors hover:border-amber-300 hover:bg-white">
+                                            <input type="checkbox"
+                                                name="konfirmasi_telepon_duplikat"
+                                                value="1"
+                                                data-konfirmasi-telepon
+                                                @checked($konfirmasiTeleponAwal)
+                                                class="mt-0.5 size-4 rounded border-amber-300 text-teal-700 focus:ring-teal-600/30">
+                                            <span>Pasien berbeda (menggunakan nomor HP keluarga yang sama)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                        <p data-validasi-pesan="konfirmasi_telepon_duplikat" role="alert" class="mt-1.5 text-[11px] font-medium text-amber-800 @unless ($errors->has('konfirmasi_telepon_duplikat')) hidden @endunless">{{ $errors->first('konfirmasi_telepon_duplikat') }}</p>
                     </div>
 
                     <div>
@@ -238,7 +352,7 @@
                                 placeholder="Contoh: nama@email.com"
                                 aria-describedby="hint-email-pasien err-email-pasien"
                                 @if ($errors->has('alamat_email')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('alamat_email') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('alamat_email') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
                         </div>
                         <x-help-text id="hint-email-pasien" text="Kosongkan bila pasien tidak memiliki alamat email aktif." />
                         <p id="err-email-pasien" data-validasi-pesan="alamat_email" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('alamat_email')) hidden @endunless">{{ $errors->first('alamat_email') }}</p>
@@ -260,7 +374,7 @@
                                 placeholder="Contoh: Jl. Kesehatan No. 10, RT 02/RW 04, Yogyakarta"
                                 aria-describedby="hint-alamat-pasien err-alamat-pasien"
                                 @if ($errors->has('alamat')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('alamat') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiAlamat }}</textarea>
+                                class="w-full rounded-xl border {{ $errors->has('alamat') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">{{ $nilaiAlamat }}</textarea>
                         </div>
                         <x-help-text id="hint-alamat-pasien" text="Alamat domisili saat ini untuk melengkapi data pendaftaran dan surat medis." />
                         <p id="err-alamat-pasien" data-validasi-pesan="alamat" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('alamat')) hidden @endunless">{{ $errors->first('alamat') }}</p>
@@ -291,7 +405,7 @@
                         placeholder="Catatan non-medis (mis. nama penanggung jawab / kontak darurat, opsional)"
                         aria-describedby="hint-catatan-admin err-catatan-admin"
                         @if ($errors->has('catatan_administratif')) aria-invalid="true" @endif
-                        class="w-full rounded-xl border {{ $errors->has('catatan_administratif') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiCatatan }}</textarea>
+                        class="w-full rounded-xl border {{ $errors->has('catatan_administratif') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">{{ $nilaiCatatan }}</textarea>
                     <x-help-text id="hint-catatan-admin" text="Khusus catatan administrasi (jangan masukkan diagnosa medis di kolom ini)." />
                     <p id="err-catatan-admin" data-validasi-pesan="catatan_administratif" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('catatan_administratif')) hidden @endunless">{{ $errors->first('catatan_administratif') }}</p>
                 </div>
@@ -300,16 +414,28 @@
 
         {{-- ACTION FOOTER BAR --}}
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-7">
-            <p class="text-[11.5px] text-slate-500">
-                {{ $adalahEdit ? 'Perubahan biodata langsung diperbarui pada seluruh riwayat kunjungan pasien.' : 'Nomor Rekam Medis (RM) akan dibuat otomatis saat data disimpan.' }}
-            </p>
+            <div class="min-w-0">
+                <p data-submit-gate-pesan
+                    class="text-[11.5px] font-medium {{ is_array($nikDuplikatAwal) ? 'text-rose-700' : (is_array($teleponDuplikatAwal) && ! $konfirmasiTeleponAwal ? 'text-amber-800' : 'hidden') }}">
+                    @if (is_array($nikDuplikatAwal))
+                        Perbaiki NIK yang duplikat sebelum menyimpan data pasien.
+                    @elseif (is_array($teleponDuplikatAwal) && ! $konfirmasiTeleponAwal)
+                        Centang konfirmasi nomor HP keluarga untuk melanjutkan.
+                    @endif
+                </p>
+                <p data-submit-info-default class="text-[11.5px] text-slate-500 @if ($blokirSubmitAwal) hidden @endif">
+                    {{ $adalahEdit ? 'Perubahan biodata langsung diperbarui pada seluruh riwayat kunjungan pasien.' : 'Nomor Rekam Medis (RM) akan dibuat otomatis saat data disimpan.' }}
+                </p>
+            </div>
             <div class="flex items-center gap-2.5">
                 <a href="{{ $adalahEdit ? route('pasien.show', $pasien) : route('pasien.index') }}"
                     class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
                     Batal
                 </a>
                 <button type="submit"
-                    class="inline-flex items-center gap-2 rounded-xl bg-teal-solid px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+                    data-pasien-submit
+                    @disabled($blokirSubmitAwal)
+                    class="inline-flex items-center gap-2 rounded-xl bg-teal-solid px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-teal-solid">
                     <i data-lucide="check" class="size-4"></i>
                     <span>{{ $adalahEdit ? 'Simpan Perubahan' : 'Simpan Pasien' }}</span>
                 </button>
@@ -325,7 +451,7 @@
                     <i data-lucide="eye" class="size-3.5 text-teal-solid"></i>
                     Pratinjau Pasien
                 </p>
-                <span class="inline-flex items-center rounded-full bg-teal-soft px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-teal-800 ring-1 ring-inset ring-teal-200/70">
+                <span class="inline-flex items-center rounded-full bg-teal-soft px-2.5 py-0.5 text-[10.5px] font-semibold text-teal-800 tabular-nums ring-1 ring-inset ring-teal-200/70">
                     {{ $adalahEdit ? $pasien->nomor_rekam_medis : 'RM Otomatis' }}
                 </span>
             </div>
@@ -352,8 +478,8 @@
                             <i data-lucide="id-card" class="size-3.5 text-slate-400"></i>
                             NIK
                         </span>
-                        <span data-preview-nik class="truncate text-right font-mono font-semibold text-slate-700 tabular-nums">
-                            {{ trim($nilaiNik) !== '' ? $nilaiNik : 'Belum diisi' }}
+                        <span data-preview-nik class="truncate text-right font-semibold text-slate-700 tabular-nums">
+                            {{ $nikBersihTampil !== '' ? $nikBersihTampil : 'Belum diisi' }}
                         </span>
                     </div>
                     <div class="border-t border-slate-200/60"></div>
@@ -363,7 +489,7 @@
                             Telepon
                         </span>
                         <span data-preview-telepon class="truncate text-right font-semibold text-slate-700 tabular-nums">
-                            {{ trim($nilaiTelepon) !== '' ? $nilaiTelepon : 'Belum diisi' }}
+                            {{ $teleponBersihTampil !== '' ? $teleponBersihTampil : 'Belum diisi' }}
                         </span>
                     </div>
                 </div>
@@ -381,7 +507,7 @@
                         </li>
                         <li data-cek-item="nik" class="flex items-center gap-2 {{ $nikValidAwal ? 'text-teal-700 font-medium' : 'text-rose-600 font-medium' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $nikValidAwal ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                            <span>Format NIK valid (16 digit angka atau kosong)</span>
+                            <span>NIK valid &amp; unik (16 digit angka atau kosong)</span>
                         </li>
                         <li data-cek-item="kontak" class="flex items-center gap-2 {{ $kontakValidAwal ? 'text-teal-700 font-medium' : 'text-rose-600 font-medium' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $kontakValidAwal ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
@@ -401,7 +527,7 @@
             <ul class="space-y-2 text-[11.5px] leading-5 text-slate-600">
                 <li class="flex gap-2">
                     <span class="mt-2 size-1.5 shrink-0 rounded-full bg-teal-600"></span>
-                    <span><strong class="font-semibold text-slate-700">NIK 16 digit:</strong> isi angka saja sesuai KTP untuk menghindari duplikasi data pasien saat pendaftaran ulang.</span>
+                    <span><strong class="font-semibold text-slate-700">NIK 16 digit unik:</strong> satu NIK hanya berlaku untuk satu pasien agar tidak terjadi rekam medis ganda.</span>
                 </li>
                 <li class="flex gap-2">
                     <span class="mt-2 size-1.5 shrink-0 rounded-full bg-teal-600"></span>
@@ -409,299 +535,9 @@
                 </li>
                 <li class="flex gap-2">
                     <span class="mt-2 size-1.5 shrink-0 rounded-full bg-teal-600"></span>
-                    <span><strong class="font-semibold text-slate-700">Kontak aktif:</strong> cantumkan nomor telepon yang aktif (format <code class="rounded bg-white/80 px-1 py-0.5 text-[11px] text-teal-800">08xx</code> atau <code class="rounded bg-white/80 px-1 py-0.5 text-[11px] text-teal-800">+62</code>) bila sewaktu-waktu klinik perlu menghubungi pasien.</span>
+                    <span><strong class="font-semibold text-slate-700">Nomor HP keluarga:</strong> format <code class="rounded bg-white/80 px-1 py-0.5 text-[11px] text-teal-800">+62</code> dinormalisasi otomatis menjadi <code class="rounded bg-white/80 px-1 py-0.5 text-[11px] text-teal-800">08xx</code>; nomor bersama keluarga cukup dikonfirmasi.</span>
                 </li>
             </ul>
         </div>
     </aside>
 </form>
-
-@push('scripts')
-    <script>
-        (() => {
-            const form = document.querySelector('[data-form-pasien]');
-            if (!form) {
-                return;
-            }
-
-            const inputNama = form.querySelector('#nama_lengkap');
-            const inputNik = form.querySelector('#nomor_identitas');
-            const inputTglLahir = form.querySelector('#tanggal_lahir');
-            const selectJk = form.querySelector('#jenis_kelamin');
-            const inputTelepon = form.querySelector('#nomor_telepon');
-            const inputEmail = form.querySelector('#alamat_email');
-            const inputCatatan = form.querySelector('#catatan_administratif');
-
-            const nikCounter = form.querySelector('[data-nik-counter]');
-            const usiaBadge = form.querySelector('[data-usia-badge]');
-            const catatanCounter = form.querySelector('[data-catatan-counter]');
-            const previewInisial = form.querySelector('[data-preview-inisial]');
-            const previewNama = form.querySelector('[data-preview-nama]');
-            const previewDemografi = form.querySelector('[data-preview-demografi]');
-            const previewNik = form.querySelector('[data-preview-nik]');
-            const previewTelepon = form.querySelector('[data-preview-telepon]');
-            const alertBox = form.querySelector('[data-pasien-alert]');
-            const alertPesan = form.querySelector('[data-pasien-alert-pesan]');
-
-            const polaNik = /^\d{16}$/;
-            const polaTelepon = /^[0-9+\-\s()]{6,30}$/;
-            const polaEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-            const aturAlert = (pesan) => {
-                if (!alertBox || !alertPesan) {
-                    return;
-                }
-                alertPesan.textContent = pesan || '';
-                alertBox.classList.toggle('hidden', !pesan);
-                alertBox.classList.toggle('flex', Boolean(pesan));
-            };
-
-            const buatInisial = (nama) => {
-                const bagian = nama.trim().split(/\s+/).filter(Boolean).slice(0, 2);
-                if (!bagian.length) {
-                    return 'PS';
-                }
-
-                return bagian.map((kata) => kata.charAt(0).toUpperCase()).join('');
-            };
-
-            const hitungUsia = (nilaiTanggal) => {
-                if (!nilaiTanggal) {
-                    return { valid: true, teks: '' };
-                }
-
-                const lahir = new Date(`${nilaiTanggal}T00:00:00`);
-                if (Number.isNaN(lahir.getTime())) {
-                    return { valid: false, teks: '' };
-                }
-
-                const hariIni = new Date();
-                hariIni.setHours(0, 0, 0, 0);
-
-                if (lahir > hariIni) {
-                    return { valid: false, teks: '' };
-                }
-
-                let tahun = hariIni.getFullYear() - lahir.getFullYear();
-                let bulan = hariIni.getMonth() - lahir.getMonth();
-                if (hariIni.getDate() < lahir.getDate()) {
-                    bulan -= 1;
-                }
-                if (bulan < 0) {
-                    tahun -= 1;
-                    bulan += 12;
-                }
-
-                if (tahun <= 0) {
-                    return { valid: true, teks: `${Math.max(0, bulan)} bulan` };
-                }
-
-                return { valid: true, teks: `${tahun} tahun` };
-            };
-
-            const aturCek = (kunci, valid, gagal = false) => {
-                const baris = form.querySelector(`[data-cek-item="${kunci}"]`);
-                if (!baris) {
-                    return;
-                }
-                const titik = baris.querySelector('[data-cek-titik]');
-                if (valid) {
-                    baris.className = 'flex items-center gap-2 text-teal-700 font-medium';
-                    if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-emerald-500';
-                } else if (gagal) {
-                    baris.className = 'flex items-center gap-2 text-rose-600 font-medium';
-                    if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-rose-500';
-                } else {
-                    baris.className = 'flex items-center gap-2 text-slate-400';
-                    if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-slate-300';
-                }
-            };
-
-            const aturPesan = (kunci, pesan, inputEl) => {
-                const el = form.querySelector(`[data-validasi-pesan="${kunci}"]`);
-                if (el) {
-                    el.textContent = pesan || '';
-                    el.classList.toggle('hidden', !pesan);
-                }
-                if (inputEl) {
-                    inputEl.classList.toggle('border-rose-400', Boolean(pesan));
-                    inputEl.classList.toggle('ring-2', Boolean(pesan));
-                    inputEl.classList.toggle('ring-rose-500/15', Boolean(pesan));
-                    inputEl.classList.toggle('border-slate-200', !pesan);
-                    inputEl.setAttribute('aria-invalid', pesan ? 'true' : 'false');
-                }
-            };
-
-            const validasiNama = (tampilError = false) => {
-                const v = inputNama?.value.trim() ?? '';
-                let pesan = '';
-                if (v === '') {
-                    pesan = 'Nama lengkap pasien wajib diisi.';
-                } else if (v.length < 3) {
-                    pesan = 'Nama lengkap minimal 3 karakter.';
-                }
-                if (tampilError || pesan === '') {
-                    aturPesan('nama_lengkap', pesan, inputNama);
-                }
-
-                return pesan === '';
-            };
-
-            const validasiNik = (tampilError = false) => {
-                const v = inputNik?.value.trim() ?? '';
-                let pesan = '';
-                if (v !== '' && !polaNik.test(v)) {
-                    pesan = 'NIK harus terdiri dari tepat 16 digit angka tanpa spasi atau huruf.';
-                }
-                if (tampilError || pesan === '') {
-                    aturPesan('nomor_identitas', pesan, inputNik);
-                }
-
-                return pesan === '';
-            };
-
-            const validasiTanggal = (tampilError = false) => {
-                const v = inputTglLahir?.value ?? '';
-                const info = hitungUsia(v);
-                const pesan = v !== '' && !info.valid ? 'Tanggal lahir tidak boleh melebihi hari ini.' : '';
-                if (tampilError || pesan === '') {
-                    aturPesan('tanggal_lahir', pesan, inputTglLahir);
-                }
-
-                return pesan === '';
-            };
-
-            const validasiTelepon = (tampilError = false) => {
-                const v = inputTelepon?.value.trim() ?? '';
-                let pesan = '';
-                if (v !== '' && !polaTelepon.test(v)) {
-                    pesan = 'Nomor telepon hanya boleh berisi angka, spasi, +, -, atau tanda kurung (min. 6 karakter).';
-                }
-                if (tampilError || pesan === '') {
-                    aturPesan('nomor_telepon', pesan, inputTelepon);
-                }
-
-                return pesan === '';
-            };
-
-            const validasiEmail = (tampilError = false) => {
-                const v = inputEmail?.value.trim() ?? '';
-                let pesan = '';
-                if (v !== '' && !polaEmail.test(v)) {
-                    pesan = 'Masukkan format alamat email yang valid (mis. nama@email.com).';
-                }
-                if (tampilError || pesan === '') {
-                    aturPesan('alamat_email', pesan, inputEmail);
-                }
-
-                return pesan === '';
-            };
-
-            const segarkanPreview = () => {
-                const nama = inputNama?.value.trim() ?? '';
-                const nik = inputNik?.value.trim() ?? '';
-                const tgl = inputTglLahir?.value ?? '';
-                const jk = selectJk?.value ?? '';
-                const telepon = inputTelepon?.value.trim() ?? '';
-                const email = inputEmail?.value.trim() ?? '';
-                const catatan = inputCatatan?.value ?? '';
-
-                const usia = hitungUsia(tgl);
-                const labelJk = jk === 'laki_laki' ? 'Laki-laki' : (jk === 'perempuan' ? 'Perempuan' : '');
-
-                if (nikCounter) {
-                    if (nik === '') {
-                        nikCounter.textContent = 'Opsional · 16 digit angka';
-                        nikCounter.className = 'text-[10.5px] font-medium text-slate-400';
-                    } else {
-                        const digit = nik.replace(/\D+/g, '').length;
-                        const cocok = polaNik.test(nik);
-                        nikCounter.textContent = `${digit}/16 digit`;
-                        nikCounter.className = cocok
-                            ? 'text-[10.5px] font-semibold tabular-nums text-emerald-600'
-                            : 'text-[10.5px] font-semibold tabular-nums text-rose-600';
-                    }
-                }
-
-                if (usiaBadge) {
-                    if (usia.valid && usia.teks !== '') {
-                        usiaBadge.textContent = `Usia: ${usia.teks}`;
-                        usiaBadge.classList.remove('hidden');
-                    } else {
-                        usiaBadge.classList.add('hidden');
-                    }
-                }
-
-                if (catatanCounter) {
-                    catatanCounter.textContent = `${catatan.length} karakter`;
-                }
-
-                if (previewInisial) {
-                    previewInisial.textContent = buatInisial(nama);
-                }
-                if (previewNama) {
-                    previewNama.textContent = nama || 'Nama Pasien Belum Diisi';
-                }
-                if (previewDemografi) {
-                    const teks = [usia.valid ? usia.teks : '', labelJk].filter(Boolean).join(' · ');
-                    previewDemografi.textContent = teks || 'Usia & jenis kelamin belum diisi';
-                }
-                if (previewNik) {
-                    previewNik.textContent = nik || 'Belum diisi';
-                }
-                if (previewTelepon) {
-                    previewTelepon.textContent = telepon || 'Belum diisi';
-                }
-
-                const okNama = nama.length >= 3;
-                const okNik = nik === '' || polaNik.test(nik);
-                const okTelepon = telepon === '' || polaTelepon.test(telepon);
-                const okEmail = email === '' || polaEmail.test(email);
-
-                aturCek('nama', okNama, nama !== '' && !okNama);
-                aturCek('nik', okNik, nik !== '' && !okNik);
-                aturCek('kontak', okTelepon && okEmail, (telepon !== '' && !okTelepon) || (email !== '' && !okEmail));
-            };
-
-            inputNama?.addEventListener('blur', () => validasiNama(true));
-            inputNama?.addEventListener('input', () => { validasiNama(false); aturAlert(''); segarkanPreview(); });
-
-            inputNik?.addEventListener('blur', () => validasiNik(true));
-            inputNik?.addEventListener('input', () => { validasiNik(false); aturAlert(''); segarkanPreview(); });
-
-            inputTglLahir?.addEventListener('change', () => { validasiTanggal(true); aturAlert(''); segarkanPreview(); });
-            selectJk?.addEventListener('change', segarkanPreview);
-
-            inputTelepon?.addEventListener('blur', () => validasiTelepon(true));
-            inputTelepon?.addEventListener('input', () => { validasiTelepon(false); aturAlert(''); segarkanPreview(); });
-
-            inputEmail?.addEventListener('blur', () => validasiEmail(true));
-            inputEmail?.addEventListener('input', () => { validasiEmail(false); aturAlert(''); segarkanPreview(); });
-
-            inputCatatan?.addEventListener('input', segarkanPreview);
-
-            form.addEventListener('submit', (event) => {
-                const cekNama = validasiNama(true);
-                const cekNik = validasiNik(true);
-                const cekTgl = validasiTanggal(true);
-                const cekTelp = validasiTelepon(true);
-                const cekEmail = validasiEmail(true);
-
-                segarkanPreview();
-
-                if (!cekNama || !cekNik || !cekTgl || !cekTelp || !cekEmail) {
-                    event.preventDefault();
-                    aturAlert('Periksa kembali kolom yang ditandai merah sebelum menyimpan biodata pasien.');
-                    const sasaran = !cekNama
-                        ? inputNama
-                        : (!cekNik ? inputNik : (!cekTgl ? inputTglLahir : (!cekTelp ? inputTelepon : inputEmail)));
-                    sasaran?.focus();
-                } else {
-                    aturAlert('');
-                }
-            });
-
-            segarkanPreview();
-        })();
-    </script>
-@endpush

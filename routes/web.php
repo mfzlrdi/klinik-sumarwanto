@@ -61,6 +61,7 @@ Route::middleware('auth')->group(function (): void {
 
     // Manajemen pasien (resepsionis & administrator, dokter hanya melihat).
     Route::get('/pasien/cari', [PasienController::class, 'cari'])->middleware('role:dokter,resepsionis,administrator')->name('pasien.cari');
+    Route::get('/pasien/cek-duplikat', [PasienController::class, 'cekDuplikat'])->middleware('role:dokter,resepsionis,administrator')->name('pasien.cek-duplikat');
     Route::get('/pasien', [PasienController::class, 'index'])->middleware('role:dokter,resepsionis,administrator')->name('pasien.index');
     Route::get('/pasien/buat', [PasienController::class, 'create'])->middleware('role:resepsionis,administrator')->name('pasien.create');
     Route::post('/pasien', [PasienController::class, 'store'])->middleware('role:resepsionis,administrator')->name('pasien.store');

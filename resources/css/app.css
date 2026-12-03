@@ -1845,3 +1845,47 @@ main {
 [data-filter-results] {
     transition: opacity 140ms ease;
 }
+
+/* ==========================================================================
+   FORMULIR PASIEN — Transisi banner validasi duplikat (GPU-composited)
+   ========================================================================== */
+@keyframes pasien-banner-masuk {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -4px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.pasien-banner-masuk {
+    animation: pasien-banner-masuk 180ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes pasien-konfirmasi-sorot {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    25% {
+        transform: translate3d(-3px, 0, 0);
+    }
+
+    75% {
+        transform: translate3d(3px, 0, 0);
+    }
+}
+
+.pasien-konfirmasi-sorot {
+    animation: pasien-konfirmasi-sorot 260ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pasien-banner-masuk,
+    .pasien-konfirmasi-sorot {
+        animation: none !important;
+    }
+}

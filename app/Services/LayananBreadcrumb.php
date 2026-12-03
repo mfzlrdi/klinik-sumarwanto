@@ -32,6 +32,7 @@ class LayananBreadcrumb
         'antrean.monitor',
         'antrean.monitor.data',
         'pasien.cari',
+        'pasien.cek-duplikat',
         'kunjungan.pendaftaran.pasien',
         'kunjungan.pendaftaran.ringkasan-tanggal',
         'laporan.ekspor',
