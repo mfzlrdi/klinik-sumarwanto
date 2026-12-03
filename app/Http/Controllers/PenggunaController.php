@@ -9,6 +9,7 @@ use App\Models\Pengguna;
 use App\Models\Peran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -18,16 +19,33 @@ class PenggunaController extends Controller
 {
     use MengurutkanTabel;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         Gate::authorize('viewAny', Pengguna::class);
 
-        $daftarPengguna = Pengguna::query()->with('peran');
+        $cari = $request->string('cari')->trim()->toString();
+
+        $daftarPengguna = Pengguna::query()
+            ->with('peran')
+            ->when($cari !== '', function ($q) use ($cari): void {
+                $q->where(function ($sub) use ($cari): void {
+                    $sub->where('nama_lengkap', 'like', "%{$cari}%")
+                        ->orWhere('alamat_email', 'like', "%{$cari}%")
+                        ->orWhereHas('peran', fn ($r) => $r->where('nama_peran', 'like', "%{$cari}%"));
+                });
+            });
+
         $daftarPengguna = $this->urutkan($request, $daftarPengguna, ['nama_lengkap', 'alamat_email', 'status_aktif'], 'dibuat_pada', 'desc')
             ->paginate($this->perPage())
             ->withQueryString();
 
-        return view('pengguna.index', ['daftarPengguna' => $daftarPengguna]);
+        $totalSemua = $cari === '' ? $daftarPengguna->total() : Pengguna::query()->count();
+
+        return $this->responsFilter($request, view('pengguna.index', [
+            'daftarPengguna' => $daftarPengguna,
+            'cari' => $cari,
+            'totalSemua' => $totalSemua,
+        ]), ['filter-ringkasan', 'filter-hasil']);
     }
 
     public function create(): View

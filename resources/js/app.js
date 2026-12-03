@@ -15,6 +15,7 @@ import {
 } from 'lucide';
 
 import { bersihkanHalaman, muatHalaman } from './halaman';
+import { inisialisasiShortcutPencarianGlobal } from './filter-search';
 import { inisialisasiNavigasi } from './navigasi';
 import { inisialisasiNotifikasiDesktop } from './notifikasi-desktop';
 import { inisialisasiPresence } from './presence';
@@ -848,6 +849,8 @@ if (elemenJam || elemenTanggal) {
 })();
 
 window.renderLucide();
+
+inisialisasiShortcutPencarianGlobal();
 
 segarkanMenuAktif();
 sinkronkanBreadcrumb();

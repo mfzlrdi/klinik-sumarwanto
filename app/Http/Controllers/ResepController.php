@@ -13,6 +13,7 @@ use App\Models\Resep;
 use App\Services\LayananResep;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -23,21 +24,39 @@ class ResepController extends Controller
 
     public function __construct(private LayananResep $layananResep) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         Gate::authorize('viewAny', Resep::class);
 
         $status = $request->string('status')->toString();
+        $cari = $request->string('cari')->trim()->toString();
 
-        $resep = Resep::query()
+        $dasarQuery = Resep::query()
             ->with(['kunjungan.pasien', 'dokter.pengguna', 'rincianResep'])
             ->when($status !== '', fn ($q) => $q->where('status_resep', $status));
+
+        $totalSemua = (clone $dasarQuery)->count();
+
+        $resep = (clone $dasarQuery)->when($cari !== '', function ($q) use ($cari): void {
+            $q->where(function ($sub) use ($cari): void {
+                $sub->where('nomor_resep', 'like', "%{$cari}%")
+                    ->orWhereHas('kunjungan.pasien', fn ($p) => $p
+                        ->where('nama_lengkap', 'like', "%{$cari}%")
+                        ->orWhere('nomor_rekam_medis', 'like', "%{$cari}%"))
+                    ->orWhereHas('dokter.pengguna', fn ($d) => $d->where('nama_lengkap', 'like', "%{$cari}%"));
+            });
+        });
 
         $resep = $this->urutkan($request, $resep, ['nomor_resep', 'dibuat_pada', 'status_resep'], 'dibuat_pada', 'desc')
             ->paginate($this->perPage())
             ->withQueryString();
 
-        return view('resep.index', ['resep' => $resep, 'status' => $status]);
+        return $this->responsFilter($request, view('resep.index', [
+            'resep' => $resep,
+            'status' => $status,
+            'cari' => $cari,
+            'totalSemua' => $totalSemua,
+        ]), ['filter-ringkasan', 'filter-hasil']);
     }
 
     public function create(Kunjungan $kunjungan): View

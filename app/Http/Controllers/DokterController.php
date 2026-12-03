@@ -9,6 +9,7 @@ use App\Models\Dokter;
 use App\Models\Pengguna;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -16,16 +17,35 @@ class DokterController extends Controller
 {
     use MengurutkanTabel;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         Gate::authorize('viewAny', Dokter::class);
 
-        $dokter = Dokter::query()->with('pengguna');
+        $cari = $request->string('cari')->trim()->toString();
+
+        $dokter = Dokter::query()
+            ->with('pengguna')
+            ->when($cari !== '', function ($q) use ($cari): void {
+                $q->where(function ($sub) use ($cari): void {
+                    $sub->where('nomor_sip', 'like', "%{$cari}%")
+                        ->orWhere('nomor_telepon_profesional', 'like', "%{$cari}%")
+                        ->orWhereHas('pengguna', fn ($p) => $p
+                            ->where('nama_lengkap', 'like', "%{$cari}%")
+                            ->orWhere('alamat_email', 'like', "%{$cari}%"));
+                });
+            });
+
         $dokter = $this->urutkan($request, $dokter, ['nomor_sip', 'nomor_telepon_profesional', 'status_aktif'], 'dibuat_pada', 'desc')
             ->paginate($this->perPage())
             ->withQueryString();
 
-        return view('dokter.index', ['dokter' => $dokter]);
+        $totalSemua = $cari === '' ? $dokter->total() : Dokter::query()->count();
+
+        return $this->responsFilter($request, view('dokter.index', [
+            'dokter' => $dokter,
+            'cari' => $cari,
+            'totalSemua' => $totalSemua,
+        ]), ['filter-ringkasan', 'filter-hasil']);
     }
 
     public function create(): View

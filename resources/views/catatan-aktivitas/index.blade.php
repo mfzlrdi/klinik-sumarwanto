@@ -57,34 +57,23 @@
         </div>
 
         {{-- Filter & Tabel Catatan Aktivitas --}}
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,40,35,.03)]">
-            <form method="GET" action="{{ route('catatan-aktivitas.index') }}" class="border-b border-slate-100 bg-slate-50/50 p-4 sm:px-5">
-                @if (request()->filled('sort'))
-                    <input type="hidden" name="sort" value="{{ request('sort') }}">
-                @endif
-                @if (request()->filled('direction'))
-                    <input type="hidden" name="direction" value="{{ request('direction') }}">
-                @endif
-                @if (request()->filled('per_page'))
-                    <input type="hidden" name="per_page" value="{{ request('per_page') }}">
-                @endif
+        <section data-filter-search-root class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,40,35,.03)]">
+            <form method="GET" action="{{ route('catatan-aktivitas.index') }}" data-filter-search-form class="border-b border-slate-100 bg-slate-50/50 p-4 sm:px-5">
+                <input type="hidden" name="sort" value="{{ request('sort', '') }}">
+                <input type="hidden" name="direction" value="{{ request('direction', '') }}">
+                <input type="hidden" name="per_page" value="{{ request('per_page', '') }}">
 
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
                     {{-- Pencarian bebas --}}
                     <div class="md:col-span-2 xl:col-span-4">
                         <label for="filter-q" class="mb-1 block text-[11px] font-semibold text-slate-600">Cari aktivitas</label>
-                        <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                                <i data-lucide="search" class="size-4"></i>
-                            </span>
-                            <input
-                                id="filter-q"
-                                type="search"
-                                name="q"
-                                value="{{ $filter['q'] }}"
-                                placeholder="Cari pengguna, obat, pasien, IP, atau #ID…"
-                                class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
-                        </div>
+                        <x-filter-search
+                            id="filter-q"
+                            name="q"
+                            :value="$filter['q']"
+                            surface="white"
+                            placeholder="Cari pengguna, obat, pasien, IP, atau #ID…"
+                            aria-label="Cari aktivitas" />
                     </div>
 
                     {{-- Filter Pengguna --}}
@@ -166,6 +155,16 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
+                        @fragment('filter-ringkasan')
+                            <span data-filter-sync="ringkasan" class="text-[11.5px] font-medium text-slate-500 tabular-nums sm:mr-1">
+                                @if ($filter['q'] !== '')
+                                    {{ $aktivitas->total() }} hasil untuk &ldquo;{{ $filter['q'] }}&rdquo;
+                                @else
+                                    Menampilkan {{ $aktivitas->count() }} dari {{ $aktivitas->total() }} log
+                                @endif
+                            </span>
+                        @endfragment
+
                         <button
                             type="submit"
                             class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0a4a45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
@@ -173,172 +172,190 @@
                             <span>Terapkan Filter</span>
                         </button>
 
-                        @if ($adaFilterAktif)
-                            <a
-                                href="{{ route('catatan-aktivitas.index', array_filter(['per_page' => request('per_page')])) }}"
-                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50/60 hover:text-rose-600">
-                                <i data-lucide="x" class="size-4"></i>
-                                <span>Reset ({{ $jumlahFilterAktif }})</span>
-                            </a>
-                        @endif
+                        @fragment('filter-reset-aksi')
+                            <span data-filter-sync="reset-aksi">
+                                @if ($adaFilterAktif)
+                                    <a
+                                        href="{{ route('catatan-aktivitas.index', array_filter(['per_page' => request('per_page')])) }}"
+                                        data-filter-reset="semua"
+                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50/60 hover:text-rose-600">
+                                        <i data-lucide="x" class="size-4"></i>
+                                        <span>Reset ({{ $jumlahFilterAktif }})</span>
+                                    </a>
+                                @endif
+                            </span>
+                        @endfragment
                     </div>
                 </div>
             </form>
 
-            @if ($aktivitas->isEmpty())
-                @if ($adaFilterAktif)
-                    <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
-                        <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                            <i data-lucide="search-x" class="size-6"></i>
-                        </span>
-                        <h3 class="mt-3 text-[14px] font-semibold text-slate-700">Tidak ada aktivitas yang cocok</h3>
-                        <p class="mt-1 max-w-md text-[12px] leading-relaxed text-slate-500">
-                            Tidak ditemukan catatan aktivitas untuk kombinasi pencarian dan filter yang dipilih.
-                        </p>
-                        <a
-                            href="{{ route('catatan-aktivitas.index') }}"
-                            class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-teal-700 transition-colors hover:border-teal-300 hover:bg-teal-50/50">
-                            <i data-lucide="refresh-cw" class="size-3.5"></i>
-                            <span>Tampilkan semua aktivitas</span>
-                        </a>
-                    </div>
-                @else
-                    <x-empty-state icon="scroll-text" title="Belum ada aktivitas" description="Aktivitas penting pengguna dan sistem akan tercatat secara otomatis di sini." />
-                @endif
-            @else
-                <div class="overflow-x-auto">
-                    <table class="w-full min-w-[880px] text-left">
-                        <thead>
-                            <tr class="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
-                                <x-sortable-th kunci="dibuat_pada" label="Waktu" class="w-[185px]" />
-                                <th scope="col" class="w-[220px] px-5 py-3">Pengguna</th>
-                                <x-sortable-th kunci="jenis_aktivitas" label="Jenis" class="w-[155px]" />
-                                <x-sortable-th kunci="nama_entitas" label="Aktivitas & Data Terkait" />
-                                <th scope="col" class="w-[105px] px-5 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100/80">
-                            @foreach ($aktivitas as $item)
-                                @php
-                                    $info = $terurai[$item->id_log_aktivitas] ?? null;
-                                @endphp
-                                @if ($info)
-                                    <tr
-                                        data-audit-row
-                                        class="group cursor-pointer transition-colors hover:bg-teal-50/30">
-                                        {{-- Waktu --}}
-                                        <td class="px-5 py-3.5 align-top">
-                                            <span class="block text-[12.5px] font-semibold text-slate-700">{{ $info['waktu_relatif'] }}</span>
-                                            <span class="mt-0.5 block text-[11px] text-slate-400 tabular-nums">{{ $info['waktu_lengkap'] }}</span>
-                                        </td>
-
-                                        {{-- Pengguna --}}
-                                        <td class="px-5 py-3.5 align-top">
-                                            @if ($info['aktor_sistem'])
-                                                <div class="flex items-center gap-2.5">
-                                                    <span class="flex size-9 aspect-square shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-inset ring-slate-200">
-                                                        <i data-lucide="settings" class="size-4" aria-hidden="true"></i>
-                                                    </span>
-                                                    <div class="min-w-0">
-                                                        <span class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $info['aktor_nama'] }}</span>
-                                                        <span class="mt-0.5 inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Sistem</span>
-                                                    </div>
-                                                </div>
-                                            @else
-                                                <div class="flex items-center gap-2.5">
-                                                    <x-avatar
-                                                        :nama="$info['aktor_nama']"
-                                                        :foto="$info['aktor_foto']"
-                                                        :inisial="$info['aktor_inisial']"
-                                                        ukuran="size-9"
-                                                        teks="text-[11px]"
-                                                        warna="bg-teal-50 text-teal-700"
-                                                        class="{{ $info['aktor_foto'] ? 'ring-1 ring-slate-200/80' : 'ring-1 ring-teal-200/80' }}" />
-                                                    <div class="min-w-0">
-                                                        <span class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $info['aktor_nama'] }}</span>
-                                                        <span class="mt-0.5 inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">{{ $info['aktor_peran'] }}</span>
-                                                    </div>
-                                                </div>
-                                            @endif
-                                        </td>
-
-                                        {{-- Jenis Aksi --}}
-                                        <td class="px-5 py-3.5 align-top">
-                                            <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset {{ $info['jenis_kelas'] }}">
-                                                <span class="size-1.5 shrink-0 rounded-full {{ $info['jenis_titik'] }}"></span>
-                                                <span>{{ $info['jenis_label'] }}</span>
-                                            </span>
-                                        </td>
-
-                                        {{-- Aktivitas & Data Terkait --}}
-                                        <td class="px-5 py-3.5 align-top">
-                                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                                                <i data-lucide="{{ $info['entitas_ikon'] }}" class="size-3.5 text-teal-600"></i>
-                                                <span>{{ $info['entitas_label'] }}</span>
-                                                @if ($info['id_data'] > 0)
-                                                    <span class="text-slate-300">·</span>
-                                                    <span class="font-mono text-[10.5px] text-slate-400">#{{ $info['id_data'] }}</span>
-                                                @endif
-                                            </div>
-
-                                            <p class="mt-1 text-[12.5px] font-medium leading-snug text-slate-700">
-                                                {{ $info['kalimat'] }}
-                                            </p>
-
-                                            @if ($info['alasan'])
-                                                <p class="mt-1 text-[11px] leading-relaxed text-slate-500">
-                                                    <span class="font-semibold text-slate-600">Alasan:</span> {{ $info['alasan'] }}
-                                                </p>
-                                            @endif
-
-                                            <div class="mt-2 flex flex-wrap items-center gap-2">
-                                                @if ($info['tautan'])
-                                                    <a
-                                                        href="{{ $info['tautan'] }}"
-                                                        data-stop-drawer
-                                                        class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-teal-200/80 bg-teal-50/60 px-2.5 py-1 text-[11.5px] font-semibold text-teal-800 transition-colors hover:border-teal-300 hover:bg-teal-100/70">
-                                                        <span class="truncate">{{ $info['judul_data'] }}</span>
-                                                        <i data-lucide="arrow-up-right" class="size-3.5 shrink-0 text-teal-600"></i>
-                                                    </a>
-                                                @elseif ($info['terhapus'])
-                                                    <span class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-medium text-slate-500">
-                                                        <i data-lucide="trash-2" class="size-3 shrink-0 text-slate-400"></i>
-                                                        <span class="truncate">{{ $info['judul_data'] }}</span>
-                                                    </span>
-                                                @elseif ($info['entitas_kode'] !== 'autentikasi')
-                                                    <span class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-1 text-[11.5px] font-medium text-slate-600">
-                                                        <span class="truncate">{{ $info['judul_data'] }}</span>
-                                                    </span>
-                                                @endif
-
-                                                @if (count($info['diff']) > 0)
-                                                    <span class="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200/70">
-                                                        {{ count($info['diff']) }} perubahan atribut
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        </td>
-
-                                        {{-- Tombol Detail --}}
-                                        <td class="px-5 py-3.5 text-right align-top">
-                                            <button
-                                                type="button"
-                                                data-audit-detail="{{ json_encode($info, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}"
-                                                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,40,35,.03)] transition-colors hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600"
-                                                aria-label="Lihat rincian aktivitas #{{ $info['id_log'] }}">
-                                                <i data-lucide="eye" class="size-3.5"></i>
-                                                <span>Detail</span>
-                                            </button>
-                                        </td>
+            @fragment('filter-hasil')
+                <div data-filter-results>
+                    @if ($aktivitas->isEmpty())
+                        @if ($filter['q'] !== '')
+                            <x-empty-state icon="search-x" title="Tidak ditemukan data untuk &ldquo;{{ $filter['q'] }}&rdquo;"
+                                description="Tidak ditemukan catatan aktivitas untuk kata kunci pencarian tersebut.">
+                                <button type="button" data-filter-reset="cari" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
+                                    <i data-lucide="x" class="size-3.5"></i>Reset pencarian
+                                </button>
+                            </x-empty-state>
+                        @elseif ($adaFilterAktif)
+                            <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+                                <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                    <i data-lucide="search-x" class="size-6"></i>
+                                </span>
+                                <h3 class="mt-3 text-[14px] font-semibold text-slate-700">Tidak ada aktivitas yang cocok</h3>
+                                <p class="mt-1 max-w-md text-[12px] leading-relaxed text-slate-500">
+                                    Tidak ditemukan catatan aktivitas untuk kombinasi pencarian dan filter yang dipilih.
+                                </p>
+                                <a
+                                    href="{{ route('catatan-aktivitas.index') }}"
+                                    data-filter-reset="semua"
+                                    class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-teal-700 transition-colors hover:border-teal-300 hover:bg-teal-50/50">
+                                    <i data-lucide="refresh-cw" class="size-3.5"></i>
+                                    <span>Tampilkan semua aktivitas</span>
+                                </a>
+                            </div>
+                        @else
+                            <x-empty-state icon="scroll-text" title="Belum ada aktivitas" description="Aktivitas penting pengguna dan sistem akan tercatat secara otomatis di sini." />
+                        @endif
+                    @else
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[880px] text-left">
+                                <thead>
+                                    <tr class="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                        <x-sortable-th kunci="dibuat_pada" label="Waktu" class="w-[185px]" />
+                                        <th scope="col" class="w-[220px] px-5 py-3">Pengguna</th>
+                                        <x-sortable-th kunci="jenis_aktivitas" label="Jenis" class="w-[155px]" />
+                                        <x-sortable-th kunci="nama_entitas" label="Aktivitas & Data Terkait" />
+                                        <th scope="col" class="w-[105px] px-5 py-3 text-right">Aksi</th>
                                     </tr>
-                                @endif
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100/80">
+                                    @foreach ($aktivitas as $item)
+                                        @php
+                                            $info = $terurai[$item->id_log_aktivitas] ?? null;
+                                        @endphp
+                                        @if ($info)
+                                            <tr
+                                                data-audit-row
+                                                class="group cursor-pointer transition-colors hover:bg-teal-50/30">
+                                                {{-- Waktu --}}
+                                                <td class="px-5 py-3.5 align-top">
+                                                    <span class="block text-[12.5px] font-semibold text-slate-700">{{ $info['waktu_relatif'] }}</span>
+                                                    <span class="mt-0.5 block text-[11px] text-slate-400 tabular-nums">{{ $info['waktu_lengkap'] }}</span>
+                                                </td>
 
-                <x-pagination :paginator="$aktivitas" />
-            @endif
+                                                {{-- Pengguna --}}
+                                                <td class="px-5 py-3.5 align-top">
+                                                    @if ($info['aktor_sistem'])
+                                                        <div class="flex items-center gap-2.5">
+                                                            <span class="flex size-9 aspect-square shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-inset ring-slate-200">
+                                                                <i data-lucide="settings" class="size-4" aria-hidden="true"></i>
+                                                            </span>
+                                                            <div class="min-w-0">
+                                                                <span data-highlight class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $info['aktor_nama'] }}</span>
+                                                                <span class="mt-0.5 inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">Sistem</span>
+                                                            </div>
+                                                        </div>
+                                                    @else
+                                                        <div class="flex items-center gap-2.5">
+                                                            <x-avatar
+                                                                :nama="$info['aktor_nama']"
+                                                                :foto="$info['aktor_foto']"
+                                                                :inisial="$info['aktor_inisial']"
+                                                                ukuran="size-9"
+                                                                teks="text-[11px]"
+                                                                warna="bg-teal-50 text-teal-700"
+                                                                class="{{ $info['aktor_foto'] ? 'ring-1 ring-slate-200/80' : 'ring-1 ring-teal-200/80' }}" />
+                                                            <div class="min-w-0">
+                                                                <span data-highlight class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $info['aktor_nama'] }}</span>
+                                                                <span class="mt-0.5 inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">{{ $info['aktor_peran'] }}</span>
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                </td>
+
+                                                {{-- Jenis Aksi --}}
+                                                <td class="px-5 py-3.5 align-top">
+                                                    <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset {{ $info['jenis_kelas'] }}">
+                                                        <span class="size-1.5 shrink-0 rounded-full {{ $info['jenis_titik'] }}"></span>
+                                                        <span>{{ $info['jenis_label'] }}</span>
+                                                    </span>
+                                                </td>
+
+                                                {{-- Aktivitas & Data Terkait --}}
+                                                <td class="px-5 py-3.5 align-top">
+                                                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                                                        <i data-lucide="{{ $info['entitas_ikon'] }}" class="size-3.5 text-teal-600"></i>
+                                                        <span data-highlight>{{ $info['entitas_label'] }}</span>
+                                                        @if ($info['id_data'] > 0)
+                                                            <span class="text-slate-300">·</span>
+                                                            <span data-highlight class="font-mono text-[10.5px] text-slate-400">#{{ $info['id_data'] }}</span>
+                                                        @endif
+                                                    </div>
+
+                                                    <p data-highlight class="mt-1 text-[12.5px] font-medium leading-snug text-slate-700">
+                                                        {{ $info['kalimat'] }}
+                                                    </p>
+
+                                                    @if ($info['alasan'])
+                                                        <p data-highlight class="mt-1 text-[11px] leading-relaxed text-slate-500">
+                                                            <span class="font-semibold text-slate-600">Alasan:</span> {{ $info['alasan'] }}
+                                                        </p>
+                                                    @endif
+
+                                                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                                                        @if ($info['tautan'])
+                                                            <a
+                                                                href="{{ $info['tautan'] }}"
+                                                                data-stop-drawer
+                                                                data-highlight
+                                                                class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-teal-200/80 bg-teal-50/60 px-2.5 py-1 text-[11.5px] font-semibold text-teal-800 transition-colors hover:border-teal-300 hover:bg-teal-100/70">
+                                                                <span class="truncate">{{ $info['judul_data'] }}</span>
+                                                                <i data-lucide="arrow-up-right" class="size-3.5 shrink-0 text-teal-600"></i>
+                                                            </a>
+                                                        @elseif ($info['terhapus'])
+                                                            <span class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-medium text-slate-500">
+                                                                <i data-lucide="trash-2" class="size-3 shrink-0 text-slate-400"></i>
+                                                                <span data-highlight class="truncate">{{ $info['judul_data'] }}</span>
+                                                            </span>
+                                                        @elseif ($info['entitas_kode'] !== 'autentikasi')
+                                                            <span class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-1 text-[11.5px] font-medium text-slate-600">
+                                                                <span data-highlight class="truncate">{{ $info['judul_data'] }}</span>
+                                                            </span>
+                                                        @endif
+
+                                                        @if (count($info['diff']) > 0)
+                                                            <span class="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200/70">
+                                                                {{ count($info['diff']) }} perubahan atribut
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                </td>
+
+                                                {{-- Tombol Detail --}}
+                                                <td class="px-5 py-3.5 text-right align-top">
+                                                    <button
+                                                        type="button"
+                                                        data-audit-detail="{{ json_encode($info, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}"
+                                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11.5px] font-semibold text-slate-600 shadow-[0_1px_2px_rgba(15,40,35,.03)] transition-colors hover:border-teal-300 hover:bg-teal-50/60 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600"
+                                                        aria-label="Lihat rincian aktivitas #{{ $info['id_log'] }}">
+                                                        <i data-lucide="eye" class="size-3.5"></i>
+                                                        <span>Detail</span>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endif
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <x-pagination :paginator="$aktivitas" />
+                    @endif
+                </div>
+            @endfragment
         </section>
 
         {{-- Slide-Over Detail Drawer (dipindahkan ke body oleh JS agar bebas dari stacking context halaman) --}}

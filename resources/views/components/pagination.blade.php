@@ -22,7 +22,7 @@
                 <label for="per-page-{{ $paginator->getPageName() }}" class="text-slate-400" aria-label="Jumlah entri per halaman">
                     <i data-lucide="table-2" class="size-3.5"></i>
                 </label>
-                <select id="per-page-{{ $paginator->getPageName() }}" name="per_page" onchange="this.form.submit()" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11.5px] text-slate-600 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                <select id="per-page-{{ $paginator->getPageName() }}" name="per_page" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11.5px] text-slate-600 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                     @foreach ([10, 25, 50, 100] as $pilihan)
                         <option value="{{ $pilihan }}" @selected($paginator->perPage() === $pilihan)>{{ $pilihan }}</option>
                     @endforeach

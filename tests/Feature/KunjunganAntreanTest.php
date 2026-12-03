@@ -381,4 +381,155 @@ class KunjunganAntreanTest extends TestCase
             ->assertSee('flex absolute right-[34px]', false)
             ->assertSee('data-datepicker-content class="flex min-w-0 flex-1 items-center gap-2.5 pr-7"', false);
     }
+
+    public function test_halaman_pendaftaran_master_detail_menampilkan_daftar_dan_state_awal(): void
+    {
+        $resepsionis = $this->buatPengguna(['resepsionis']);
+        $pasienA = Pasien::factory()->create([
+            'nama_lengkap' => 'Abid Ghaiyyas Prabaswara',
+            'nomor_rekam_medis' => 'RM-202600001',
+            'nomor_telepon' => '081290327082',
+        ]);
+        $pasienB = Pasien::factory()->create([
+            'nama_lengkap' => 'Fauzan Eldianzah',
+            'nomor_rekam_medis' => 'RM-202600002',
+            'nomor_telepon' => '081234567890',
+        ]);
+
+        // Ketika belum ada pasien terpilih: semua pasien tampil, empty state kanan aktif, tombol submit disabled.
+        $this->actingAs($resepsionis)->get('/kunjungan/buat')
+            ->assertOk()
+            ->assertSee('Semua pasien')
+            ->assertSee('2 dari 2')
+            ->assertSee('Belum ada pasien dipilih')
+            ->assertSee('Belum terdaftar?')
+            ->assertSee('Daftarkan pasien baru.')
+            ->assertSee('Penjadwalan antrean otomatis')
+            ->assertSee('A-001')
+            ->assertSee('Abid Ghaiyyas Prabaswara')
+            ->assertSee('Fauzan Eldianzah')
+            ->assertSee('0 / 1.000')
+            ->assertSee('disabled', false)
+            ->assertSee('data-pendaftaran-workspace', false)
+            ->assertSee('data-kunjungan-font-inter', false);
+
+        // Pre-selected patient melalui ?pasien_id= atau ?id_pasien= langsung mengisi preview kanan & mengaktifkan submit.
+        $this->actingAs($resepsionis)->get('/kunjungan/buat?pasien_id='.$pasienA->id_pasien)
+            ->assertOk()
+            ->assertSee('value="'.$pasienA->id_pasien.'"', false)
+            ->assertSee('Abid Ghaiyyas Prabaswara')
+            ->assertSee('Kunjungan pertama')
+            ->assertSee('data-submit-pendaftaran', false);
+
+        // Validasi gagal tetap mempertahankan old('id_pasien') dan old('keluhan_awal').
+        $this->actingAs($resepsionis)
+            ->from('/kunjungan/buat')
+            ->post('/kunjungan', [
+                'id_pasien' => $pasienB->id_pasien,
+                'tanggal_kunjungan' => today()->subDay()->format('Y-m-d'),
+                'keluhan_awal' => 'Batuk kering sejak kemarin',
+            ])
+            ->assertRedirect('/kunjungan/buat')
+            ->assertSessionHasErrors('tanggal_kunjungan');
+
+        $this->followingRedirects()
+            ->actingAs($resepsionis)
+            ->from('/kunjungan/buat')
+            ->post('/kunjungan', [
+                'id_pasien' => $pasienB->id_pasien,
+                'tanggal_kunjungan' => today()->subDay()->format('Y-m-d'),
+                'keluhan_awal' => 'Batuk kering sejak kemarin',
+            ])
+            ->assertOk()
+            ->assertSee('Fauzan Eldianzah')
+            ->assertSee('Batuk kering sejak kemarin');
+    }
+
+    public function test_endpoint_pencarian_dan_ringkasan_tanggal_pendaftaran_berfungsi_sesuai_hak_akses(): void
+    {
+        $resepsionis = $this->buatPengguna(['resepsionis']);
+        $dokter = $this->dokterAkun();
+        $hariIni = today()->format('Y-m-d');
+        $besok = today()->addDay()->format('Y-m-d');
+
+        $pasienAktif = Pasien::factory()->create([
+            'nama_lengkap' => 'Akmal Dwi Saputra',
+            'nomor_rekam_medis' => 'RM-202600001',
+            'nomor_telepon' => '089578893421',
+            'nomor_identitas' => '3374000000000099',
+        ]);
+        $pasienLain = Pasien::factory()->create([
+            'nama_lengkap' => 'Daffa Anugerah Purnama',
+            'nomor_rekam_medis' => 'RM-202600003',
+            'nomor_telepon' => '088578807654',
+            'nomor_identitas' => '3374000000000088',
+        ]);
+
+        // Buat 1 kunjungan selesai + 1 kunjungan aktif pada hari ini, dan 1 dibatalkan pada besok.
+        Kunjungan::query()->create([
+            'id_pasien' => $pasienLain->id_pasien,
+            'tanggal_kunjungan' => today()->subDays(3),
+            'nomor_antrean' => 1,
+            'status_kunjungan' => StatusKunjungan::Selesai,
+        ]);
+        Kunjungan::query()->create([
+            'id_pasien' => $pasienAktif->id_pasien,
+            'tanggal_kunjungan' => today(),
+            'nomor_antrean' => 1,
+            'status_kunjungan' => StatusKunjungan::Selesai,
+        ]);
+        Kunjungan::query()->create([
+            'id_pasien' => $pasienAktif->id_pasien,
+            'tanggal_kunjungan' => today(),
+            'nomor_antrean' => 2,
+            'status_kunjungan' => StatusKunjungan::Menunggu,
+        ]);
+        Kunjungan::query()->create([
+            'id_pasien' => $pasienLain->id_pasien,
+            'tanggal_kunjungan' => today()->addDay(),
+            'nomor_antrean' => 1,
+            'status_kunjungan' => StatusKunjungan::Dibatalkan,
+        ]);
+
+        // Dokter (bukan pendaftar) ditolak mengakses endpoint pendaftaran.
+        $this->actingAs($dokter)->getJson('/kunjungan/pendaftaran/pasien')->assertForbidden();
+        $this->actingAs($dokter)->getJson('/kunjungan/pendaftaran/ringkasan-tanggal?tanggal='.$hariIni)->assertForbidden();
+
+        // Cari berdasarkan nama, RM, telepon, dan NIK.
+        $this->actingAs($resepsionis)->getJson('/kunjungan/pendaftaran/pasien?q=Akmal&tanggal='.$hariIni)
+            ->assertOk()
+            ->assertJsonPath('total_cocok', 1)
+            ->assertJsonPath('total_semua', 2)
+            ->assertJsonPath('hasil.0.id', $pasienAktif->id_pasien)
+            ->assertJsonPath('hasil.0.antrean_aktif.kode_antrean', 'A-002');
+
+        $this->actingAs($resepsionis)->getJson('/kunjungan/pendaftaran/pasien?q=RM-202600003&tanggal='.$hariIni)
+            ->assertOk()
+            ->assertJsonPath('total_cocok', 1)
+            ->assertJsonPath('hasil.0.nama', 'Daffa Anugerah Purnama')
+            ->assertJsonPath('hasil.0.antrean_aktif', null);
+
+        $this->actingAs($resepsionis)->getJson('/kunjungan/pendaftaran/pasien?q=088578807654')
+            ->assertOk()
+            ->assertJsonPath('hasil.0.id', $pasienLain->id_pasien);
+
+        $this->actingAs($resepsionis)->getJson('/kunjungan/pendaftaran/pasien?q=3374000000000099')
+            ->assertOk()
+            ->assertJsonPath('hasil.0.id', $pasienAktif->id_pasien);
+
+        // Ringkasan tanggal menghitung nomor berikutnya secara akurat dari seluruh status & mendeteksi antrean aktif saja.
+        $this->actingAs($resepsionis)->getJson('/kunjungan/pendaftaran/ringkasan-tanggal?tanggal='.$hariIni)
+            ->assertOk()
+            ->assertJsonPath('estimasi_kode', 'A-003')
+            ->assertJsonPath("antrean_aktif.{$pasienAktif->id_pasien}.kode_antrean", 'A-002');
+
+        $this->actingAs($resepsionis)->getJson('/kunjungan/pendaftaran/ringkasan-tanggal?tanggal='.$besok)
+            ->assertOk()
+            ->assertJsonPath('estimasi_kode', 'A-002')
+            ->assertJsonPath('antrean_aktif', []);
+
+        // Tanggal tidak valid ditolak dengan 422.
+        $this->actingAs($resepsionis)->getJson('/kunjungan/pendaftaran/ringkasan-tanggal?tanggal=bukan-tanggal')
+            ->assertStatus(422);
+    }
 }

@@ -7,13 +7,14 @@ use App\Models\CatatanAktivitas;
 use App\Models\Obat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ObatController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         Gate::authorize('viewAny', Obat::class);
 
@@ -69,14 +70,14 @@ class ObatController extends Controller
             ->paginate($this->perPage())
             ->withQueryString();
 
-        return view('obat.index', [
+        return $this->responsFilter($request, view('obat.index', [
             'obat' => $obat,
             'cari' => $cari,
             'filterStok' => $filterStok,
             'statusAktif' => $statusAktif,
             'urut' => $urut,
             'ringkasanStok' => $ringkasanStok,
-        ]);
+        ]), ['filter-tabs', 'filter-reset-aksi', 'filter-hasil']);
     }
 
     public function create(): View

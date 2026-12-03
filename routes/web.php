@@ -73,6 +73,8 @@ Route::middleware('auth')->group(function (): void {
     // Pendaftaran & antrean.
     Route::get('/kunjungan', [KunjunganController::class, 'index'])->middleware('role:dokter,resepsionis,administrator')->name('kunjungan.index');
     Route::get('/kunjungan/buat', [KunjunganController::class, 'create'])->middleware('role:resepsionis,administrator')->name('kunjungan.create');
+    Route::get('/kunjungan/pendaftaran/pasien', [KunjunganController::class, 'daftarPasienPendaftaran'])->middleware('role:resepsionis,administrator')->name('kunjungan.pendaftaran.pasien');
+    Route::get('/kunjungan/pendaftaran/ringkasan-tanggal', [KunjunganController::class, 'ringkasanTanggalPendaftaran'])->middleware('role:resepsionis,administrator')->name('kunjungan.pendaftaran.ringkasan-tanggal');
     Route::post('/kunjungan', [KunjunganController::class, 'store'])->middleware('role:resepsionis,administrator')->name('kunjungan.store');
     Route::get('/kunjungan/{kunjungan}', [KunjunganController::class, 'show'])->middleware('role:dokter,resepsionis,administrator')->name('kunjungan.show');
     Route::get('/kunjungan/{kunjungan}/cetak', [KunjunganController::class, 'cetak'])->middleware('role:dokter,resepsionis,administrator')->name('kunjungan.cetak');

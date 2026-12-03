@@ -12,6 +12,7 @@ use App\Services\LayananNotifikasi;
 use App\Services\LayananPenyerahanObat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -24,26 +25,40 @@ class PemenuhanResepController extends Controller
         private LayananPenyerahanObat $layananPenyerahan,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         Gate::authorize('viewAny', PemenuhanResep::class);
 
         $status = $request->string('status')->toString();
+        $cari = $request->string('cari')->trim()->toString();
 
-        $pemenuhan = PemenuhanResep::query()
+        $dasarQuery = PemenuhanResep::query()
             ->with(['resep.kunjungan.pasien', 'resep.rincianResep', 'penanggungJawab'])
             ->whereHas('resep', fn ($q) => $q->where('status_resep', 'difinalisasi'))
             ->when($status !== '', fn ($q) => $q->where('status_pemenuhan', $status));
+
+        $totalSemua = (clone $dasarQuery)->count();
+
+        $pemenuhan = (clone $dasarQuery)->when($cari !== '', function ($q) use ($cari): void {
+            $q->whereHas('resep', function ($r) use ($cari): void {
+                $r->where('nomor_resep', 'like', "%{$cari}%")
+                    ->orWhereHas('kunjungan.pasien', fn ($p) => $p
+                        ->where('nama_lengkap', 'like', "%{$cari}%")
+                        ->orWhere('nomor_rekam_medis', 'like', "%{$cari}%"));
+            });
+        });
 
         $pemenuhan = $this->urutkan($request, $pemenuhan, ['status_pemenuhan', 'diperbarui_pada'], 'diperbarui_pada', 'desc')
             ->paginate($this->perPage())
             ->withQueryString();
 
-        return view('pemenuhan.index', [
+        return $this->responsFilter($request, view('pemenuhan.index', [
             'pemenuhan' => $pemenuhan,
             'status' => $status,
+            'cari' => $cari,
+            'totalSemua' => $totalSemua,
             'statusPemenuhan' => StatusPemenuhan::cases(),
-        ]);
+        ]), ['filter-ringkasan', 'filter-hasil']);
     }
 
     public function show(PemenuhanResep $pemenuhanResep): View

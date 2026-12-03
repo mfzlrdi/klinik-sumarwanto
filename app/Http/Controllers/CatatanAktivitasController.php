@@ -10,6 +10,7 @@ use App\Models\Pasien;
 use App\Models\Pengguna;
 use App\Services\PenyelesaiCatatanAktivitas;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class CatatanAktivitasController extends Controller
@@ -18,7 +19,7 @@ class CatatanAktivitasController extends Controller
 
     public function __construct(private readonly PenyelesaiCatatanAktivitas $penyelesai) {}
 
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|Response
     {
         abort_unless($request->user()->memilikiPeran('administrator'), 403);
 
@@ -110,7 +111,7 @@ class CatatanAktivitasController extends Controller
             ->orderBy('nama_lengkap')
             ->get(['id_pengguna', 'nama_lengkap', 'alamat_email']);
 
-        return view('catatan-aktivitas.index', [
+        return $this->responsFilter($request, view('catatan-aktivitas.index', [
             'aktivitas' => $aktivitas,
             'terurai' => $terurai,
             'statistik' => $statistik,
@@ -125,6 +126,6 @@ class CatatanAktivitasController extends Controller
                 'tanggal_mulai' => $tanggalMulai,
                 'tanggal_selesai' => $tanggalSelesai,
             ],
-        ]);
+        ]), ['filter-reset-aksi', 'filter-ringkasan', 'filter-hasil']);
     }
 }

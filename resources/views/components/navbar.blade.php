@@ -5,9 +5,17 @@
         <i data-lucide="panel-left-close" data-ikon-sidebar class="size-5 transition-transform duration-200 group-hover:scale-110"></i>
     </button>
 
-    <form class="relative hidden w-[250px] md:block" action="{{ route('pasien.index') }}" method="GET" role="search">
-        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 size-[15px] -translate-y-1/2 text-slate-400"></i>
-        <input type="search" name="cari" aria-label="Cari pasien" placeholder="Cari pasien…" class="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-3 text-[12.5px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+    <form class="relative hidden w-[260px] md:block" action="{{ route('pasien.index') }}" method="GET" role="search">
+        <x-filter-search
+            name="cari"
+            :value="request()->routeIs('pasien.index') ? (string) request('cari', '') : ''"
+            placeholder="Cari pasien…"
+            aria-label="Cari pasien global"
+            shortcut="mod+k"
+            :primary="false"
+            :global="true"
+            size="sm"
+            rounded="xl" />
     </form>
 
     <div class="ml-auto flex items-center gap-1 sm:gap-1.5">

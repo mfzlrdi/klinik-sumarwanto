@@ -10,6 +10,7 @@ use App\Models\RekamMedis;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -18,7 +19,7 @@ class PasienController extends Controller
 {
     use MengurutkanTabel;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
         Gate::authorize('viewAny', Pasien::class);
 
@@ -39,7 +40,13 @@ class PasienController extends Controller
             ->paginate($this->perPage())
             ->withQueryString();
 
-        return view('pasien.index', ['pasien' => $pasien, 'cari' => $cari]);
+        $totalSemua = $cari === '' ? $pasien->total() : Pasien::query()->count();
+
+        return $this->responsFilter($request, view('pasien.index', [
+            'pasien' => $pasien,
+            'cari' => $cari,
+            'totalSemua' => $totalSemua,
+        ]), ['filter-ringkasan', 'filter-hasil']);
     }
 
     public function cari(Request $request): JsonResponse

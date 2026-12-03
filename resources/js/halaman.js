@@ -8,7 +8,9 @@
 
 import { inisialisasiCombobox, tutupAktif as tutupCombobox } from './combobox';
 import { inisialisasiDatepicker, tetapkanNilaiDatepicker, tutupDatepicker } from './datepicker';
+import { inisialisasiFilterSearch } from './filter-search';
 import { navigasiKe, navigasiKlienAktif } from './navigasi';
+import { inisialisasiPendaftaranKunjungan } from './pendaftaran-kunjungan';
 import { escapeHtml } from './utilitas';
 
 const SELEKTOR_GRAFIK = '[data-grafik-kunjungan], [data-grafik-area], [data-grafik-laporan], [data-grafik-analitik]';
@@ -134,13 +136,16 @@ function fontGrafikDashboard(kanvas) {
 export function muatHalaman() {
     pastikanFontInterDashboard();
 
+    /* ===================== Live filter search terpusat (tabel & daftar) ===================== */
+    inisialisasiFilterSearch(saatDibersihkan);
+
     /* ===================== Pencarian langsung (debounce) di dashboard ===================== */
     (() => {
         const konten = document.querySelector('main');
         if (!konten) return;
 
         konten.querySelectorAll('form[method="GET"]').forEach((form) => {
-            if (form.closest('header') || form.closest('[data-pasien-cari]')) return;
+            if (form.closest('header') || form.closest('[data-pasien-cari]') || form.matches('[data-filter-search-form]')) return;
 
             // Hanya input teks yang bisa difokuskan/dipilih; form pagination
             // menyimpan kata kunci di input hidden dan tidak perlu di-debounce.
@@ -185,103 +190,8 @@ export function muatHalaman() {
         });
     })();
 
-    /* ===================== Autocomplete pasien ===================== */
-    const pasienPilih = document.querySelector('[data-pasien-pilih]');
-    const pasienCari = document.querySelector('[data-pasien-cari]');
-
-    if (pasienCari && pasienPilih) {
-        const input = pasienCari.querySelector('input[type="search"]');
-        const hasil = pasienCari.querySelector('[data-pasien-hasil]');
-        const tersimpan = pasienCari.querySelector('input[type="hidden"]');
-        const tampil = pasienPilih.querySelector('[data-pasien-terpilih]');
-        const batal = pasienPilih.querySelector('[data-pasien-batal]');
-        const petaHasil = new Map();
-        const urlCari = pasienCari.dataset.cariUrl ?? '/pasien/cari';
-        let timer;
-
-        const inisial = (nama) => (nama ?? '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((kata) => kata.charAt(0).toUpperCase())
-            .join('') || '?';
-
-        const isiDetail = (p) => {
-            tampil.querySelector('[data-nama]').textContent = p.nama ?? '-';
-            tampil.querySelector('[data-rm]').textContent = p.nomor_rekam_medis ?? '-';
-            tampil.querySelector('[data-jk]').textContent = p.jenis_kelamin ?? '-';
-            tampil.querySelector('[data-inisial]').textContent = inisial(p.nama);
-            tampil.querySelector('[data-usia]').textContent = p.usia !== null && p.usia !== undefined ? `${p.usia} tahun` : '-';
-            tampil.querySelector('[data-lahir]').textContent = p.tanggal_lahir ?? '-';
-            tampil.querySelector('[data-telepon]').textContent = p.nomor_telepon ?? '-';
-            tampil.querySelector('[data-nik]').textContent = p.nomor_identitas ?? '-';
-            tampil.querySelector('[data-alamat]').textContent = p.alamat ?? '-';
-        };
-
-        input?.addEventListener('input', () => {
-            clearTimeout(timer);
-            timer = setTimeout(async () => {
-                const q = input.value.trim();
-                if (q.length < 2) {
-                    hasil.innerHTML = '';
-                    hasil.classList.add('hidden');
-                    return;
-                }
-                try {
-                    const { data } = await window.axios.get(urlCari, { params: { q } });
-                    petaHasil.clear();
-                    data.hasil.forEach((p) => petaHasil.set(String(p.id), p));
-
-                    hasil.innerHTML = data.hasil.length
-                        ? data.hasil.map((p) => `
-                            <button type="button" data-pilih-pasien="${p.id}" class="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50">
-                                <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-solid text-white"><i data-lucide="user-round" class="size-4"></i></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-[12px] font-semibold text-slate-700">${escapeHtml(p.nama)}</span>
-                                    <span class="mt-0.5 block text-[10.5px] text-slate-400">${escapeHtml(p.nomor_rekam_medis)}${p.jenis_kelamin ? ' · ' + escapeHtml(p.jenis_kelamin) : ''}${p.usia !== null && p.usia !== undefined ? ' · ' + p.usia + ' th' : ''}</span>
-                                </span>
-                            </button>`).join('')
-                        : '<p class="px-4 py-3 text-[11.5px] text-slate-400">Tidak ditemukan. <a href="' + (pasienCari.dataset.tambahUrl ?? '#') + '" class="font-semibold text-teal-700 hover:underline">Daftarkan pasien baru</a></p>';
-                    hasil.classList.remove('hidden');
-                    window.renderLucide(hasil);
-                } catch {
-                    // Abaikan.
-                }
-            }, 250);
-        });
-
-        hasil?.addEventListener('click', (event) => {
-            const tombol = event.target.closest('[data-pilih-pasien]');
-            if (!tombol) return;
-
-            const p = petaHasil.get(tombol.dataset.pilihPasien);
-            if (!p) return;
-
-            tersimpan.value = p.id;
-            tampil.classList.remove('hidden');
-            isiDetail(p);
-            hasil.classList.add('hidden');
-            window.renderLucide(tampil);
-        });
-
-        batal?.addEventListener('click', () => {
-            tersimpan.value = '';
-            tampil.classList.add('hidden');
-            input.value = '';
-            input.focus();
-            hasil.innerHTML = '';
-            hasil.classList.add('hidden');
-        });
-
-        const tutupHasilPencarian = (event) => {
-            if (!pasienPilih.contains(event.target)) {
-                hasil.classList.add('hidden');
-            }
-        };
-
-        document.addEventListener('click', tutupHasilPencarian);
-        saatDibersihkan(() => document.removeEventListener('click', tutupHasilPencarian));
-    }
+    /* ===================== Pendaftaran Kunjungan (Master-Detail 2 Panel) ===================== */
+    inisialisasiPendaftaranKunjungan(saatDibersihkan);
 
     /* ===================== Repeater dinamis ===================== */
     function indeksUlang(kontainer) {
@@ -1694,37 +1604,42 @@ export function muatHalaman() {
         renderKekuatan();
     }
 
-    /* ===================== Salin nomor rekam medis ===================== */
-    document.querySelectorAll('[data-salin]').forEach((tombol) => {
+    /* ===================== Salin nomor rekam medis (delegasi aman untuk swap AJAX) ===================== */
+    const padaKlikSalin = async (event) => {
+        const tombol = event.target instanceof Element ? event.target.closest('[data-salin]') : null;
+        if (!(tombol instanceof HTMLElement)) {
+            return;
+        }
+
         const ikonSalin = tombol.querySelector('[data-ikon-salin]');
         const ikonTersalin = tombol.querySelector('[data-ikon-tersalin]');
+        const teks = tombol.dataset.salin ?? '';
+        if (!teks) return;
 
-        tombol.addEventListener('click', async () => {
-            const teks = tombol.dataset.salin ?? '';
-            if (!teks) return;
+        try {
+            await navigator.clipboard.writeText(teks);
+        } catch {
+            const bantu = document.createElement('textarea');
+            bantu.value = teks;
+            bantu.setAttribute('readonly', '');
+            bantu.style.position = 'fixed';
+            bantu.style.opacity = '0';
+            document.body.appendChild(bantu);
+            bantu.select();
+            document.execCommand('copy');
+            bantu.remove();
+        }
 
-            try {
-                await navigator.clipboard.writeText(teks);
-            } catch {
-                const bantu = document.createElement('textarea');
-                bantu.value = teks;
-                bantu.setAttribute('readonly', '');
-                bantu.style.position = 'fixed';
-                bantu.style.opacity = '0';
-                document.body.appendChild(bantu);
-                bantu.select();
-                document.execCommand('copy');
-                bantu.remove();
-            }
+        ikonSalin?.classList.add('hidden');
+        ikonTersalin?.classList.remove('hidden');
+        window.setTimeout(() => {
+            ikonSalin?.classList.remove('hidden');
+            ikonTersalin?.classList.add('hidden');
+        }, 1400);
+    };
 
-            ikonSalin?.classList.add('hidden');
-            ikonTersalin?.classList.remove('hidden');
-            window.setTimeout(() => {
-                ikonSalin?.classList.remove('hidden');
-                ikonTersalin?.classList.add('hidden');
-            }, 1400);
-        });
-    });
+    document.addEventListener('click', padaKlikSalin);
+    saatDibersihkan(() => document.removeEventListener('click', padaKlikSalin));
 
     /* ===================== Slide-over drawer detail catatan aktivitas ===================== */
     const akarAudit = document.querySelector('[data-audit-root]');
