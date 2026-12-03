@@ -60,8 +60,12 @@
                         data-ringkasan-url="{{ route('kunjungan.pendaftaran.ringkasan-tanggal') }}"
                         data-tambah-url="{{ route('pasien.create') }}"
                         class="relative mt-4">
-                        <i data-lucide="search" data-search-ikon class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"></i>
-                        <i data-lucide="refresh-cw" data-search-loading class="pointer-events-none absolute left-3.5 top-1/2 hidden size-4 -translate-y-1/2 animate-spin text-teal-600"></i>
+                        <span data-search-ikon aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 flex -translate-y-1/2 items-center text-slate-400">
+                            <i data-lucide="search" class="size-4"></i>
+                        </span>
+                        <span data-search-loading aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 hidden -translate-y-1/2 items-center text-teal-600">
+                            <i data-lucide="refresh-cw" class="size-4 animate-spin"></i>
+                        </span>
 
                         <input type="text"
                             data-pasien-search

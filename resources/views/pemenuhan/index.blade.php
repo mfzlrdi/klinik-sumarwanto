@@ -53,13 +53,13 @@
         @fragment('filter-hasil')
             <div data-filter-results>
                 @if ($pemenuhan->isEmpty())
-                    @if ($cari !== '')
-                        <x-empty-state icon="search-x" title="Tidak ditemukan tugas untuk &ldquo;{{ $cari }}&rdquo;"
-                            description="Periksa kembali nomor resep, nama pasien, atau nomor rekam medis.">
-                            <button type="button" data-filter-reset="cari" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
-                                <i data-lucide="x" class="size-3.5"></i>Reset pencarian
-                            </button>
-                        </x-empty-state>
+                    @if ($cari !== '' || $status !== '')
+                        <x-search-empty-state
+                            entitas="tugas tindak lanjut"
+                            :katakunci="$cari"
+                            :ada-filter-lain="$status !== ''"
+                            :reset-url="route('pemenuhan.index')"
+                            deskripsi="Periksa kembali nomor resep, nama pasien, atau nomor rekam medis." />
                     @else
                         <x-empty-state icon="package-check" title="Tidak ada tugas"
                             description="Tugas tindak lanjut obat akan muncul di sini." />

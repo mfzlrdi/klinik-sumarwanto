@@ -240,7 +240,9 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
 
         if (ikonCari && spinnerCari) {
             ikonCari.classList.toggle('hidden', sedangMemuatCari);
+            ikonCari.classList.toggle('flex', !sedangMemuatCari);
             spinnerCari.classList.toggle('hidden', !sedangMemuatCari);
+            spinnerCari.classList.toggle('flex', sedangMemuatCari);
         }
     };
 
@@ -352,16 +354,16 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
             if (q !== '') {
                 daftarEl.innerHTML = `
                     <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
-                        <span class="flex size-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                        <span class="flex size-12 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-400">
                             <i data-lucide="search-x" class="size-5"></i>
                         </span>
-                        <p class="mt-3 text-[13.5px] font-semibold text-slate-800">Pasien tidak ditemukan untuk &ldquo;${escapeHtml(q)}&rdquo;</p>
-                        <p class="mt-1 max-w-[34ch] text-[12px] leading-5 text-slate-500">Periksa kembali ejaan nama, nomor rekam medis, telepon, atau NIK.</p>
+                        <p class="mt-3.5 max-w-md break-words text-[13.5px] font-semibold leading-snug text-slate-800">Tidak ditemukan pasien untuk <span class="text-teal-800">“${escapeHtml(q)}”</span></p>
+                        <p class="mt-1.5 max-w-sm text-[12px] leading-5 text-slate-500">Periksa kembali ejaan nama, nomor rekam medis, telepon, atau NIK.</p>
                         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-                            <button type="button" data-reset-cari class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:bg-slate-50">
-                                Reset pencarian
+                            <button type="button" data-reset-cari class="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-[12px] font-medium text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/40 hover:text-teal-900">
+                                <i data-lucide="x" class="size-3.5"></i>Reset pencarian
                             </button>
-                            <a href="${escapeHtml(urlTambahPasien)}" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-solid px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-teal-deep">
+                            <a href="${escapeHtml(urlTambahPasien)}" class="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-teal-solid px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-teal-deep">
                                 <i data-lucide="user-plus" class="size-3.5"></i>Daftarkan pasien baru
                             </a>
                         </div>

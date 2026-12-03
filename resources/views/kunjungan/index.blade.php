@@ -72,13 +72,13 @@
         @fragment('filter-hasil')
             <div data-filter-results>
                 @if ($kunjungan->isEmpty())
-                    @if ($cari !== '')
-                        <x-empty-state icon="search-x" title="Tidak ditemukan kunjungan untuk &ldquo;{{ $cari }}&rdquo;"
-                            description="Coba kata kunci nama pasien, nomor rekam medis, atau nomor antrean yang lain.">
-                            <button type="button" data-filter-reset="cari" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
-                                <i data-lucide="x" class="size-3.5"></i>Reset pencarian
-                            </button>
-                        </x-empty-state>
+                    @if ($cari !== '' || $status !== '')
+                        <x-search-empty-state
+                            entitas="kunjungan"
+                            :katakunci="$cari"
+                            :ada-filter-lain="$status !== ''"
+                            :reset-url="route('kunjungan.index', ['tanggal' => $tanggal])"
+                            deskripsi="Periksa kembali nama pasien, nomor rekam medis, nomor antrean, atau status kunjungan." />
                     @else
                         <x-empty-state icon="clipboard-list" title="Tidak ada kunjungan"
                             description="Belum ada kunjungan pada tanggal yang dipilih." />

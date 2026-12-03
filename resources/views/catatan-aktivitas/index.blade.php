@@ -158,7 +158,7 @@
                         @fragment('filter-ringkasan')
                             <span data-filter-sync="ringkasan" class="text-[11.5px] font-medium text-slate-500 tabular-nums sm:mr-1">
                                 @if ($filter['q'] !== '')
-                                    {{ $aktivitas->total() }} hasil untuk &ldquo;{{ $filter['q'] }}&rdquo;
+                                    {{ $aktivitas->total() }} hasil untuk “{{ $filter['q'] }}”
                                 @else
                                     Menampilkan {{ $aktivitas->count() }} dari {{ $aktivitas->total() }} log
                                 @endif
@@ -192,30 +192,21 @@
             @fragment('filter-hasil')
                 <div data-filter-results>
                     @if ($aktivitas->isEmpty())
-                        @if ($filter['q'] !== '')
-                            <x-empty-state icon="search-x" title="Tidak ditemukan data untuk &ldquo;{{ $filter['q'] }}&rdquo;"
-                                description="Tidak ditemukan catatan aktivitas untuk kata kunci pencarian tersebut.">
-                                <button type="button" data-filter-reset="cari" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
-                                    <i data-lucide="x" class="size-3.5"></i>Reset pencarian
-                                </button>
-                            </x-empty-state>
-                        @elseif ($adaFilterAktif)
-                            <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
-                                <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                                    <i data-lucide="search-x" class="size-6"></i>
-                                </span>
-                                <h3 class="mt-3 text-[14px] font-semibold text-slate-700">Tidak ada aktivitas yang cocok</h3>
-                                <p class="mt-1 max-w-md text-[12px] leading-relaxed text-slate-500">
-                                    Tidak ditemukan catatan aktivitas untuk kombinasi pencarian dan filter yang dipilih.
-                                </p>
-                                <a
-                                    href="{{ route('catatan-aktivitas.index') }}"
-                                    data-filter-reset="semua"
-                                    class="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-teal-700 transition-colors hover:border-teal-300 hover:bg-teal-50/50">
-                                    <i data-lucide="refresh-cw" class="size-3.5"></i>
-                                    <span>Tampilkan semua aktivitas</span>
-                                </a>
-                            </div>
+                        @php
+                            $adaFilterLainAktivitas = ($filter['pengguna_id'] ?? '') !== ''
+                                || ($filter['jenis'] ?? '') !== ''
+                                || ($filter['entitas'] ?? '') !== ''
+                                || ($filter['tanggal_mulai'] ?? '') !== ''
+                                || ($filter['tanggal_selesai'] ?? '') !== ''
+                                || ($adaFilterAktif && $filter['q'] === '');
+                        @endphp
+                        @if ($filter['q'] !== '' || $adaFilterAktif)
+                            <x-search-empty-state
+                                entitas="aktivitas"
+                                :katakunci="$filter['q']"
+                                :ada-filter-lain="$adaFilterLainAktivitas"
+                                :reset-url="route('catatan-aktivitas.index', array_filter(['per_page' => request('per_page')]))"
+                                deskripsi="Tidak ditemukan catatan aktivitas untuk kata kunci atau kombinasi filter yang dipilih." />
                         @else
                             <x-empty-state icon="scroll-text" title="Belum ada aktivitas" description="Aktivitas penting pengguna dan sistem akan tercatat secara otomatis di sini." />
                         @endif

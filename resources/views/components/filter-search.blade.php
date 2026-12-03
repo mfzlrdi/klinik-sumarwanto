@@ -36,8 +36,12 @@
         'class' => "flex w-full items-center border border-slate-200 {$sudutKelas} {$latarKelas} transition-colors hover:border-slate-300 focus-within:border-teal-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-teal-600/15",
     ]) }}>
     <span class="pointer-events-none flex shrink-0 items-center pl-3 text-slate-400" aria-hidden="true">
-        <i data-lucide="search" data-filter-search-icon class="size-4"></i>
-        <i data-lucide="refresh-cw" data-filter-search-spinner class="hidden size-4 animate-spin text-teal-600"></i>
+        <span data-filter-search-icon class="flex items-center">
+            <i data-lucide="search" class="size-4"></i>
+        </span>
+        <span data-filter-search-spinner class="hidden items-center text-teal-600">
+            <i data-lucide="refresh-cw" class="size-4 animate-spin"></i>
+        </span>
     </span>
 
     <input

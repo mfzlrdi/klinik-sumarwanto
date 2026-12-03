@@ -240,4 +240,96 @@ class FilterSearchTest extends TestCase
             ->assertSee('data-audit-detail', false)
             ->assertDontSee('data-audit-drawer', false);
     }
+
+    public function test_empty_state_bebas_double_escaping_aman_xss_dan_spinner_memakai_wrapper_statis(): void
+    {
+        $admin = $this->buatPengguna(['administrator', 'dokter', 'resepsionis'], ['nama_lengkap' => 'dr. Sumarwanto']);
+        Dokter::query()->create([
+            'id_pengguna' => $admin->id_pengguna,
+            'nomor_sip' => 'SIP-ADMIN-99',
+            'status_aktif' => true,
+        ]);
+
+        // 1. Kasus aktual: /resep?cari=2+obat (halaman penuh & fragmen AJAX) bebas entitas mentah &ldquo;/&rdquo;.
+        $this->actingAs($admin)->get('/resep?cari=2+obat')
+            ->assertOk()
+            ->assertSee('Tidak ditemukan resep untuk')
+            ->assertSee('“2 obat”', false)
+            ->assertSee('data-filter-reset="cari"', false)
+            ->assertSee('<span data-filter-search-icon', false)
+            ->assertSee('<span data-filter-search-spinner', false)
+            ->assertDontSee('&ldquo;', false)
+            ->assertDontSee('&rdquo;', false)
+            ->assertDontSee('&amp;ldquo;', false)
+            ->assertDontSee('&amp;rdquo;', false);
+
+        $this->actingAs($admin)
+            ->get('/resep?cari=2+obat', [
+                'X-Requested-With' => 'XMLHttpRequest',
+                'X-Filter-Search' => '1',
+            ])
+            ->assertOk()
+            ->assertSee('Tidak ditemukan resep untuk')
+            ->assertSee('“2 obat”', false)
+            ->assertDontSee('&ldquo;', false)
+            ->assertDontSee('&rdquo;', false);
+
+        // 2. Seluruh 8 halaman daftar aman dari XSS & karakter khusus tanpa double-escaping.
+        $payloadXss = '<img src=x onerror=alert(1)>';
+        $payloadKhusus = '"tes" O\'Brien & A';
+        $halamanParam = [
+            '/pasien' => 'cari',
+            '/kunjungan' => 'cari',
+            '/obat' => 'cari',
+            '/resep' => 'cari',
+            '/pemenuhan' => 'cari',
+            '/pengguna' => 'cari',
+            '/dokter' => 'cari',
+            '/catatan-aktivitas' => 'q',
+        ];
+
+        foreach ($halamanParam as $url => $param) {
+            $this->actingAs($admin)
+                ->get($url.'?'.http_build_query([$param => $payloadXss]), [
+                    'X-Requested-With' => 'XMLHttpRequest',
+                    'X-Filter-Search' => '1',
+                ])
+                ->assertOk()
+                ->assertSee('&lt;img src=x onerror=alert(1)&gt;', false)
+                ->assertDontSee('<img src=x', false)
+                ->assertDontSee('&ldquo;', false)
+                ->assertDontSee('&rdquo;', false)
+                ->assertDontSee('&amp;ldquo;', false);
+
+            $this->actingAs($admin)
+                ->get($url.'?'.http_build_query([$param => $payloadKhusus]), [
+                    'X-Requested-With' => 'XMLHttpRequest',
+                    'X-Filter-Search' => '1',
+                ])
+                ->assertOk()
+                ->assertSee('O&#039;Brien &amp; A', false)
+                ->assertDontSee('&ldquo;', false)
+                ->assertDontSee('&rdquo;', false)
+                ->assertDontSee('&amp;ldquo;', false);
+        }
+
+        // 3. Filter pendamping tanpa kata kunci menampilkan empty state filter aktif dengan tombol Reset filter.
+        $this->actingAs($admin)->get('/resep?status=dibatalkan')
+            ->assertOk()
+            ->assertSee('Tidak ada resep yang sesuai filter aktif.')
+            ->assertSee('Reset filter')
+            ->assertSee('data-filter-reset="semua"', false);
+
+        $this->actingAs($admin)->get('/obat?status=nonaktif')
+            ->assertOk()
+            ->assertSee('Tidak ada obat yang sesuai filter aktif.')
+            ->assertSee('Reset filter')
+            ->assertSee('data-filter-reset="semua"', false);
+
+        // 4. Halaman /kunjungan/buat memakai wrapper statis untuk ikon & spinner pencarian.
+        $this->actingAs($admin)->get('/kunjungan/buat')
+            ->assertOk()
+            ->assertSee('<span data-search-ikon', false)
+            ->assertSee('<span data-search-loading', false);
+    }
 }

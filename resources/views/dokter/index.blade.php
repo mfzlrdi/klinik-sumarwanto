@@ -39,11 +39,10 @@
             <div data-filter-results>
                 @if ($dokter->isEmpty())
                     @if ($cari !== '')
-                        <x-empty-state icon="search-x" title="Tidak ditemukan dokter untuk &ldquo;{{ $cari }}&rdquo;" description="Periksa kembali ejaan nama dokter, nomor SIP, atau telepon.">
-                            <button type="button" data-filter-reset="cari" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
-                                <i data-lucide="x" class="size-3.5"></i>Reset pencarian
-                            </button>
-                        </x-empty-state>
+                        <x-search-empty-state
+                            entitas="dokter"
+                            :katakunci="$cari"
+                            deskripsi="Periksa kembali ejaan nama dokter, nomor SIP, atau telepon." />
                     @else
                         <x-empty-state icon="stethoscope" title="Belum ada dokter" description="Tambahkan profil dokter untuk mulai melayani pasien." />
                     @endif

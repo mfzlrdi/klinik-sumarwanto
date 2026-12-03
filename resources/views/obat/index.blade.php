@@ -49,7 +49,7 @@
                 </div>
                 <span class="text-[11.5px] font-medium text-slate-500 tabular-nums">
                     @if ($cari !== '')
-                        {{ $obat->total() }} hasil untuk &ldquo;{{ $cari }}&rdquo;
+                        {{ $obat->total() }} hasil untuk “{{ $cari }}”
                     @else
                         Menampilkan {{ $obat->total() }} obat
                     @endif
@@ -113,18 +113,16 @@
         @fragment('filter-hasil')
             <div data-filter-results>
                 @if ($obat->isEmpty())
-                    @if ($cari !== '')
-                        <x-empty-state icon="search-x" title="Tidak ditemukan data untuk &ldquo;{{ $cari }}&rdquo;" description="Coba ubah filter stok, status, atau kata kunci pencarian.">
-                            <button type="button" data-filter-reset="cari" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
-                                <i data-lucide="x" class="size-3.5"></i>Reset pencarian
-                            </button>
-                        </x-empty-state>
-                    @elseif ($adaFilterAktif)
-                        <x-empty-state icon="search-x" title="Tidak ada obat yang cocok" description="Coba ubah filter stok atau status katalog.">
-                            <button type="button" data-filter-reset="semua" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
-                                <i data-lucide="x" class="size-3.5"></i>Reset pencarian
-                            </button>
-                        </x-empty-state>
+                    @php
+                        $adaFilterLainObat = $filterStok !== '' || $statusAktif !== '' || $urut !== 'nama_asc' || ($adaFilterAktif && $cari === '');
+                    @endphp
+                    @if ($cari !== '' || $adaFilterAktif)
+                        <x-search-empty-state
+                            entitas="obat"
+                            :katakunci="$cari"
+                            :ada-filter-lain="$adaFilterLainObat"
+                            :reset-url="route('obat.index')"
+                            deskripsi="Coba ubah kata kunci pencarian, filter stok, atau status katalog." />
                     @else
                         <x-empty-state icon="pill-bottle" title="Belum ada obat" description="Tambahkan obat ke katalog untuk digunakan dalam resep." />
                     @endif

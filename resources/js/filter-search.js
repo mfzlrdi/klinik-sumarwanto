@@ -361,7 +361,9 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
             const resultsEl = root.querySelector('[data-filter-results]');
             if (!aktif) {
                 spinnerIcon?.classList.add('hidden');
+                spinnerIcon?.classList.remove('flex');
                 searchIcon?.classList.remove('hidden');
+                searchIcon?.classList.add('flex');
                 resultsEl?.removeAttribute('aria-busy');
                 resultsEl?.classList.remove('opacity-60');
                 return;
@@ -370,7 +372,9 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
             // Tunda spinner 150ms agar query lokal yang cepat tidak menimbulkan kedipan visual.
             spinnerTimer = window.setTimeout(() => {
                 searchIcon?.classList.add('hidden');
+                searchIcon?.classList.remove('flex');
                 spinnerIcon?.classList.remove('hidden');
+                spinnerIcon?.classList.add('flex');
                 resultsEl?.setAttribute('aria-busy', 'true');
                 resultsEl?.classList.add('opacity-60');
             }, 150);
@@ -437,8 +441,10 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
                     return;
                 }
 
-                hasilLama.replaceWith(document.importNode(hasilBaru, true));
+                const hasilTerpasang = document.importNode(hasilBaru, true);
+                hasilLama.replaceWith(hasilTerpasang);
 
+                const syncTerpasang = [];
                 for (const syncBaru of dokumen.querySelectorAll('[data-filter-sync]')) {
                     const kunci = syncBaru.getAttribute('data-filter-sync');
                     if (!kunci) {
@@ -446,7 +452,11 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
                     }
 
                     const syncLama = root.querySelector(`[data-filter-sync="${kunci}"]`);
-                    syncLama?.replaceWith(document.importNode(syncBaru, true));
+                    if (syncLama) {
+                        const elemenBaru = document.importNode(syncBaru, true);
+                        syncLama.replaceWith(elemenBaru);
+                        syncTerpasang.push(elemenBaru);
+                    }
                 }
 
                 if (sinkronForm) {
@@ -473,8 +483,12 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
                     sinkronVisibilitasKontrol(topbarInput);
                 }
 
-                window.renderLucide?.(root);
-                sorotHasilFilter(root.querySelector('[data-filter-results]'), sorotTeks ?? input.value);
+                // Render ikon Lucide hanya pada fragmen baru agar ikon/spinner di input tidak ikut terganti.
+                window.renderLucide?.(hasilTerpasang);
+                for (const elemenSync of syncTerpasang) {
+                    window.renderLucide?.(elemenSync);
+                }
+                sorotHasilFilter(hasilTerpasang, sorotTeks ?? input.value);
             } catch (kesalahan) {
                 if (kesalahan?.name === 'AbortError' || idPermintaan !== nomorPermintaan) {
                     return;
@@ -562,8 +576,11 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
                 window.clearTimeout(debounceTimer);
 
                 const modeReset = resetEl.getAttribute('data-filter-reset') || 'cari';
-                if (modeReset === 'semua' && resetEl instanceof HTMLAnchorElement) {
-                    muatFragmen(resetEl.href, { sorotTeks: '', sinkronForm: true });
+                if (modeReset === 'semua') {
+                    const urlReset = resetEl instanceof HTMLAnchorElement
+                        ? resetEl.href
+                        : (form.getAttribute('action') || window.location.pathname);
+                    muatFragmen(urlReset, { sorotTeks: '', sinkronForm: true });
                     input.focus();
                     return;
                 }
@@ -644,6 +661,7 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
             window.clearTimeout(debounceTimer);
             window.clearTimeout(spinnerTimer);
             aktifCtrl?.abort();
+            aturLoading(false);
         });
     }
 }
