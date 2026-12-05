@@ -15,6 +15,7 @@ const SELEKTOR_KEMAJUAN = '[data-kemajuan-navigasi]';
 const SELEKTOR_PENGUMUMAN = '[data-pengumuman-navigasi]';
 
 const KUNCI_RIWAYAT = 'klinikShell';
+const KUNCI_GRUP_SIDEBAR = 'klinik_sidebar_groups_v1';
 const JEDA_KEMAJUAN = 150;
 const KELAS_GULIR_INSTAN = 'gulir-instan';
 
@@ -22,6 +23,7 @@ const KELAS_GULIR_INSTAN = 'gulir-instan';
 let pembatal = null;
 let nomorPermintaan = 0;
 let siap = false;
+let grupSidebarSiap = false;
 let gulirTersimpan = new Map();
 let gulirBerikutnya = null;
 
@@ -211,6 +213,9 @@ function terapkanDokumen(dokumen, alamat, opsi) {
             console.error('Gagal menyiapkan halaman:', kesalahan);
         }
     }
+
+    pastikanGrupAktifTerbuka();
+    sinkronBadgeSidebarDariDokumen(dokumen);
 
     umumkan(document.title);
 
@@ -490,6 +495,8 @@ function tanganiPopstate() {
  * @returns {boolean} true bila navigasi klien aktif.
  */
 export function inisialisasiNavigasi(opsi = {}) {
+    inisialisasiGrupSidebar();
+
     if (siap) {
         return true;
     }
@@ -536,4 +543,227 @@ export function inisialisasiNavigasi(opsi = {}) {
  */
 export function navigasiKlienAktif() {
     return siap;
+}
+
+/* ==========================================================================
+   GRUP SIDEBAR COLLAPSIBLE & SINKRONISASI BADGE ANGKA REAL-TIME
+   ========================================================================== */
+
+/**
+ * @returns {Record<string, boolean>}
+ */
+function bacaStateGrupSidebar() {
+    try {
+        const mentah = window.localStorage.getItem(KUNCI_GRUP_SIDEBAR);
+        if (!mentah) {
+            return {};
+        }
+        const hasil = JSON.parse(mentah);
+
+        return hasil && typeof hasil === 'object' ? hasil : {};
+    } catch {
+        return {};
+    }
+}
+
+/**
+ * @param {Record<string, boolean>} state
+ */
+function simpanStateGrupSidebar(state) {
+    try {
+        window.localStorage.setItem(KUNCI_GRUP_SIDEBAR, JSON.stringify(state));
+    } catch {
+        /* mode privat / kuota penuh */
+    }
+}
+
+/**
+ * @param {Element} grupEl
+ * @param {boolean} terbuka
+ */
+function terapkanStateGrupEl(grupEl, terbuka) {
+    grupEl.setAttribute('data-terbuka', terbuka ? '1' : '0');
+    grupEl.querySelector('[data-sidebar-group]')?.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
+}
+
+/**
+ * Pastikan grup yang memuat rute aktif saat ini selalu terbuka agar indikator menu terlihat.
+ */
+export function pastikanGrupAktifTerbuka() {
+    const tautanAktif = document.querySelector('#sidebar [data-aktif="1"]');
+    const grup = tautanAktif?.closest('[data-sidebar-group-wrap]');
+    if (!grup || grup.getAttribute('data-terbuka') !== '0') {
+        return;
+    }
+
+    terapkanStateGrupEl(grup, true);
+
+    const slug = grup.getAttribute('data-sidebar-group-wrap');
+    if (slug) {
+        const state = bacaStateGrupSidebar();
+        state[slug] = true;
+        simpanStateGrupSidebar(state);
+    }
+}
+
+/**
+ * Hitung ulang badge ringkas pada header tiap grup berdasarkan jumlah badge item di dalamnya.
+ */
+export function perbaruiRingkasanGrupSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) {
+        return;
+    }
+
+    for (const grup of sidebar.querySelectorAll('[data-sidebar-group-wrap]')) {
+        const badgeGrup = grup.querySelector('[data-sidebar-group-badge]');
+        if (!badgeGrup) {
+            continue;
+        }
+
+        let total = 0;
+        for (const badgeItem of grup.querySelectorAll('[data-sidebar-badge]')) {
+            total += Math.max(0, Number.parseInt(badgeItem.dataset.badgeAngka || '0', 10) || 0);
+        }
+
+        badgeGrup.textContent = total > 99 ? '99+' : String(total);
+        badgeGrup.classList.toggle('hidden', total <= 0);
+
+        const judul = badgeGrup.getAttribute('data-group-judul') || '';
+        if (total > 0 && judul !== '') {
+            badgeGrup.setAttribute('title', `${total} item aktif pada ${judul}`);
+        } else {
+            badgeGrup.removeAttribute('title');
+        }
+    }
+}
+
+/**
+ * Perbarui angka badge notifikasi pada menu sidebar secara real-time tanpa reload.
+ *
+ * @param {Record<string, number>} petaBadge
+ */
+export function perbaruiBadgeSidebar(petaBadge) {
+    if (!petaBadge || typeof petaBadge !== 'object') {
+        return;
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) {
+        return;
+    }
+
+    for (const [kunci, nilai] of Object.entries(petaBadge)) {
+        const badge = sidebar.querySelector(`[data-sidebar-badge="${kunci}"]`);
+        if (!(badge instanceof HTMLElement)) {
+            continue;
+        }
+
+        const angka = Math.max(0, Number.parseInt(String(nilai ?? 0), 10) || 0);
+        badge.dataset.badgeAngka = String(angka);
+        badge.textContent = angka > 99 ? '99+' : String(angka);
+        badge.classList.toggle('hidden', angka <= 0);
+
+        const link = badge.closest('.sidebar-link');
+        const labelDasar = link?.getAttribute('data-label-dasar') || '';
+        const ket = link?.getAttribute('data-badge-ket') || '';
+
+        if (angka > 0 && ket !== '') {
+            badge.setAttribute('title', `${angka} ${ket}`);
+        } else {
+            badge.removeAttribute('title');
+        }
+
+        if (link instanceof HTMLElement && labelDasar !== '') {
+            const judulBaru = angka > 0 && ket !== '' ? `${labelDasar} (${angka} ${ket})` : labelDasar;
+            if (link.dataset.judulAsli !== undefined) {
+                link.dataset.judulAsli = judulBaru;
+            } else {
+                link.setAttribute('title', judulBaru);
+            }
+        }
+    }
+
+    perbaruiRingkasanGrupSidebar();
+}
+
+/**
+ * Sinkronkan angka badge sidebar dari dokumen HTML hasil navigasi SPA klien (0 request tambahan).
+ *
+ * @param {Document} dokumen
+ */
+function sinkronBadgeSidebarDariDokumen(dokumen) {
+    const peta = {};
+    let ada = false;
+
+    for (const badgeBaru of dokumen.querySelectorAll('#sidebar [data-sidebar-badge]')) {
+        const kunci = badgeBaru.getAttribute('data-sidebar-badge');
+        if (!kunci) {
+            continue;
+        }
+        peta[kunci] = Number.parseInt(badgeBaru.getAttribute('data-badge-angka') || '0', 10) || 0;
+        ada = true;
+    }
+
+    if (ada) {
+        perbaruiBadgeSidebar(peta);
+    }
+}
+
+/**
+ * Aktifkan interaksi expand/collapse per kategori menu sidebar + sinkronisasi lintas tab.
+ */
+export function inisialisasiGrupSidebar() {
+    if (grupSidebarSiap) {
+        return;
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar) {
+        return;
+    }
+
+    grupSidebarSiap = true;
+
+    sidebar.addEventListener('click', (event) => {
+        const tombol = event.target instanceof Element ? event.target.closest('[data-sidebar-group]') : null;
+        if (!tombol) {
+            return;
+        }
+
+        const grup = tombol.closest('[data-sidebar-group-wrap]');
+        const slug = tombol.getAttribute('data-sidebar-group');
+        if (!grup || !slug) {
+            return;
+        }
+
+        const terbukaSekarang = grup.getAttribute('data-terbuka') !== '0';
+        const terbukaBaru = !terbukaSekarang;
+
+        terapkanStateGrupEl(grup, terbukaBaru);
+
+        const state = bacaStateGrupSidebar();
+        state[slug] = terbukaBaru;
+        simpanStateGrupSidebar(state);
+    });
+
+    window.addEventListener('storage', (event) => {
+        if (event.key !== KUNCI_GRUP_SIDEBAR) {
+            return;
+        }
+
+        const state = bacaStateGrupSidebar();
+        for (const grup of sidebar.querySelectorAll('[data-sidebar-group-wrap]')) {
+            const slug = grup.getAttribute('data-sidebar-group-wrap');
+            if (!slug) {
+                continue;
+            }
+            terapkanStateGrupEl(grup, state[slug] !== false);
+        }
+
+        pastikanGrupAktifTerbuka();
+    });
+
+    pastikanGrupAktifTerbuka();
+    perbaruiRingkasanGrupSidebar();
 }

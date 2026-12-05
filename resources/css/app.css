@@ -307,19 +307,181 @@ textarea {
     gap: 6px;
 }
 
-.sidebar-section-title {
-    margin: 0;
-    padding-inline: 13px;
-    font-size: 10px;
-    font-weight: 600;
-    line-height: 1.4;
-    letter-spacing: .15em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: rgba(231, 244, 242, .52);
+.sidebar-group[data-terbuka="0"] {
+    gap: 0;
+}
+
+.sidebar-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 4px 10px 4px 13px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
     transition:
+        background-color 140ms ease,
         opacity 150ms ease,
         transform var(--sidebar-durasi) var(--sidebar-kurva);
+}
+
+.sidebar-group-header:hover {
+    background: rgba(255, 255, 255, .05);
+}
+
+.sidebar-group-header:focus-visible {
+    outline: 2px solid rgba(153, 246, 228, .85);
+    outline-offset: -2px;
+}
+
+.sidebar-group-title {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(204, 251, 241, .72);
+    transition: color 140ms ease;
+}
+
+.sidebar-group-header:hover .sidebar-group-title {
+    color: #fff;
+}
+
+.sidebar-group-meta {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.sidebar-group-chevron {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: rgba(204, 251, 241, .62);
+    transform: rotate(0deg);
+    transition:
+        transform 200ms cubic-bezier(.22, 1, .36, 1),
+        color 140ms ease;
+}
+
+.sidebar-group-header:hover .sidebar-group-chevron {
+    color: #fff;
+}
+
+.sidebar-group[data-terbuka="0"] .sidebar-group-chevron {
+    transform: rotate(-90deg);
+}
+
+.sidebar-group-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, .16);
+    color: #f0fdfa;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+}
+
+.sidebar-group:not([data-terbuka="0"]) .sidebar-group-badge,
+.sidebar-group-badge.hidden {
+    display: none !important;
+}
+
+.sidebar-group-panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+        grid-template-rows 220ms cubic-bezier(.22, 1, .36, 1),
+        opacity 160ms ease;
+}
+
+.sidebar-group[data-terbuka="0"] .sidebar-group-panel {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+
+.sidebar-group-inner {
+    min-height: 0;
+    overflow: hidden;
+    visibility: visible;
+    transition: visibility 0s linear 0s;
+}
+
+.sidebar-group[data-terbuka="0"] .sidebar-group-inner {
+    visibility: hidden;
+    transition: visibility 0s linear 220ms;
+}
+
+.sidebar-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 6px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition:
+        transform 160ms ease,
+        opacity 150ms ease,
+        background-color 140ms ease;
+}
+
+.sidebar-badge.hidden {
+    display: none !important;
+}
+
+.sidebar-badge--terang {
+    background: rgba(255, 255, 255, .18);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+
+.sidebar-link[data-aktif="1"] .sidebar-badge--terang {
+    background: rgba(110, 231, 183, .22);
+    color: #ecfdf5;
+    box-shadow: inset 0 0 0 1px rgba(167, 243, 208, .38);
+}
+
+.sidebar-badge--amber {
+    background: rgba(251, 191, 36, .2);
+    color: #fde68a;
+    box-shadow: inset 0 0 0 1px rgba(252, 211, 77, .35);
+}
+
+.sidebar-badge--teal {
+    background: rgba(94, 234, 212, .2);
+    color: #ccfbf1;
+    box-shadow: inset 0 0 0 1px rgba(153, 246, 228, .32);
+}
+
+.sidebar-badge--rose {
+    background: #f43f5e;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(8, 60, 56, .35);
 }
 
 .sidebar-list {
@@ -489,11 +651,59 @@ textarea {
     /* Label, meta, dan judul bagian menghilang tanpa mengubah layout. */
     body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-label,
     body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-brand-text,
-    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-user-meta,
-    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-section-title {
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-user-meta {
         opacity: 0;
         transform: translateX(-6px);
         pointer-events: none;
+    }
+
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group {
+        gap: 4px;
+    }
+
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group-header {
+        height: 1px;
+        min-height: 0;
+        margin: 2px 12px 4px;
+        padding: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .1);
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group-header > * {
+        opacity: 0;
+    }
+
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group:first-child .sidebar-group-header {
+        height: 0;
+        margin: 0;
+        background: transparent;
+    }
+
+    /* Mode mini-sidebar (rail ikon): paksa item tetap tampil meski grup ditutup agar akses menu tetap utuh. */
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group[data-terbuka="0"] .sidebar-group-panel {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group[data-terbuka="0"] .sidebar-group-inner {
+        visibility: visible;
+        transition: none;
+    }
+
+    /* Micro-badge sudut kanan atas ikon saat sidebar diciutkan ke mode rail 76px. */
+    body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-badge {
+        position: absolute;
+        top: 5px;
+        left: 32px;
+        z-index: 2;
+        min-width: 16px;
+        height: 16px;
+        padding-inline: 4px;
+        font-size: 9.5px;
+        box-shadow: 0 0 0 2px #0d5c56;
     }
 
     body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-status,
@@ -1198,6 +1408,9 @@ main {
    sudah benar dari server/localStorage tidak beranimasi saat halaman dimuat.
    ========================================================================== */
 .pra-muat .sidebar-panel,
+.pra-muat .sidebar-group-panel,
+.pra-muat .sidebar-group-inner,
+.pra-muat .sidebar-group-chevron,
 .pra-muat .konten-utama,
 .pra-muat .halaman-isi {
     transition: none !important;
@@ -1210,7 +1423,10 @@ main {
     }
 
     .sidebar-panel::after,
-    .sidebar-brand-mark {
+    .sidebar-brand-mark,
+    .sidebar-group-panel,
+    .sidebar-group-inner,
+    .sidebar-group-chevron {
         transition: none;
     }
 }

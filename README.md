@@ -194,6 +194,7 @@ Panduan ini berisi langkah-langkah lengkap untuk mengunggah proyek pertama kali 
    npm install
    php artisan key:generate
    php artisan storage:link
+   php artisan webpush:vapid
    php artisan migrate --seed
    npm run build
    php artisan serve

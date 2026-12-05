@@ -8,6 +8,8 @@
  * - Melepaskan langganan push secara otomatis saat logout demi privasi perangkat bersama.
  */
 
+import { perbaruiBadgeSidebar } from './navigasi';
+
 const INTERVAL_POLLING_MS = 12000;
 const BATAS_SIMPAN_ID = 60;
 const BATAS_POPUP_SEKALI = 3;
@@ -260,7 +262,10 @@ export function inisialisasiNotifikasiDesktop({ kontainer, onUnreadBerubah, onPu
     const bukaTautanNotifikasi = async (url, idNotifikasi) => {
         if (idNotifikasi && !String(idNotifikasi).startsWith('uji-')) {
             try {
-                await window.axios.post(`/notifikasi/${encodeURIComponent(idNotifikasi)}/baca`);
+                const { data } = await window.axios.post(`/notifikasi/${encodeURIComponent(idNotifikasi)}/baca`);
+                if (typeof data?.belum_dibaca === 'number') {
+                    perbaruiBadgeSidebar({ riwayat_notifikasi: data.belum_dibaca });
+                }
             } catch {
                 /* tetap lanjut arahkan ke halaman tujuan */
             }
@@ -537,6 +542,9 @@ export function inisialisasiNotifikasiDesktop({ kontainer, onUnreadBerubah, onPu
             const { data } = await window.axios.get('/notifikasi/terbaru');
             if (typeof onUnreadBerubah === 'function' && typeof data?.unread_count === 'number') {
                 onUnreadBerubah(data.unread_count);
+            }
+            if (data?.sidebar_badges && typeof data.sidebar_badges === 'object') {
+                perbaruiBadgeSidebar(data.sidebar_badges);
             }
             prosesPollingTerbaru(data, { hanyaSinkronBadge });
         } catch {

@@ -16,7 +16,7 @@ import {
 
 import { bersihkanHalaman, muatHalaman } from './halaman';
 import { inisialisasiShortcutPencarianGlobal } from './filter-search';
-import { inisialisasiNavigasi } from './navigasi';
+import { inisialisasiNavigasi, perbaruiBadgeSidebar } from './navigasi';
 import { inisialisasiNotifikasiDesktop } from './notifikasi-desktop';
 import { inisialisasiPresence } from './presence';
 import { escapeHtml } from './utilitas';
@@ -115,6 +115,9 @@ function aturJudulSidebar(tampilLabel) {
     }
 
     for (const elemen of panelSidebar.querySelectorAll('[title], [data-judul-asli]')) {
+        if (elemen.hasAttribute('data-sidebar-badge') || elemen.hasAttribute('data-sidebar-group-badge')) {
+            continue;
+        }
         if (tampilLabel) {
             const judul = elemen.getAttribute('title');
             if (judul !== null) {
@@ -767,7 +770,10 @@ notifDaftar?.addEventListener('click', async (event) => {
 
     const id = item.dataset.notifikasiItem;
     try {
-        await window.axios.post(`/notifikasi/${id}/baca`);
+        const { data } = await window.axios.post(`/notifikasi/${id}/baca`);
+        if (typeof data?.belum_dibaca === 'number') {
+            perbaruiBadgeSidebar({ riwayat_notifikasi: data.belum_dibaca });
+        }
     } catch {
         // Abaikan kegagalan pembacaan, tautan tetap diikuti.
     }
@@ -781,6 +787,7 @@ notifDaftar?.addEventListener('click', async (event) => {
 document.querySelector('[data-notifikasi-tandai-semua]')?.addEventListener('click', async () => {
     try {
         await window.axios.post('/notifikasi/tandai-semua-dibaca');
+        perbaruiBadgeSidebar({ riwayat_notifikasi: 0 });
         muatNotifikasi();
     } catch {
         // Abaikan.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notifikasi;
+use App\View\Composers\SidebarBadgeComposer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,9 +55,10 @@ class NotifikasiController extends Controller
     }
 
     /**
-     * Endpoint poling ringan khusus jumlah belum dibaca dan daftar terbaru untuk notifikasi desktop.
+     * Endpoint poling ringan khusus jumlah belum dibaca, daftar terbaru untuk notifikasi desktop,
+     * serta hitungan badge angka sidebar sesuai peran pengguna aktif.
      */
-    public function terbaru(Request $request): JsonResponse
+    public function terbaru(Request $request, SidebarBadgeComposer $sidebarBadge): JsonResponse
     {
         $pengguna = $request->user();
 
@@ -74,9 +76,12 @@ class NotifikasiController extends Controller
             ])
             ->values();
 
+        $sidebarBadges = $sidebarBadge->hitungUntukPengguna($pengguna);
+
         return response()->json([
-            'unread_count' => $pengguna->jumlahNotifikasiBelumDibaca(),
+            'unread_count' => $sidebarBadges['riwayat_notifikasi'] ?? $pengguna->jumlahNotifikasiBelumDibaca(),
             'latest' => $terbaru,
+            'sidebar_badges' => $sidebarBadges,
         ]);
     }
 
