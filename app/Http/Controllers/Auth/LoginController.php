@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\JenisAktivitas;
 use App\Http\Controllers\Controller;
 use App\Models\CatatanAktivitas;
-use App\Models\Kunjungan;
 use App\Models\LanggananPush;
 use App\Services\LayananPresence;
 use Illuminate\Http\RedirectResponse;
@@ -22,16 +21,17 @@ class LoginController extends Controller
 
     public function create(): View
     {
-        $hariIni = Kunjungan::query()->whereDate('tanggal_kunjungan', today());
+        $jamWib = now('Asia/Jakarta')->hour;
 
-        $aktif = (clone $hariIni)
-            ->whereIn('status_kunjungan', ['dipanggil', 'sedang_konsultasi'])
-            ->orderByDesc('diperbarui_pada')
-            ->first();
+        $sapaanWaktu = match (true) {
+            $jamWib < 11 => 'Selamat pagi',
+            $jamWib < 15 => 'Selamat siang',
+            $jamWib < 18 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
 
         return view('auth.login', [
-            'antreanAktif' => $aktif?->kodeAntrean(),
-            'pasienHariIni' => (clone $hariIni)->count(),
+            'sapaanWaktu' => $sapaanWaktu,
         ]);
     }
 

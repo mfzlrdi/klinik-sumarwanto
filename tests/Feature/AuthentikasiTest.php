@@ -34,17 +34,68 @@ class AuthentikasiTest extends TestCase
 
     public function test_hal_login_dapat_dirender_dengan_formulir_masuk(): void
     {
+        $jamWib = now('Asia/Jakarta')->hour;
+        $sapaanWib = match (true) {
+            $jamWib < 11 => 'Selamat pagi',
+            $jamWib < 15 => 'Selamat siang',
+            $jamWib < 18 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
+
         $this->get('/masuk')
             ->assertOk()
             ->assertSee('Praktik Dokter')
             ->assertSee('dr. Sumarwanto')
             ->assertSee('Portal Administrasi Klinik')
-            ->assertSee('Antrean aktif')
-            ->assertSee('Pasien hari ini')
+            ->assertSee($sapaanWib)
+            ->assertSee('Administrasi lebih teratur, pelayanan terasa lebih dekat.')
+            ->assertSee('family=Inter', false)
+            ->assertSee('login-hero-copy', false)
+            ->assertSee('login-fluid-waves', false)
+            ->assertSee('login-dot-grid', false)
+            ->assertSee('login-floor-stage', false)
+            ->assertSee('login-floor-ring--outer', false)
+            ->assertSee('login-floor-ring--inner', false)
+            ->assertSee('login-clay-scene', false)
+            ->assertSee('login-clay-item--shield', false)
+            ->assertSee('login-clay-item--capsule', false)
+            ->assertSee('login-clay-item--heart', false)
+            ->assertDontSee('Antrean aktif')
+            ->assertDontSee('Pasien hari ini')
+            ->assertDontSee('Jl. Kesehatan')
+            ->assertDontSee('animate-floaty', false)
+            ->assertDontSee('viewBox="0 0 220 12"', false)
             ->assertSee('name="alamat_email"', false)
             ->assertSee('name="kata_sandi"', false)
             ->assertSee('name="ingat_saya"', false)
             ->assertSee('Masuk ke aplikasi');
+    }
+
+    public function test_login_mencatat_aktivitas_masuk_dan_mendukung_peran_administrator(): void
+    {
+        $admin = Pengguna::factory()->create([
+            'nama_lengkap' => 'Admin Praktik',
+            'alamat_email' => 'admin@praktik.test',
+        ]);
+        $admin->peran()->sync([
+            Peran::query()->where('nama_peran', 'administrator')->firstOrFail()->getKey(),
+        ]);
+
+        $this->post('/masuk', [
+            'alamat_email' => $admin->alamat_email,
+            'kata_sandi' => 'SandiDemo123!',
+            'ingat_saya' => '1',
+        ])
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertAuthenticatedAs($admin);
+        $this->assertDatabaseHas('catatan_aktivitas', [
+            'id_pengguna' => $admin->id_pengguna,
+            'jenis_aktivitas' => 'masuk',
+            'nama_entitas' => 'autentikasi',
+            'id_data_terkait' => $admin->id_pengguna,
+        ]);
     }
 
     public function test_pengguna_tanpa_sesi_diarahkan_ke_halaman_login(): void

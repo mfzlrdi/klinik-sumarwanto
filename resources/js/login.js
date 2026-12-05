@@ -14,9 +14,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const submit = document.getElementById('submit-btn');
   const greeting = document.getElementById('greeting');
 
-  // Salam sesuai jam perangkat.
+  // Salam akurat mengikuti zona waktu Asia/Jakarta (WIB).
   if (greeting) {
-    const jam = new Date().getHours();
+    let jam = new Date().getHours();
+    try {
+      const jamWib = Number(
+        new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          hour12: false,
+        }).format(new Date()),
+      );
+      if (!Number.isNaN(jamWib)) {
+        jam = jamWib % 24;
+      }
+    } catch {
+      // Gunakan jam lokal perangkat bila Intl timeZone tidak tersedia.
+    }
     greeting.textContent = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 18 ? 'Selamat sore' : 'Selamat malam';
   }
 
@@ -159,6 +173,43 @@ document.addEventListener('DOMContentLoaded', () => {
       submit.setAttribute('aria-busy', 'true');
     }
   });
+
+  // Pulihkan tombol bila pengguna kembali via BFCache browser.
+  window.addEventListener('pageshow', () => {
+    delete form.dataset.submitting;
+    if (submit) {
+      submit.dataset.loading = '0';
+      submit.removeAttribute('aria-busy');
+    }
+  });
+
+  // Parallax kedalaman ringan untuk 3 objek 3D matte clay (desktop pointer halus saja).
+  const stage = document.querySelector('[data-login-stage]');
+  const clayItems = stage ? Array.from(stage.querySelectorAll('[data-parallax-depth]')) : [];
+  if (
+    stage &&
+    clayItems.length > 0 &&
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    let rafId = 0;
+    const aturParallax = (nx, ny) => {
+      for (const el of clayItems) {
+        const d = Number(el.dataset.parallaxDepth) || 1;
+        el.style.setProperty('--px', `${(nx * 6 * d).toFixed(2)}px`);
+        el.style.setProperty('--py', `${(ny * 6 * d).toFixed(2)}px`);
+      }
+    };
+    stage.addEventListener('pointermove', (e) => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const r = stage.getBoundingClientRect();
+        aturParallax(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
+      });
+    }, { passive: true });
+    stage.addEventListener('pointerleave', () => aturParallax(0, 0), { passive: true });
+  }
 
   // Goyangkan kartu dan arahkan fokus bila server mengembalikan error.
   if (card?.dataset.hasError === '1') {

@@ -23,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
     @vite(['resources/css/login.css', 'resources/js/login.js'])
 </head>
 
@@ -41,39 +41,31 @@
                 </defs>
             </svg>
             <div class="login-clay-shell">
-                <div class="login-clay-panel">
+                <div class="login-clay-panel" data-login-stage>
 
-                    <div class="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-white/10 blur-2xl"
-                        aria-hidden="true"></div>
-                    <div class="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-teal-200/20 blur-3xl"
-                        aria-hidden="true"></div>
+                    @include('auth.partials.hero-clay-decor')
 
-                    <header class="mt-8 relative z-[2] flex animate-rise items-center gap-3">
-                        <div
-                            class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-teal-700 shadow-[0_12px_24px_-12px_rgba(2,40,37,.7)]">
-                            <x-logo-ikon :ikon="$logoIkon" kelas="size-6" />
+                    <div class="login-hero-copy relative z-[4] pl-1 sm:pl-3 lg:pl-14 xl:pl-16">
+                        <header class="mt-4 flex animate-rise items-center gap-3 lg:mt-6">
+                            <div
+                                class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-teal-700 shadow-[0_12px_24px_-12px_rgba(2,40,37,.7)]">
+                                <x-logo-ikon :ikon="$logoIkon" kelas="size-6" />
+                            </div>
+                            <div class="min-w-0">
+                                <p class="truncate font-bold">{{ $logoNama }}</p>
+                                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-100/80">
+                                    {{ $logoSubjudul }}</p>
+                            </div>
+                        </header>
+
+                        <div class="mt-6 max-w-[27.5rem] animate-rise lg:mt-9" style="animation-delay:.08s">
+                            <h1 class="login-headline">
+                                Administrasi lebih teratur, pelayanan terasa lebih dekat.
+                            </h1>
+                            <p class="login-hero-sub">
+                                Satu ruang kerja untuk pendaftaran, antrean, pemeriksaan, dan riwayat pasien.
+                            </p>
                         </div>
-                        <div class="min-w-0">
-                            <p class="truncate font-bold">{{ $logoNama }}</p>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-100/80">
-                                {{ $logoSubjudul }}</p>
-                        </div>
-                    </header>
-
-                    <div class="relative z-[2] mt-7 max-w-md animate-rise lg:mt-12" style="animation-delay:.08s">
-                        <h1 class="login-headline">
-                            Administrasi lebih teratur, pelayanan terasa
-                            <span class="relative inline-block">lebih dekat.
-                                <svg class="absolute -bottom-2 left-0 w-full text-teal-200/80" viewBox="0 0 220 12"
-                                    fill="none" aria-hidden="true">
-                                    <path d="M3 8c40-5 80-6 120-4 35 2 65 3 94 1" stroke="currentColor" stroke-width="4"
-                                        stroke-linecap="round" />
-                                </svg>
-                            </span>
-                        </h1>
-                        <p class="login-hero-sub">
-                            Satu ruang kerja untuk pendaftaran, antrean, pemeriksaan, dan riwayat pasien.
-                        </p>
                     </div>
 
                     {{-- Gelombang panel tebal untuk tampilan ponsel --}}
@@ -88,47 +80,13 @@
                         </svg>
                     </div>
 
-                    <div class="login-duo relative z-[2] mt-auto hidden pt-8 lg:block">
+                    <div class="login-duo relative z-[4] mt-auto hidden pt-5 lg:block">
                         <div class="relative mx-auto flex w-full max-w-[560px] items-end justify-center">
                             <img src="{{ asset('images/dokter-clay-pasangan-1x.webp') }}"
                                 srcset="{{ asset('images/dokter-clay-pasangan-1x.webp') }} 1x, {{ asset('images/dokter-clay-pasangan.webp') }} 2x"
                                 alt="Ilustrasi dokter dan perawat dengan jas putih dan seragam teal" width="304"
                                 height="560" fetchpriority="high" decoding="async"
                                 class="relative z-10 w-auto animate-rise" style="animation-delay:.3s">
-                        </div>
-                    </div>
-
-                    <div
-                        class="animate-floaty absolute right-[7%] top-[22%] z-30 hidden w-max rounded-2xl bg-white px-3 py-2.5 text-slate-800 shadow-[0_16px_30px_-14px_rgba(2,40,37,.55)] ring-1 ring-teal-100 lg:block">
-                        <div class="flex items-center gap-2.5">
-                            <span class="grid h-8 w-8 place-items-center rounded-lg bg-teal-50 text-teal-700">
-                                <svg class="h-4 w-4" {!! $ic !!}>
-                                    <path d="M12 6v6l4 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20" />
-                                </svg>
-                            </span>
-                            <div class="leading-tight">
-                                <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Antrean aktif
-                                </p>
-                                <p class="mt-0.5 text-[12px] font-semibold"><span
-                                        class="text-teal-700">{{ $antreanAktif ?? '-' }}</span> · Sedang dilayani</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="animate-floaty absolute bottom-[14%] left-[7%] z-30 hidden w-max rounded-2xl bg-white px-3 py-2.5 text-slate-800 shadow-[0_16px_30px_-14px_rgba(2,40,37,.55)] ring-1 ring-teal-100 lg:block"
-                        style="animation-delay:1.4s">
-                        <div class="flex items-center gap-2.5">
-                            <span class="grid h-8 w-8 place-items-center rounded-lg bg-teal-50 text-teal-700">
-                                <svg class="h-4 w-4" {!! $ic !!}>
-                                    <path
-                                        d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
-                                </svg>
-                            </span>
-                            <div class="leading-tight">
-                                <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Pasien hari ini</p>
-                                <p class="mt-0.5 text-[14px] font-bold text-teal-700">{{ $pasienHariIni ?? 0 }} <span
-                                        class="text-[10px] font-medium text-slate-400">pasien</span></p>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -142,12 +100,12 @@
 
                     <p class="mt-8 text-[12px] font-bold uppercase tracking-[0.22em] text-primary">Portal Administrasi Klinik</p>
                     <h2 class="mt-2 text-[1.75rem] font-extrabold tracking-tight sm:text-3xl"><span
-                            id="greeting">Selamat datang</span></h2>
+                            id="greeting">{{ $sapaanWaktu ?? 'Selamat datang' }}</span></h2>
                     <p class="mt-1.5 text-sm leading-6 text-muted-foreground">Masuk untuk melanjutkan ke ruang kerja
                         Anda. Sistem akan mengarahkan sesuai peran akun.</p>
 
                     @if (session('status'))
-                        <p class="mt-5 rounded-xl bg-secondary px-3.5 py-2.5 text-sm font-medium text-primary"
+                        <p class="mt-5 rounded-xl border border-teal-200/80 bg-secondary px-3.5 py-2.5 text-sm font-medium text-primary-deep"
                             role="status">{{ session('status') }}</p>
                     @endif
 
@@ -162,9 +120,9 @@
                                     <path d="M4 4h16v16H4zM22 6l-10 7L2 6" />
                                 </svg>
                                 <input id="email" name="alamat_email" type="email" inputmode="email"
-                                    value="{{ old('alamat_email') }}" autocomplete="email" autocapitalize="none"
-                                    spellcheck="false" required autofocus placeholder="nama@praktik.test"
-                                    aria-describedby="email-error"
+                                    value="{{ old('alamat_email') }}" autocomplete="username" autocapitalize="none"
+                                    spellcheck="false" required @if (!old('alamat_email')) autofocus @endif
+                                    placeholder="nama@praktik.test" aria-describedby="email-error"
                                     @if ($errors->has('alamat_email')) aria-invalid="true" @endif class="field-input">
                                 <svg id="email-ok"
                                     class="absolute right-3.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-primary"
@@ -229,7 +187,7 @@
                                     <path d="M5 12h14M13 6l6 6-6 6" />
                                 </svg>
                             </span>
-                            <span class="btn-loading"><span class="btn-spinner"></span>Memverifikasi…</span>
+                            <span class="btn-loading"><span class="btn-spinner"></span>Memeriksa akun…</span>
                         </button>
                     </form>
                 </div>
