@@ -30,7 +30,7 @@
             gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#053833" stop-opacity="0.62" />
             <stop offset="10%" stop-color="#084c45" stop-opacity="0.34" />
-            <stop offset="30%" stop-color="#0a5b53" stop-opacity="0" />
+            <stop offset="20%" stop-color="#0a5b53" stop-opacity="0" />
         </linearGradient>
         <linearGradient id="teal-wave-tr-mid" x1="460" y1="-10" x2="800" y2="470"
             gradientUnits="userSpaceOnUse">

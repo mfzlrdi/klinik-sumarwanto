@@ -150,7 +150,7 @@
                         <span data-sidebar-group-badge="{{ $kelompok['slug'] }}"
                             data-group-judul="{{ $kelompok['judul'] }}"
                             @if ($totalGrup > 0) title="{{ $totalGrup }} item aktif pada {{ $kelompok['judul'] }}" @endif
-                            class="sidebar-group-badge tabular-nums {{ $totalGrup > 0 ? '' : 'hidden' }}">{{ $teksTotalGrup }}</span>
+                            class="sidebar-group-badge inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tracking-normal normal-case tabular-nums ring-1 ring-inset ring-white/20 {{ $totalGrup > 0 ? '' : 'hidden' }}">{{ $teksTotalGrup }}</span>
                         <x-ikon nama="chevron-down" kelas="sidebar-group-chevron" />
                     </span>
                 </button>

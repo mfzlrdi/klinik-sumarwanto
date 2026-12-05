@@ -387,21 +387,27 @@ textarea {
     flex: none;
     align-items: center;
     justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding-inline: 5px;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 6px;
     border-radius: 9999px;
     background: rgba(255, 255, 255, .16);
     color: #f0fdfa;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
     font-variant-numeric: tabular-nums;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
 }
 
 .sidebar-group:not([data-terbuka="0"]) .sidebar-group-badge,
-.sidebar-group-badge.hidden {
+.sidebar-group-badge.hidden,
+.sidebar-group-badge[hidden] {
     display: none !important;
 }
 
