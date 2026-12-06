@@ -662,7 +662,8 @@ export function perbaruiBadgeSidebar(petaBadge) {
 
         const angka = Math.max(0, Number.parseInt(String(nilai ?? 0), 10) || 0);
         badge.dataset.badgeAngka = String(angka);
-        badge.textContent = angka > 99 ? '99+' : String(angka);
+        const targetTeks = badge.querySelector('[data-sidebar-badge-teks]') || badge;
+        targetTeks.textContent = angka > 99 ? '99+' : String(angka);
         badge.classList.toggle('hidden', angka <= 0);
 
         const link = badge.closest('.sidebar-link');

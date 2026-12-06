@@ -454,6 +454,9 @@ textarea {
     font-size: 11px;
     font-weight: 600;
     line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
     font-variant-numeric: tabular-nums;
     transition:
         transform 160ms ease,
@@ -461,7 +464,15 @@ textarea {
         background-color 140ms ease;
 }
 
-.sidebar-badge.hidden {
+.sidebar-badge-teks {
+    display: block;
+    line-height: 1;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+}
+
+.sidebar-badge.hidden,
+.sidebar-badge[hidden] {
     display: none !important;
 }
 
@@ -713,7 +724,7 @@ textarea {
         min-width: 16px;
         height: 16px;
         padding-inline: 4px;
-        font-size: 9.5px;
+        font-size: 10px;
         box-shadow: 0 0 0 2px #0d5c56;
     }
 
@@ -2114,5 +2125,245 @@ main {
     .pasien-banner-masuk,
     .pasien-konfirmasi-sorot {
         animation: none !important;
+    }
+}
+
+/* ==========================================================================
+   MIKRO-INTERAKSI PENANDA BACA NOTIFIKASI (Tactile Clinical Motion 60fps)
+   Hanya menganimasikan transform, opacity, dan SVG stroke-dashoffset.
+   ========================================================================== */
+.notif-action-btn {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        opacity 180ms ease,
+        transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.notif-action-btn::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 1.5px solid rgba(16, 185, 129, .55);
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(.96);
+}
+
+.notif-action-btn:active:not(:disabled) {
+    transform: scale(.97);
+}
+
+.notif-btn-ikon {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.notif-check-svg {
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+    transition: transform 160ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease;
+}
+
+.notif-action-btn:hover:not(:disabled) .notif-check-svg {
+    transform: scale(1.08);
+}
+
+.notif-check-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+}
+
+.notif-btn-spinner {
+    position: absolute;
+    inset: 1px;
+    border: 1.75px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 130ms ease;
+}
+
+/* Fase Loading (anti double-click tanpa geser lebar tombol) */
+.notif-action-btn[data-state="loading"] {
+    cursor: progress;
+    opacity: .84;
+}
+
+.notif-action-btn[data-state="loading"] .notif-check-svg {
+    opacity: 0;
+    transform: scale(.7);
+}
+
+.notif-action-btn[data-state="loading"] .notif-btn-spinner {
+    opacity: 1;
+    animation: notif-spin 650ms linear infinite;
+}
+
+/* Fase Konfirmasi Sukses (SVG stroke-draw + micro-spring pop + soft ring pulse) */
+.notif-action-btn[data-state="success"] {
+    cursor: default;
+    border-color: #a7f3d0;
+    background-color: #ecfdf5;
+    color: #047857;
+}
+
+.notif-action-btn[data-state="success"]::after {
+    animation: notif-ring-pulse 420ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.notif-action-btn[data-state="success"] .notif-check-svg {
+    animation: notif-check-pop 360ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.notif-action-btn[data-state="success"] .notif-check-path--utama {
+    stroke-dashoffset: 1;
+    animation: notif-stroke-draw 320ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.notif-action-btn[data-state="success"] .notif-check-path--kedua {
+    stroke-dashoffset: 1;
+    animation: notif-stroke-draw 300ms cubic-bezier(.22, 1, .36, 1) 90ms both;
+}
+
+/* Fase Settled (tenang & nonaktif saat sudah dibaca) */
+.notif-action-btn[data-state="settled"] {
+    cursor: default;
+}
+
+.notif-action-btn--header[data-state="settled"] {
+    border-color: #e2e8f0;
+    background-color: #ffffff;
+    color: #64748b;
+}
+
+.notif-action-btn--header[data-state="settled"] .notif-check-svg {
+    color: #10b981;
+}
+
+.notif-action-btn--dropdown[data-state="settled"] {
+    background-color: transparent;
+    color: #94a3b8;
+}
+
+.notif-action-btn--dropdown[data-state="settled"] .notif-check-svg {
+    color: #10b981;
+}
+
+.notif-action-btn--item[data-state="settled"] {
+    border-color: transparent;
+    background-color: transparent;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+/* Transisi titik unread & kartu keluar pada tab Belum dibaca */
+.notif-unread-dot {
+    transition:
+        opacity 220ms ease var(--notif-stagger, 0ms),
+        transform 220ms cubic-bezier(.22, 1, .36, 1) var(--notif-stagger, 0ms);
+}
+
+.notif-unread-dot.is-fading {
+    opacity: 0;
+    transform: scale(.4);
+}
+
+.notif-card-surface {
+    transition: background-color 240ms ease;
+}
+
+.notif-card-row {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+        grid-template-rows 260ms cubic-bezier(.22, 1, .36, 1),
+        opacity 210ms ease,
+        transform 240ms cubic-bezier(.22, 1, .36, 1),
+        border-color 200ms ease;
+}
+
+.notif-card-row-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.notif-card-row.is-leaving {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+    border-top-color: transparent;
+}
+
+@keyframes notif-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes notif-stroke-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes notif-check-pop {
+    0% {
+        transform: scale(.82);
+    }
+
+    58% {
+        transform: scale(1.14);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes notif-ring-pulse {
+    0% {
+        opacity: .55;
+        transform: scale(.98);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notif-action-btn,
+    .notif-action-btn::after,
+    .notif-check-svg,
+    .notif-check-path,
+    .notif-btn-spinner,
+    .notif-unread-dot,
+    .notif-card-row,
+    .notif-card-surface {
+        animation: none !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+    }
+
+    .notif-action-btn[data-state="success"] .notif-check-path--utama,
+    .notif-action-btn[data-state="success"] .notif-check-path--kedua {
+        stroke-dashoffset: 0;
     }
 }

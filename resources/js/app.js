@@ -17,6 +17,7 @@ import {
 import { bersihkanHalaman, muatHalaman } from './halaman';
 import { inisialisasiShortcutPencarianGlobal } from './filter-search';
 import { inisialisasiNavigasi, perbaruiBadgeSidebar } from './navigasi';
+import { inisialisasiAksiNotifikasi, sinkronTombolDropdownNotif } from './notifikasi-aksi';
 import { inisialisasiNotifikasiDesktop } from './notifikasi-desktop';
 import { inisialisasiPresence } from './presence';
 import { escapeHtml } from './utilitas';
@@ -714,6 +715,7 @@ function renderNotifikasi(data) {
         return;
     }
     setBadge(data.belum_dibaca);
+    sinkronTombolDropdownNotif(data.belum_dibaca);
 
     if (!data.notifikasi.length) {
         notifDaftar.innerHTML = `
@@ -728,12 +730,12 @@ function renderNotifikasi(data) {
     }
 
     notifDaftar.innerHTML = data.notifikasi.map((n) => `
-        <button type="button" data-notifikasi-item="${n.id}" data-tautan="${n.tautan ?? ''}" class="flex w-full items-start gap-3 border-b border-slate-50 px-4 py-3 text-left transition-colors hover:bg-slate-50 ${n.dibaca ? '' : 'bg-teal-50/40'}">
-            <span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${n.dibaca ? 'bg-slate-100 text-slate-400' : 'bg-teal-solid text-white'}"><i data-lucide="${ikonNotifikasi(n.jenis)}" class="size-4"></i></span>
+        <button type="button" data-notifikasi-item="${n.id}" data-dibaca="${n.dibaca ? '1' : '0'}" data-tautan="${n.tautan ?? ''}" class="flex w-full items-start gap-3 border-b border-slate-50 px-4 py-3 text-left transition-colors duration-200 hover:bg-slate-50 ${n.dibaca ? '' : 'bg-teal-50/40'}">
+            <span data-notifikasi-avatar class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${n.dibaca ? 'bg-slate-100 text-slate-400' : 'bg-teal-solid text-white'}"><i data-lucide="${ikonNotifikasi(n.jenis)}" class="size-4"></i></span>
             <span class="min-w-0 flex-1">
                 <span class="flex items-start justify-between gap-2">
                     <span class="truncate text-[12px] font-semibold text-slate-700">${escapeHtml(n.judul)}</span>
-                    ${n.dibaca ? '' : '<span class="mt-1 size-2 shrink-0 rounded-full bg-teal-500"></span>'}
+                    ${n.dibaca ? '' : '<span data-notifikasi-titik-unread class="notif-unread-dot mt-1 size-2 shrink-0 rounded-full bg-teal-500"></span>'}
                 </span>
                 <span class="mt-0.5 block text-[11px] leading-5 text-slate-500">${escapeHtml(n.pesan)}</span>
                 <span class="mt-1 block text-[10px] text-slate-400">${escapeHtml(n.waktu ?? '')}</span>
@@ -770,9 +772,17 @@ notifDaftar?.addEventListener('click', async (event) => {
 
     const id = item.dataset.notifikasiItem;
     try {
-        const { data } = await window.axios.post(`/notifikasi/${id}/baca`);
-        if (typeof data?.belum_dibaca === 'number') {
+        const { data } = await window.axios.post(`/notifikasi/${id}/baca`, {}, {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (data?.sidebar_badges && typeof data.sidebar_badges === 'object') {
+            perbaruiBadgeSidebar(data.sidebar_badges);
+        } else if (typeof data?.belum_dibaca === 'number') {
             perbaruiBadgeSidebar({ riwayat_notifikasi: data.belum_dibaca });
+        }
+        if (typeof data?.belum_dibaca === 'number') {
+            setBadge(data.belum_dibaca);
+            sinkronTombolDropdownNotif(data.belum_dibaca);
         }
     } catch {
         // Abaikan kegagalan pembacaan, tautan tetap diikuti.
@@ -784,15 +794,7 @@ notifDaftar?.addEventListener('click', async (event) => {
     }
 });
 
-document.querySelector('[data-notifikasi-tandai-semua]')?.addEventListener('click', async () => {
-    try {
-        await window.axios.post('/notifikasi/tandai-semua-dibaca');
-        perbaruiBadgeSidebar({ riwayat_notifikasi: 0 });
-        muatNotifikasi();
-    } catch {
-        // Abaikan.
-    }
-});
+inisialisasiAksiNotifikasi({ setBadge, notifDaftar });
 
 if (notifTrigger) {
     let jumlahSebelumnya = null;
@@ -802,6 +804,7 @@ if (notifTrigger) {
         kontainer: notifKontainer,
         onUnreadBerubah: (jumlah) => {
             setBadge(jumlah);
+            sinkronTombolDropdownNotif(jumlah);
             if (jumlahSebelumnya !== null && jumlah !== jumlahSebelumnya && notifPanel && !notifPanel.classList.contains('hidden')) {
                 muatNotifikasi();
             }

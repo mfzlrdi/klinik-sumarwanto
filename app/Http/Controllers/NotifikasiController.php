@@ -85,28 +85,50 @@ class NotifikasiController extends Controller
         ]);
     }
 
-    public function tandaiDibaca(Request $request, Notifikasi $notifikasi): JsonResponse|RedirectResponse
+    public function tandaiDibaca(Request $request, Notifikasi $notifikasi, SidebarBadgeComposer $sidebarBadge): JsonResponse|RedirectResponse
     {
-        abort_unless($notifikasi->id_pengguna_penerima === $request->user()->id_pengguna, 403);
+        $pengguna = $request->user();
+        abort_unless($notifikasi->id_pengguna_penerima === $pengguna->id_pengguna, 403);
 
+        $jumlahDitandai = $notifikasi->dibaca_pada === null ? 1 : 0;
         $notifikasi->tandaiDibaca();
 
-        if ($request->expectsJson()) {
-            return response()->json(['belum_dibaca' => $request->user()->jumlahNotifikasiBelumDibaca()]);
+        if ($request->expectsJson() || $request->ajax()) {
+            $sidebarBadges = $sidebarBadge->hitungUntukPengguna($pengguna);
+            $belumDibaca = $sidebarBadges['riwayat_notifikasi'] ?? $pengguna->jumlahNotifikasiBelumDibaca();
+
+            return response()->json([
+                'berhasil' => true,
+                'pesan' => 'Notifikasi ditandai sudah dibaca.',
+                'id_notifikasi' => $notifikasi->id_notifikasi,
+                'jumlah_ditandai' => $jumlahDitandai,
+                'belum_dibaca' => $belumDibaca,
+                'sidebar_badges' => $sidebarBadges,
+            ]);
         }
 
         return back()->with('toast', ['jenis' => 'sukses', 'judul' => 'Notifikasi dibaca', 'pesan' => 'Notifikasi ditandai sudah dibaca.']);
     }
 
-    public function tandaiSemuaDibaca(Request $request): JsonResponse|RedirectResponse
+    public function tandaiSemuaDibaca(Request $request, SidebarBadgeComposer $sidebarBadge): JsonResponse|RedirectResponse
     {
-        $request->user()
-            ->notifikasiTerbaru()
+        $pengguna = $request->user();
+
+        $jumlahDitandai = $pengguna->notifikasiTerbaru()
             ->whereNull('dibaca_pada')
             ->update(['dibaca_pada' => now()]);
 
-        if ($request->expectsJson()) {
-            return response()->json(['belum_dibaca' => 0]);
+        if ($request->expectsJson() || $request->ajax()) {
+            $sidebarBadges = $sidebarBadge->hitungUntukPengguna($pengguna);
+
+            return response()->json([
+                'berhasil' => true,
+                'pesan' => 'Semua notifikasi ditandai sudah dibaca.',
+                'id_notifikasi' => null,
+                'jumlah_ditandai' => $jumlahDitandai,
+                'belum_dibaca' => $sidebarBadges['riwayat_notifikasi'] ?? 0,
+                'sidebar_badges' => $sidebarBadges,
+            ]);
         }
 
         return back()->with('toast', ['jenis' => 'sukses', 'judul' => 'Semua dibaca', 'pesan' => 'Semua notifikasi ditandai sudah dibaca.']);

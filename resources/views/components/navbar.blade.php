@@ -54,7 +54,19 @@
                         <i data-lucide="bell" class="size-4 text-teal-600"></i>
                         <span class="text-[13px] font-semibold text-slate-800">Notifikasi</span>
                     </div>
-                    <button type="button" data-notifikasi-tandai-semua class="text-[11px] font-medium text-teal-700 hover:text-teal-800 hover:underline">Tandai semua dibaca</button>
+                    @php $awalBelumDibaca = $pengguna->jumlahNotifikasiBelumDibaca(); @endphp
+                    <button type="button"
+                        data-notifikasi-tandai-semua
+                        data-url="{{ route('notifikasi.tandai-semua') }}"
+                        data-label-awal="Tandai semua dibaca"
+                        data-label-sukses="Semua dibaca"
+                        data-label-selesai="Semua dibaca"
+                        data-state="{{ $awalBelumDibaca > 0 ? 'idle' : 'settled' }}"
+                        @disabled($awalBelumDibaca === 0)
+                        class="notif-action-btn notif-action-btn--dropdown inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold text-teal-700 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-teal-600">
+                        <x-ikon-centang-animasi varian="ganda" kelas="size-3.5" />
+                        <span data-notif-btn-label>{{ $awalBelumDibaca > 0 ? 'Tandai semua dibaca' : 'Semua dibaca' }}</span>
+                    </button>
                 </div>
 
                 {{-- Kontrol Izin Notifikasi Desktop & Web Push --}}

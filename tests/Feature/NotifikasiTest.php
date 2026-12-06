@@ -323,4 +323,75 @@ class NotifikasiTest extends TestCase
         $this->assertSame(route('resep.show', 9), $n4->tautan());
         $this->assertSame(route('obat.index', ['stok' => 'menipis']), $n5->tautan());
     }
+
+    public function test_endpoint_ajax_tandai_satu_dibaca_mengembalikan_kontrak_json_dan_proteksi_kepemilikan(): void
+    {
+        $pemilik = $this->buatPengguna(['dokter']);
+        $penggunaLain = $this->buatPengguna(['resepsionis']);
+        $n1 = $this->buatNotifikasi($pemilik, ['judul_notifikasi' => 'Notifikasi Pertama']);
+        $this->buatNotifikasi($pemilik, ['judul_notifikasi' => 'Notifikasi Kedua']);
+
+        // Pengguna lain ditolak (403) via AJAX JSON.
+        $this->actingAs($penggunaLain)
+            ->postJson("/notifikasi/{$n1->id_notifikasi}/baca")
+            ->assertForbidden();
+
+        $this->assertNull($n1->fresh()->dibaca_pada);
+
+        // Pemilik berhasil menandai 1 dibaca dan menerima kontrak JSON lengkap termasuk sidebar_badges.
+        $this->actingAs($pemilik)
+            ->postJson("/notifikasi/{$n1->id_notifikasi}/baca")
+            ->assertOk()
+            ->assertJson([
+                'berhasil' => true,
+                'id_notifikasi' => $n1->id_notifikasi,
+                'jumlah_ditandai' => 1,
+                'belum_dibaca' => 1,
+            ])
+            ->assertJsonPath('sidebar_badges.riwayat_notifikasi', 1)
+            ->assertJsonStructure(['berhasil', 'pesan', 'id_notifikasi', 'jumlah_ditandai', 'belum_dibaca', 'sidebar_badges']);
+
+        $this->assertNotNull($n1->fresh()->dibaca_pada);
+    }
+
+    public function test_endpoint_ajax_tandai_semua_dibaca_mengembalikan_kontrak_json_dan_sinkron_sidebar(): void
+    {
+        $dokter = $this->buatPengguna(['dokter']);
+        $penggunaLain = $this->buatPengguna(['resepsionis']);
+        $this->buatNotifikasi($dokter, ['judul_notifikasi' => 'Notif A']);
+        $this->buatNotifikasi($dokter, ['judul_notifikasi' => 'Notif B']);
+        $notifOrangLain = $this->buatNotifikasi($penggunaLain, ['judul_notifikasi' => 'Notif Orang Lain']);
+
+        $this->actingAs($dokter)
+            ->postJson('/notifikasi/tandai-semua-dibaca')
+            ->assertOk()
+            ->assertJson([
+                'berhasil' => true,
+                'id_notifikasi' => null,
+                'jumlah_ditandai' => 2,
+                'belum_dibaca' => 0,
+            ])
+            ->assertJsonPath('sidebar_badges.riwayat_notifikasi', 0)
+            ->assertJsonStructure(['berhasil', 'pesan', 'id_notifikasi', 'jumlah_ditandai', 'belum_dibaca', 'sidebar_badges']);
+
+        $this->assertSame(0, $dokter->jumlahNotifikasiBelumDibaca());
+        $this->assertNull($notifOrangLain->fresh()->dibaca_pada);
+    }
+
+    public function test_tiga_tombol_penanda_baca_notifikasi_memiliki_komponen_centang_animasi(): void
+    {
+        $dokter = $this->buatPengguna(['dokter']);
+        $this->buatNotifikasi($dokter, ['judul_notifikasi' => 'Uji Animasi Centang']);
+
+        $this->actingAs($dokter)->get('/notifikasi')
+            ->assertOk()
+            ->assertSee('data-notif-form-semua', false)
+            ->assertSee('data-notif-btn-semua', false)
+            ->assertSee('data-notif-form-baca', false)
+            ->assertSee('data-notif-btn-baca', false)
+            ->assertSee('data-notifikasi-tandai-semua', false)
+            ->assertSee('notif-check-svg', false)
+            ->assertSee('notif-check-path--kedua', false)
+            ->assertSee('data-notif-live-region', false);
+    }
 }

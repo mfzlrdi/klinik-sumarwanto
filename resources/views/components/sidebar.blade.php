@@ -184,7 +184,7 @@
                                                 data-badge-varian="{{ $item['badge_varian'] }}"
                                                 data-badge-angka="{{ $angkaBadge }}"
                                                 @if ($angkaBadge > 0) title="{{ $angkaBadge }} {{ $ketBadge }}" @endif
-                                                class="sidebar-badge sidebar-badge--{{ $item['badge_varian'] }} tabular-nums {{ $angkaBadge > 0 ? '' : 'hidden' }}">{{ $teksBadge }}</span>
+                                                class="sidebar-badge sidebar-badge--{{ $item['badge_varian'] }} tracking-normal normal-case tabular-nums {{ $angkaBadge > 0 ? '' : 'hidden' }}"><span class="sidebar-badge-teks" data-sidebar-badge-teks>{{ $teksBadge }}</span></span>
                                         @endif
                                         <span class="sidebar-indicator" aria-hidden="true"></span>
                                     </a>

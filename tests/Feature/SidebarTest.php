@@ -281,7 +281,7 @@ class SidebarTest extends TestCase
 
         $htmlBanyak = $this->actingAs($dokter)->get('/dashboard')->assertOk()->getContent();
         $this->assertStringContainsString('title="105 notifikasi belum dibaca"', $htmlBanyak);
-        $this->assertMatchesRegularExpression('/data-sidebar-badge="riwayat_notifikasi"[^>]*>99\+<\/span>/', $htmlBanyak);
+        $this->assertMatchesRegularExpression('/data-sidebar-badge="riwayat_notifikasi"[^>]*><span[^>]*>99\+<\/span><\/span>/', $htmlBanyak);
     }
 
     public function test_sidebar_badges_dibatasi_hanya_sesuai_peran_pengguna(): void
