@@ -59,6 +59,7 @@ class SidebarTest extends TestCase
         $this->assertStringContainsString('data-sidebar-panel', $html);
         $this->assertStringContainsString('data-sidebar-toggle', $html);
         $this->assertStringContainsString('data-menu-aktif="/dashboard"', $html);
+        $this->assertStringContainsString('logo-anim-', $html);
         $this->assertSame(1, substr_count($html, 'data-aktif="1"'), 'Hanya satu menu yang ditandai aktif.');
     }
 
