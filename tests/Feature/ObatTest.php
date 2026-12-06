@@ -210,4 +210,174 @@ class ObatTest extends TestCase
             'satuan_obat' => 'botol',
         ]);
     }
+
+    public function test_ssot_status_stok_boundary_cases_dan_sinkronisasi_sidebar_halaman_notifikasi(): void
+    {
+        $admin = $this->buatPengguna(['administrator']);
+        $resepsionis = $this->buatPengguna(['resepsionis']);
+
+        // 1. Aktif, stok = 0, min = 10 -> Habis & Perlu Restock
+        $habis = Obat::factory()->create([
+            'nama_obat' => 'Ibuprofen Habis',
+            'stok' => 0,
+            'stok_minimum' => 10,
+            'status_aktif' => true,
+        ]);
+        // 2. Aktif, stok = 10, min = 10 -> Stok Menipis & Perlu Restock
+        $batasTepat = Obat::factory()->create([
+            'nama_obat' => 'Amoxicillin Batas',
+            'stok' => 10,
+            'stok_minimum' => 10,
+            'status_aktif' => true,
+        ]);
+        // 3. Aktif, stok = 11, min = 10 -> Tersedia (BUKAN Perlu Restock)
+        $diAtasSatu = Obat::factory()->create([
+            'nama_obat' => 'Amlodipine',
+            'stok' => 11,
+            'stok_minimum' => 10,
+            'status_aktif' => true,
+        ]);
+        // 4. Aktif, stok = 0, min = 0 -> Habis (BUKAN Stok Menipis)
+        $minNolHabis = Obat::factory()->create([
+            'nama_obat' => 'Salep Min Nol',
+            'stok' => 0,
+            'stok_minimum' => 0,
+            'status_aktif' => true,
+        ]);
+        // 5. Aktif, stok = 1, min = 0 -> Tersedia
+        $minNolTersedia = Obat::factory()->create([
+            'nama_obat' => 'Tetes Mata Min Nol',
+            'stok' => 1,
+            'stok_minimum' => 0,
+            'status_aktif' => true,
+        ]);
+        // 6. Nonaktif, stok = 0, min = 10 -> TIDAK masuk badge sidebar, Perlu Restock, maupun notifikasi
+        $nonaktifHabis = Obat::factory()->create([
+            'nama_obat' => 'Obat Lama Nonaktif',
+            'stok' => 0,
+            'stok_minimum' => 10,
+            'status_aktif' => false,
+        ]);
+
+        // Cek status SSOT langsung di Model
+        $this->assertSame('habis', $habis->statusStok());
+        $this->assertSame('menipis', $batasTepat->statusStok());
+        $this->assertSame('tersedia', $diAtasSatu->statusStok());
+        $this->assertSame('habis', $minNolHabis->statusStok());
+        $this->assertSame('tersedia', $minNolTersedia->statusStok());
+
+        // Total aktif perlu restock = 3 (Ibuprofen Habis, Amoxicillin Batas, Salep Min Nol)
+        // Habis = 2, Stok Menipis = 1, Tersedia = 2
+        $respObat = $this->actingAs($admin)->get(route('obat.index'))->assertOk();
+        $ringkasan = $respObat->viewData('ringkasanStok');
+
+        $this->assertSame(6, $ringkasan['semua']);
+        $this->assertSame(3, $ringkasan['perlu_restock']);
+        $this->assertSame(2, $ringkasan['habis']);
+        $this->assertSame(1, $ringkasan['menipis']);
+        $this->assertSame(2, $ringkasan['tersedia']);
+        $this->assertSame($ringkasan['perlu_restock'], $ringkasan['habis'] + $ringkasan['menipis']);
+
+        // Tab Perlu Restock tidak menampilkan Amlodipine (11 > 10) maupun Obat Lama Nonaktif
+        $this->actingAs($admin)->get(route('obat.index', ['stok' => 'perlu_restock']))
+            ->assertOk()
+            ->assertSee('Ibuprofen Habis')
+            ->assertSee('Amoxicillin Batas')
+            ->assertSee('Salep Min Nol')
+            ->assertDontSee('Amlodipine')
+            ->assertDontSee('Obat Lama Nonaktif');
+
+        // Badge sidebar SSR & JSON /notifikasi/terbaru 100% identik = 3
+        $this->assertMatchesRegularExpression(
+            '/data-sidebar-badge="katalog_obat"[^>]*data-badge-angka="3"/',
+            $respObat->getContent()
+        );
+        $this->actingAs($admin)->getJson('/notifikasi/terbaru')
+            ->assertOk()
+            ->assertJsonPath('sidebar_badges.katalog_obat', 3);
+
+        // Notifikasi stok oleh resepsionis melaporkan angka SSOT yang 100% identik (3 perlu restock: 1 menipis dan 2 habis)
+        $this->actingAs($resepsionis)->post('/stok/notifikasi')->assertRedirect();
+        $this->assertDatabaseHas('notifikasi', [
+            'id_pengguna_penerima' => $admin->id_pengguna,
+            'jenis_notifikasi' => 'stok_obat_menipis',
+            'pesan_notifikasi' => 'Resepsionis melaporkan 3 jenis obat perlu restock (1 menipis dan 2 habis). Periksa katalog obat.',
+        ]);
+
+        // Restock Amoxicillin Batas dari 10 -> 15: angka tab & badge sidebar langsung turun bersamaan menjadi 2
+        $this->actingAs($admin)->put(route('obat.update', $batasTepat), [
+            'nama_obat' => $batasTepat->nama_obat,
+            'kekuatan_obat' => $batasTepat->kekuatan_obat,
+            'bentuk_sediaan' => $batasTepat->bentuk_sediaan,
+            'satuan_obat' => $batasTepat->satuan_obat,
+            'stok' => 15,
+            'stok_minimum' => 10,
+            'status_aktif' => '1',
+        ])->assertRedirect(route('obat.index'));
+
+        $respSesudah = $this->actingAs($admin)->get(route('obat.index'))->assertOk();
+        $this->assertSame(2, $respSesudah->viewData('ringkasanStok')['perlu_restock']);
+        $this->actingAs($admin)->getJson('/notifikasi/terbaru')
+            ->assertOk()
+            ->assertJsonPath('sidebar_badges.katalog_obat', 2);
+        $this->assertSame(2, Obat::query()->aktif()->perluRestock()->count());
+        $this->assertFalse($nonaktifHabis->status_aktif);
+    }
+
+    public function test_counter_katalog_obat_seragam_dengan_format_menampilkan_x_dari_y_obat(): void
+    {
+        $admin = $this->buatPengguna(['administrator']);
+
+        // 1. Katalog benar-benar kosong -> Menampilkan 0 dari 0 obat
+        $this->actingAs($admin)->get(route('obat.index'))
+            ->assertOk()
+            ->assertSee('Menampilkan 0 dari 0 obat');
+
+        Obat::factory()->create(['nama_obat' => 'Amoxicillin', 'stok' => 8, 'stok_minimum' => 10, 'status_aktif' => true]);
+        Obat::factory()->create(['nama_obat' => 'Amlodipine', 'stok' => 12, 'stok_minimum' => 10, 'status_aktif' => true]);
+        Obat::factory()->create(['nama_obat' => 'Ibuprofen', 'stok' => 0, 'stok_minimum' => 10, 'status_aktif' => true]);
+        Obat::factory()->create(['nama_obat' => 'Vitamin Lama', 'stok' => 20, 'stok_minimum' => 10, 'status_aktif' => false]);
+
+        // 2. Tanpa filter -> Menampilkan 4 dari 4 obat
+        $this->actingAs($admin)->get(route('obat.index'))
+            ->assertOk()
+            ->assertSee('Menampilkan 4 dari 4 obat');
+
+        // 3. Filter tab Stok Menipis -> Menampilkan 1 dari 4 obat
+        $this->actingAs($admin)->get(route('obat.index', ['stok' => 'menipis']))
+            ->assertOk()
+            ->assertSee('Menampilkan 1 dari 4 obat');
+
+        // 4. Filter pencarian cocok -> Menampilkan 1 dari 4 obat
+        $this->actingAs($admin)->get(route('obat.index', ['cari' => 'Amox']))
+            ->assertOk()
+            ->assertSee('Menampilkan 1 dari 4 obat');
+
+        // 5. Filter dropdown status nonaktif -> Menampilkan 1 dari 4 obat
+        $this->actingAs($admin)->get(route('obat.index', ['status' => 'nonaktif']))
+            ->assertOk()
+            ->assertSee('Menampilkan 1 dari 4 obat');
+
+        // 6. Pencarian tidak cocok -> Menampilkan 0 dari 4 obat
+        $this->actingAs($admin)->get(route('obat.index', ['cari' => 'ObatTidakDitemukan']))
+            ->assertOk()
+            ->assertSee('Menampilkan 0 dari 4 obat');
+
+        // 7. Paginasi per_page=10 dengan 12 obat -> halaman 1 tampil 10 dari 12, halaman 2 tampil 2 dari 12
+        for ($i = 1; $i <= 8; $i++) {
+            Obat::factory()->create(['nama_obat' => "Obat Tambahan {$i}", 'stok' => 25, 'stok_minimum' => 10, 'status_aktif' => true]);
+        }
+
+        $this->actingAs($admin)->get(route('obat.index', ['per_page' => 10]))
+            ->assertOk()
+            ->assertSee('Menampilkan 10 dari 12 obat');
+
+        $this->actingAs($admin)->get(route('obat.index', ['per_page' => 10, 'page' => 2]))
+            ->assertOk()
+            ->assertSee('Menampilkan 2 dari 12 obat');
+
+        $this->actingAs($admin)->get(route('obat.index', ['per_page' => 25]))
+            ->assertOk()
+            ->assertSee('Menampilkan 12 dari 12 obat');
+    }
 }

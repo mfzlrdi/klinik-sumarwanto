@@ -51,6 +51,7 @@
                     data-filter-reset="semua"
                     class="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-transparent px-3 text-[12px] font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                 >
+                    <i data-lucide="rotate-ccw" class="size-3.5"></i>
                     Reset semua filter
                 </a>
             @endif

@@ -127,65 +127,67 @@
                     </div>
                 </div>
 
-                {{-- Baris kedua: Rentang Tanggal & Tombol Aksi --}}
-                <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div class="grid flex-1 grid-cols-1 gap-3 sm:max-w-[520px] sm:grid-cols-2">
-                        <div>
-                            <label for="tanggal_mulai" class="mb-1 block text-[11px] font-semibold text-slate-600">Dari tanggal</label>
-                            <x-date-picker
-                                id="tanggal_mulai"
-                                name="tanggal_mulai"
-                                :value="$filter['tanggal_mulai']"
-                                :required="false"
-                                range-end="#tanggal_selesai"
-                                format="pendek"
-                                placeholder="Tanggal mulai…" />
+                {{-- Baris kedua: Rentang Tanggal, Tombol Aksi & Ringkasan --}}
+                <div class="mt-3 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                    <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                        <div class="grid w-full grid-cols-1 gap-3 sm:max-w-[520px] sm:flex-1 sm:grid-cols-2">
+                            <div>
+                                <label for="tanggal_mulai" class="mb-1 block text-[11px] font-semibold text-slate-600">Dari tanggal</label>
+                                <x-date-picker
+                                    id="tanggal_mulai"
+                                    name="tanggal_mulai"
+                                    :value="$filter['tanggal_mulai']"
+                                    :required="false"
+                                    range-end="#tanggal_selesai"
+                                    format="pendek"
+                                    placeholder="Tanggal mulai…" />
+                            </div>
+                            <div>
+                                <label for="tanggal_selesai" class="mb-1 block text-[11px] font-semibold text-slate-600">Sampai tanggal</label>
+                                <x-date-picker
+                                    id="tanggal_selesai"
+                                    name="tanggal_selesai"
+                                    :value="$filter['tanggal_selesai']"
+                                    :required="false"
+                                    range-start="#tanggal_mulai"
+                                    format="pendek"
+                                    placeholder="Tanggal akhir…" />
+                            </div>
                         </div>
-                        <div>
-                            <label for="tanggal_selesai" class="mb-1 block text-[11px] font-semibold text-slate-600">Sampai tanggal</label>
-                            <x-date-picker
-                                id="tanggal_selesai"
-                                name="tanggal_selesai"
-                                :value="$filter['tanggal_selesai']"
-                                :required="false"
-                                range-start="#tanggal_mulai"
-                                format="pendek"
-                                placeholder="Tanggal akhir…" />
+
+                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+                            <button
+                                type="submit"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0a4a45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+                                <i data-lucide="list-filter" class="size-4"></i>
+                                <span>Terapkan Filter</span>
+                            </button>
+
+                            @fragment('filter-reset-aksi')
+                                <span data-filter-sync="reset-aksi">
+                                    @if ($adaFilterAktif)
+                                        <a
+                                            href="{{ route('catatan-aktivitas.index', array_filter(['per_page' => request('per_page')])) }}"
+                                            data-filter-reset="semua"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50/60 hover:text-rose-600">
+                                            <i data-lucide="x" class="size-4"></i>
+                                            <span>Reset ({{ $jumlahFilterAktif }})</span>
+                                        </a>
+                                    @endif
+                                </span>
+                            @endfragment
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        @fragment('filter-ringkasan')
-                            <span data-filter-sync="ringkasan" class="text-[11.5px] font-medium text-slate-500 tabular-nums sm:mr-1">
-                                @if ($filter['q'] !== '')
-                                    {{ $aktivitas->total() }} hasil untuk “{{ $filter['q'] }}”
-                                @else
-                                    Menampilkan {{ $aktivitas->count() }} dari {{ $aktivitas->total() }} log
-                                @endif
-                            </span>
-                        @endfragment
-
-                        <button
-                            type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0a4a45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
-                            <i data-lucide="list-filter" class="size-4"></i>
-                            <span>Terapkan Filter</span>
-                        </button>
-
-                        @fragment('filter-reset-aksi')
-                            <span data-filter-sync="reset-aksi">
-                                @if ($adaFilterAktif)
-                                    <a
-                                        href="{{ route('catatan-aktivitas.index', array_filter(['per_page' => request('per_page')])) }}"
-                                        data-filter-reset="semua"
-                                        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50/60 hover:text-rose-600">
-                                        <i data-lucide="x" class="size-4"></i>
-                                        <span>Reset ({{ $jumlahFilterAktif }})</span>
-                                    </a>
-                                @endif
-                            </span>
-                        @endfragment
-                    </div>
+                    @fragment('filter-ringkasan')
+                        <span data-filter-sync="ringkasan" class="shrink-0 whitespace-nowrap text-[12px] font-medium text-slate-500 tabular-nums lg:pb-2.5">
+                            @if ($filter['q'] !== '')
+                                {{ $aktivitas->total() }} hasil untuk “{{ $filter['q'] }}”
+                            @else
+                                Menampilkan {{ $aktivitas->count() }} dari {{ $aktivitas->total() }} log
+                            @endif
+                        </span>
+                    @endfragment
                 </div>
             </form>
 

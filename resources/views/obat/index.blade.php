@@ -35,6 +35,7 @@
                                 'stok' => $tab['nilai'] !== '' ? $tab['nilai'] : null,
                                 'status' => $statusAktif !== '' ? $statusAktif : null,
                                 'urut' => $urut !== 'nama_asc' ? $urut : null,
+                                'per_page' => request()->filled('per_page') ? request('per_page') : null,
                             ], fn ($v) => $v !== null);
                         @endphp
                         <a href="{{ route('obat.index', $queryTab) }}"
@@ -47,12 +48,8 @@
                         </a>
                     @endforeach
                 </div>
-                <span class="text-[11.5px] font-medium text-slate-500 tabular-nums">
-                    @if ($cari !== '')
-                        {{ $obat->total() }} hasil untuk “{{ $cari }}”
-                    @else
-                        Menampilkan {{ $obat->total() }} obat
-                    @endif
+                <span class="shrink-0 whitespace-nowrap text-[12px] font-medium text-slate-500 tabular-nums">
+                    Menampilkan {{ $obat->count() }} dari {{ $totalSemua }} obat
                 </span>
             </div>
         @endfragment
@@ -129,19 +126,12 @@
                 @else
                     <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($obat as $item)
-                            @php
-                                $statusStok = $item->statusStok();
-                                $warnaAngkaStok = match ($statusStok) {
-                                    'habis' => 'text-rose-600',
-                                    'menipis' => 'text-amber-700',
-                                    default => 'text-slate-800',
-                                };
-                            @endphp
+                            @php $infoStok = $item->infoStatusStok(); @endphp
                             <article class="rounded-xl border border-slate-200 p-4 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_10px_24px_rgba(15,40,35,.08)]">
                                 <div class="flex items-start justify-between gap-2">
                                     <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-600"><i data-lucide="pill-bottle" class="size-4"></i></span>
                                     <div class="flex flex-wrap items-center justify-end gap-1.5">
-                                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $item->kelasBadgeStok() }}">{{ $item->labelStatusStok() }}</span>
+                                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $infoStok['kelas_badge'] }}">{{ $infoStok['label'] }}</span>
                                         <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
                                 </div>
@@ -149,10 +139,10 @@
                                 <p data-highlight class="mt-0.5 text-[11.5px] text-slate-400">{{ collect([$item->kekuatan_obat, $item->bentuk_sediaan])->filter()->implode(' · ') ?: '-' }}</p>
                                 <div class="mt-3 flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2">
                                     <span class="text-[11px] font-medium text-slate-500">Stok tersedia</span>
-                                    <span class="text-[12.5px] font-bold tabular-nums {{ $warnaAngkaStok }}">{{ $item->stok }} {{ $item->satuan_obat }}</span>
+                                    <span class="text-[12.5px] font-bold tabular-nums {{ $infoStok['kelas_angka'] }}">{{ $item->stok }} {{ $item->satuan_obat }}</span>
                                 </div>
                                 <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-                                    <span class="text-[11px] text-slate-400 tabular-nums">Satuan: {{ $item->satuan_obat }} · Min. {{ $item->stok_minimum }}</span>
+                                    <span class="text-[11px] text-slate-400 tabular-nums">Satuan: {{ $item->satuan_obat }} · Min. {{ $item->batasStokMinimum() }}</span>
                                     @can('update', $item)
                                         <div class="flex items-center gap-1">
                                             <x-aksi-tombol :href="route('obat.edit', $item)" ikon="pencil" warna="amber" judul="Edit" />

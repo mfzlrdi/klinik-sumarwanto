@@ -169,12 +169,12 @@ class DashboardTest extends TestCase
             'stok_minimum' => 10,
             'status_aktif' => true,
         ]);
-        $mendekatiMin = Obat::factory()->create([
+        $diBatasMin = Obat::factory()->create([
             'nama_obat' => 'Antasida DOEN',
             'kekuatan_obat' => '200 mg',
             'bentuk_sediaan' => null,
             'satuan_obat' => 'tablet',
-            'stok' => 12,
+            'stok' => 10,
             'stok_minimum' => 10,
             'status_aktif' => true,
         ]);
@@ -183,32 +183,32 @@ class DashboardTest extends TestCase
             'kekuatan_obat' => '5 mg',
             'bentuk_sediaan' => null,
             'satuan_obat' => 'tablet',
-            'stok' => 13,
+            'stok' => 12,
             'stok_minimum' => 10,
             'status_aktif' => true,
         ]);
 
-        // Dashboard menampilkan stok 0 (Habis), stok 8 (Menipis 80%), dan stok 12 (Mendekati batas), tidak menampilkan stok 13
+        // Dashboard menampilkan stok 0 (Habis), stok 8 (Menipis 80%), dan stok 10 (Menipis 100%), tidak menampilkan stok 12 (Tersedia)
         $respDashboard = $this->actingAs($admin)->get('/dashboard')
             ->assertOk()
             ->assertSee('3 jenis perlu restock.')
-            ->assertSeeInOrder([$habis->namaLengkap(), $diBawahMin->namaLengkap(), $mendekatiMin->namaLengkap()])
+            ->assertSeeInOrder([$habis->namaLengkap(), $diBawahMin->namaLengkap(), $diBatasMin->namaLengkap()])
             ->assertSee('Habis')
             ->assertSee('Menipis')
             ->assertSee('(0%)')
             ->assertSee('(80%)')
-            ->assertSee('(Mendekati batas)')
-            ->assertDontSee('(100%)')
+            ->assertSee('(100%)')
+            ->assertDontSee('(Mendekati batas)')
             ->assertDontSee($aman->namaLengkap());
 
         $this->assertSame(3, $respDashboard->viewData('obatMenipis')['total']);
 
-        // Katalog Obat memakai definisi buffer 20% yang 100% identik
+        // Katalog Obat memakai aturan SSOT ketat stok <= stok_minimum yang 100% identik
         $respKatalog = $this->actingAs($admin)->get(route('obat.index', ['stok' => 'perlu_restock']))
             ->assertOk()
             ->assertSee($habis->nama_obat)
             ->assertSee($diBawahMin->nama_obat)
-            ->assertSee($mendekatiMin->nama_obat)
+            ->assertSee($diBatasMin->nama_obat)
             ->assertDontSee($aman->nama_obat);
 
         $this->assertSame([
@@ -216,13 +216,14 @@ class DashboardTest extends TestCase
             'perlu_restock' => 3,
             'habis' => 1,
             'menipis' => 2,
+            'stok_menipis' => 2,
             'tersedia' => 1,
         ], $respKatalog->viewData('ringkasanStok'));
 
         $this->actingAs($admin)->get(route('obat.index', ['stok' => 'menipis']))
             ->assertOk()
             ->assertSee($diBawahMin->nama_obat)
-            ->assertSee($mendekatiMin->nama_obat)
+            ->assertSee($diBatasMin->nama_obat)
             ->assertDontSee($habis->nama_obat)
             ->assertDontSee($aman->nama_obat);
 
@@ -231,17 +232,17 @@ class DashboardTest extends TestCase
             ->assertSee($aman->nama_obat)
             ->assertDontSee($habis->nama_obat)
             ->assertDontSee($diBawahMin->nama_obat)
-            ->assertDontSee($mendekatiMin->nama_obat);
+            ->assertDontSee($diBatasMin->nama_obat);
 
-        // Form Edit Obat: stok 12 (min 10) berstatus Stok Menipis, stok 13 (min 10) berstatus Stok Aman
-        $this->actingAs($admin)->get(route('obat.edit', $mendekatiMin))
+        // Form Edit Obat: stok 10 (min 10) berstatus Stok Menipis, stok 12 (min 10) berstatus Tersedia
+        $this->actingAs($admin)->get(route('obat.edit', $diBatasMin))
             ->assertOk()
             ->assertSee('Stok Menipis')
-            ->assertSee('≤ 120% dari stok minimum');
+            ->assertSee('stok ≤ stok minimum');
 
         $this->actingAs($admin)->get(route('obat.edit', $aman))
             ->assertOk()
-            ->assertSee('Stok Aman');
+            ->assertSee('Tersedia');
     }
 
     public function test_dashboard_menampilkan_empty_state_saat_seluruh_stok_aman(): void

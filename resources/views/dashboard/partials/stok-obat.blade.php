@@ -32,8 +32,8 @@
         <ul class="dashboard-scrollbar max-h-[300px] divide-y divide-slate-50 overflow-y-auto overscroll-contain">
             @foreach ($daftarObat as $item)
                 @php
-                    $habis = $item->statusStok() === 'habis';
-                    $mendekati = $item->mendekatiBatasMinimum();
+                    $infoStok = $item->infoStatusStok();
+                    $habis = $infoStok['kode'] === 'habis';
                     $persenMin = $item->persenStokMinimum();
                     $lebarBar = $item->persenBarStok();
                 @endphp
@@ -45,18 +45,14 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="truncate text-[12.5px] font-semibold text-slate-700">{{ $item->namaLengkap() }}</span>
-                                <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset {{ $habis ? 'bg-rose-50 text-rose-700 ring-rose-200/80' : 'bg-amber-50 text-amber-800 ring-amber-200/80' }}">
+                                <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset {{ $infoStok['kelas_badge'] }}">
                                     {{ $habis ? 'Habis' : 'Menipis' }}
                                 </span>
                             </div>
                             <p class="mt-0.5 text-[10.5px] text-slate-400">
-                                Stok: <span class="font-semibold tabular-nums {{ $habis ? 'text-rose-600' : 'text-amber-700' }}">{{ $item->stok }} {{ $item->satuan_obat }}</span>
+                                Stok: <span class="font-semibold tabular-nums {{ $infoStok['kelas_angka'] }}">{{ $item->stok }} {{ $item->satuan_obat }}</span>
                                 · Min: <span class="font-medium text-slate-500 tabular-nums">{{ $item->batasStokMinimum() }}</span>
-                                @if ($mendekati)
-                                    <span class="text-amber-700">(Mendekati batas)</span>
-                                @else
-                                    <span class="text-slate-400 tabular-nums">({{ $persenMin }}%)</span>
-                                @endif
+                                <span class="text-slate-400 tabular-nums">({{ $persenMin }}%)</span>
                             </p>
                             <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                                 <div class="stok-bar-tumbuh h-full rounded-full {{ $habis ? 'bg-rose-500' : 'bg-amber-500' }}" style="width: {{ $lebarBar }}%"></div>

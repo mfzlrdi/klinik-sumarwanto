@@ -71,8 +71,8 @@ class SidebarBadgeComposer
 
         if ($pengguna->memilikiPeran('administrator')) {
             $hasil['katalog_obat'] = Obat::query()
-                ->where('status_aktif', true)
-                ->whereColumn('stok', '<=', 'stok_minimum')
+                ->aktif()
+                ->perluRestock()
                 ->count();
         }
 

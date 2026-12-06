@@ -177,7 +177,7 @@ class LayananPenyerahanObat
                     'sesudah' => "{$obatSegar->stok} {$satuanLog}",
                 ];
 
-                if ($obatSegar->statusStok() !== 'tersedia') {
+                if ($obatSegar->status_aktif && $obatSegar->statusStok() !== 'tersedia') {
                     $obatMenipis[] = $obatSegar;
                 }
             }

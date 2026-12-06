@@ -44,19 +44,18 @@ class ObatController extends Controller
             ->when($statusAktif === 'aktif', fn ($q) => $q->where('status_aktif', true))
             ->when($statusAktif === 'nonaktif', fn ($q) => $q->where('status_aktif', false));
 
-        $ringkasanStok = [
-            'semua' => (clone $dasarQuery)->count(),
-            'perlu_restock' => (clone $dasarQuery)->perluRestock()->count(),
-            'habis' => (clone $dasarQuery)->stokHabis()->count(),
-            'menipis' => (clone $dasarQuery)->stokMenipis()->count(),
-            'tersedia' => (clone $dasarQuery)->stokTersedia()->count(),
-        ];
+        $hanyaAktifUntukStatus = $statusAktif !== 'nonaktif';
+        $ringkasanStok = Obat::ringkasanStatusStok($dasarQuery, $hanyaAktifUntukStatus);
+        $totalSemua = ($cari === '' && $statusAktif === '')
+            ? $ringkasanStok['semua']
+            : Obat::query()->count();
 
         $queryObat = (clone $dasarQuery)
+            ->when($filterStok !== '' && $statusAktif === '', fn ($q) => $q->aktif())
             ->when($filterStok === 'perlu_restock', fn ($q) => $q->perluRestock())
-            ->when($filterStok === 'habis', fn ($q) => $q->stokHabis())
+            ->when($filterStok === 'habis', fn ($q) => $q->habis())
             ->when($filterStok === 'menipis', fn ($q) => $q->stokMenipis())
-            ->when($filterStok === 'tersedia', fn ($q) => $q->stokTersedia());
+            ->when($filterStok === 'tersedia', fn ($q) => $q->tersedia());
 
         match ($urut) {
             'nama_desc' => $queryObat->orderByDesc('nama_obat'),
@@ -77,6 +76,7 @@ class ObatController extends Controller
             'statusAktif' => $statusAktif,
             'urut' => $urut,
             'ringkasanStok' => $ringkasanStok,
+            'totalSemua' => $totalSemua,
         ]), ['filter-tabs', 'filter-reset-aksi', 'filter-hasil']);
     }
 

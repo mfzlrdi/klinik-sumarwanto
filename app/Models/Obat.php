@@ -43,12 +43,20 @@ class Obat extends Model
     }
 
     /**
-     * Ekspresi SQL lintas database yang setara secara matematis dengan:
-     * stok <= CEIL(COALESCE(stok_minimum, 10) * 1.2) untuk bilangan bulat non-negatif.
+     * Ekspresi SQL Single Source of Truth (SSOT) lintas database (MySQL & SQLite)
+     * berbasis aturan ketat stok terhadap stok_minimum masing-masing obat:
+     * - Habis        : stok <= 0
+     * - Stok Menipis : stok > 0 AND stok <= COALESCE(stok_minimum, 0)
+     * - Perlu Restock: stok <= COALESCE(stok_minimum, 0) (selalu = Habis + Stok Menipis)
+     * - Tersedia     : stok > 0 AND stok > COALESCE(stok_minimum, 0)
      */
-    private const SQL_STOK_DALAM_BUFFER = '(stok * 5) <= ((COALESCE(stok_minimum, 10) * 6) + 4)';
+    private const SQL_STOK_HABIS = 'stok <= 0';
 
-    private const SQL_STOK_DI_ATAS_BUFFER = '(stok * 5) > ((COALESCE(stok_minimum, 10) * 6) + 4)';
+    private const SQL_STOK_MENIPIS = 'stok > 0 AND stok <= COALESCE(stok_minimum, 0)';
+
+    private const SQL_PERLU_RESTOCK = 'stok <= COALESCE(stok_minimum, 0)';
+
+    private const SQL_STOK_TERSEDIA = 'stok > 0 AND stok > COALESCE(stok_minimum, 0)';
 
     /**
      * @param  Builder<Obat>  $query
@@ -63,9 +71,18 @@ class Obat extends Model
      * @param  Builder<Obat>  $query
      * @return Builder<Obat>
      */
+    public function scopeHabis(Builder $query): Builder
+    {
+        return $query->whereRaw(self::SQL_STOK_HABIS);
+    }
+
+    /**
+     * @param  Builder<Obat>  $query
+     * @return Builder<Obat>
+     */
     public function scopeStokHabis(Builder $query): Builder
     {
-        return $query->where('stok', '<=', 0);
+        return $this->scopeHabis($query);
     }
 
     /**
@@ -74,9 +91,7 @@ class Obat extends Model
      */
     public function scopeStokMenipis(Builder $query): Builder
     {
-        return $query
-            ->where('stok', '>', 0)
-            ->whereRaw(self::SQL_STOK_DALAM_BUFFER);
+        return $query->whereRaw(self::SQL_STOK_MENIPIS);
     }
 
     /**
@@ -85,7 +100,16 @@ class Obat extends Model
      */
     public function scopePerluRestock(Builder $query): Builder
     {
-        return $query->whereRaw(self::SQL_STOK_DALAM_BUFFER);
+        return $query->whereRaw(self::SQL_PERLU_RESTOCK);
+    }
+
+    /**
+     * @param  Builder<Obat>  $query
+     * @return Builder<Obat>
+     */
+    public function scopeTersedia(Builder $query): Builder
+    {
+        return $query->whereRaw(self::SQL_STOK_TERSEDIA);
     }
 
     /**
@@ -94,9 +118,7 @@ class Obat extends Model
      */
     public function scopeStokTersedia(Builder $query): Builder
     {
-        return $query
-            ->where('stok', '>', 0)
-            ->whereRaw(self::SQL_STOK_DI_ATAS_BUFFER);
+        return $this->scopeTersedia($query);
     }
 
     /**
@@ -106,28 +128,60 @@ class Obat extends Model
     public function scopeUrutPrioritasRestock(Builder $query): Builder
     {
         return $query
-            ->orderByRaw('CASE WHEN stok <= 0 THEN 0 WHEN '.self::SQL_STOK_DALAM_BUFFER.' THEN 1 ELSE 2 END ASC')
+            ->orderByRaw('CASE WHEN '.self::SQL_STOK_HABIS.' THEN 0 WHEN '.self::SQL_STOK_MENIPIS.' THEN 1 ELSE 2 END ASC')
             ->orderBy('stok')
             ->orderBy('nama_obat');
     }
 
+    /**
+     * Agregasi ringkasan status stok dalam satu query SQL ringan.
+     * Secara bawaan, hitungan kategori peringatan (perlu_restock, habis, menipis, tersedia)
+     * hanya mengevaluasi obat aktif agar 100% sinkron dengan badge sidebar dan notifikasi.
+     *
+     * @param  Builder<Obat>|null  $dasarQuery
+     * @return array{semua: int, perlu_restock: int, habis: int, menipis: int, stok_menipis: int, tersedia: int}
+     */
+    public static function ringkasanStatusStok(?Builder $dasarQuery = null, bool $hanyaAktifUntukStatus = true): array
+    {
+        $query = $dasarQuery !== null ? clone $dasarQuery : static::query();
+        $syaratAktif = $hanyaAktifUntukStatus ? 'status_aktif = 1 AND ' : '';
+
+        $baris = $query->selectRaw(
+            'COUNT(*) AS semua, '
+            .'COALESCE(SUM(CASE WHEN '.$syaratAktif.self::SQL_PERLU_RESTOCK.' THEN 1 ELSE 0 END), 0) AS perlu_restock, '
+            .'COALESCE(SUM(CASE WHEN '.$syaratAktif.self::SQL_STOK_HABIS.' THEN 1 ELSE 0 END), 0) AS habis, '
+            .'COALESCE(SUM(CASE WHEN '.$syaratAktif.self::SQL_STOK_MENIPIS.' THEN 1 ELSE 0 END), 0) AS menipis, '
+            .'COALESCE(SUM(CASE WHEN '.$syaratAktif.self::SQL_STOK_TERSEDIA.' THEN 1 ELSE 0 END), 0) AS tersedia'
+        )->first();
+
+        $menipis = (int) ($baris?->menipis ?? 0);
+
+        return [
+            'semua' => (int) ($baris?->semua ?? 0),
+            'perlu_restock' => (int) ($baris?->perlu_restock ?? 0),
+            'habis' => (int) ($baris?->habis ?? 0),
+            'menipis' => $menipis,
+            'stok_menipis' => $menipis,
+            'tersedia' => (int) ($baris?->tersedia ?? 0),
+        ];
+    }
+
     public function batasStokMinimum(): int
     {
-        return max(0, (int) ($this->stok_minimum ?? 10));
+        return max(0, (int) ($this->stok_minimum ?? 0));
     }
 
     /**
-     * Ambang batas zona buffer (+20%) untuk kategori stok menipis: CEIL(stok_minimum * 1.2).
+     * Ambang batas kategori stok menipis (SSOT: identik dengan stok_minimum tanpa buffer tersembunyi).
      */
     public function batasStokMenipis(): int
     {
-        return intdiv(($this->batasStokMinimum() * 6) + 4, 5);
+        return $this->batasStokMinimum();
     }
 
     public function mendekatiBatasMinimum(): bool
     {
-        return $this->stok > $this->batasStokMinimum()
-            && $this->stok <= $this->batasStokMenipis();
+        return false;
     }
 
     public function persenStokMinimum(): int
@@ -140,7 +194,7 @@ class Obat extends Model
     }
 
     /**
-     * Lebar progress bar proporsional terhadap batas buffer (tidak menampilkan 100% penuh saat menipis).
+     * Lebar progress bar proporsional terhadap stok_minimum.
      */
     public function persenBarStok(): int
     {
@@ -148,9 +202,9 @@ class Obat extends Model
             return 0;
         }
 
-        $batas = max(1, $this->batasStokMenipis());
+        $batas = max(1, $this->batasStokMinimum());
 
-        return (int) min(90, max(5, round(($this->stok / $batas) * 90)));
+        return (int) min(100, max(5, round(($this->stok / $batas) * 100)));
     }
 
     public function statusStok(): string
@@ -159,28 +213,54 @@ class Obat extends Model
             return 'habis';
         }
 
-        if ($this->stok <= $this->batasStokMenipis()) {
+        if ($this->stok <= $this->batasStokMinimum()) {
             return 'menipis';
         }
 
         return 'tersedia';
     }
 
-    public function labelStatusStok(): string
+    /**
+     * Paket informasi status stok tunggal untuk seluruh view (kode, label, badge, dan warna angka).
+     *
+     * @return array{kode: string, label: string, kelas_badge: string, kelas_angka: string}
+     */
+    public function infoStatusStok(): array
     {
         return match ($this->statusStok()) {
-            'habis' => 'Habis',
-            'menipis' => 'Stok Menipis',
-            default => 'Tersedia',
+            'habis' => [
+                'kode' => 'habis',
+                'label' => 'Habis',
+                'kelas_badge' => 'bg-rose-50 text-rose-700 ring-rose-200/80',
+                'kelas_angka' => 'text-rose-600',
+            ],
+            'menipis' => [
+                'kode' => 'menipis',
+                'label' => 'Stok Menipis',
+                'kelas_badge' => 'bg-amber-50 text-amber-800 ring-amber-200/80',
+                'kelas_angka' => 'text-amber-700',
+            ],
+            default => [
+                'kode' => 'tersedia',
+                'label' => 'Tersedia',
+                'kelas_badge' => 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
+                'kelas_angka' => 'text-slate-900',
+            ],
         };
+    }
+
+    public function labelStatusStok(): string
+    {
+        return $this->infoStatusStok()['label'];
     }
 
     public function kelasBadgeStok(): string
     {
-        return match ($this->statusStok()) {
-            'habis' => 'bg-rose-50 text-rose-700 ring-rose-200/80',
-            'menipis' => 'bg-amber-50 text-amber-800 ring-amber-200/80',
-            default => 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
-        };
+        return $this->infoStatusStok()['kelas_badge'];
+    }
+
+    public function kelasAngkaStok(): string
+    {
+        return $this->infoStatusStok()['kelas_angka'];
     }
 }

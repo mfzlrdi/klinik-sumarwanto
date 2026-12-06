@@ -10,18 +10,12 @@
     $satuanTampil = trim($nilaiSatuan) !== '' ? trim($nilaiSatuan) : 'satuan';
     $detailAwal = collect([$nilaiKekuatan, $nilaiBentuk])->map(fn ($v) => trim((string) $v))->filter()->implode(' · ');
 
-    $batasMenipisAwal = intdiv((max(0, $nilaiStokMin) * 6) + 4, 5);
-
-    if ($nilaiStok <= 0) {
-        $labelStokAwal = 'Stok Habis';
-        $kelasStokAwal = 'bg-rose-50 text-rose-700 ring-rose-200/80';
-    } elseif ($nilaiStok <= $batasMenipisAwal) {
-        $labelStokAwal = 'Stok Menipis';
-        $kelasStokAwal = 'bg-amber-50 text-amber-800 ring-amber-200/80';
-    } else {
-        $labelStokAwal = 'Stok Aman';
-        $kelasStokAwal = 'bg-emerald-50 text-emerald-700 ring-emerald-200/80';
-    }
+    $infoStokAwal = (new \App\Models\Obat([
+        'stok' => $nilaiStok,
+        'stok_minimum' => max(0, $nilaiStokMin),
+    ]))->infoStatusStok();
+    $labelStokAwal = $infoStokAwal['label'];
+    $kelasStokAwal = $infoStokAwal['kelas_badge'];
 @endphp
 
 <form method="POST"
@@ -228,7 +222,7 @@
                                 {{ $satuanTampil }}
                             </span>
                         </div>
-                        <x-help-text id="hint-stok-minimum" text="Batas peringatan stok menipis di dashboard (nilai bawaan: 10)." />
+                        <x-help-text id="hint-stok-minimum" text="Status Stok Menipis, badge sidebar, dan notifikasi aktif saat stok mencapai atau di bawah angka ini." />
                         <p id="err-stok-minimum" data-validasi-pesan="stok_minimum" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('stok_minimum')) hidden @endunless">{{ $errors->first('stok_minimum') }}</p>
                     </div>
                 </div>
@@ -380,7 +374,7 @@
                 </li>
                 <li class="flex gap-2">
                     <span class="mt-2 size-1.5 shrink-0 rounded-full bg-teal-600"></span>
-                    <span><strong class="font-semibold text-slate-700">Peringatan stok minimum:</strong> saat stok tersedia mendekati (≤ 120% dari stok minimum) atau di bawah stok minimum, obat otomatis ditandai menipis.</span>
+                    <span><strong class="font-semibold text-slate-700">Peringatan stok minimum:</strong> saat stok tersedia mencapai atau di bawah stok minimum (stok ≤ stok minimum), obat otomatis ditandai Stok Menipis atau Habis (jika 0).</span>
                 </li>
                 <li class="flex gap-2">
                     <span class="mt-2 size-1.5 shrink-0 rounded-full bg-teal-600"></span>
@@ -488,15 +482,14 @@
                 }
 
                 if (previewStokBadge) {
-                    const batasMenipis = Math.floor(((stokMin * 6) + 4) / 5);
                     if (stok <= 0) {
-                        previewStokBadge.textContent = 'Stok Habis';
+                        previewStokBadge.textContent = 'Habis';
                         previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-rose-50 text-rose-700 ring-rose-200/80';
-                    } else if (stok <= batasMenipis) {
+                    } else if (stok <= stokMin) {
                         previewStokBadge.textContent = 'Stok Menipis';
                         previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-200/80';
                     } else {
-                        previewStokBadge.textContent = 'Stok Aman';
+                        previewStokBadge.textContent = 'Tersedia';
                         previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200/80';
                     }
                 }

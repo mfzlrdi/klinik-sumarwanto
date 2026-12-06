@@ -2,13 +2,13 @@ import './bootstrap';
 
 import {
     Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
-    Box, Building2, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+    Box, Building2, CalendarCheck, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
     ChevronsUpDown, ChevronUp, CircleCheck, CircleX, ClipboardList,
     Clock, Copy, Download, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileText, Filter,
     FlaskConical, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
     LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, Package, PackageCheck,
     PanelLeftClose, PanelLeftOpen,
-    Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, Ruler, Save, Scale,
+    Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, RotateCcw, Ruler, Save, Scale,
     ScrollText, Search, SearchX, Send, Settings, Shapes, ShieldCheck, ShieldX, ShieldPlus, Star, Stethoscope, StickyNote, Table2, Thermometer,
     Trash2, TrendingDown, TrendingUp, TriangleAlert, Truck, Undo2, Upload, UserCog, UserPlus, UserRound, Users, Venus, Volume2, Wind, X,
     XCircle, createIcons,
@@ -24,13 +24,13 @@ import { escapeHtml } from './utilitas';
 
 const icons = {
     Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
-    Box, Building2, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+    Box, Building2, CalendarCheck, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
     ChevronsUpDown, ChevronUp, CircleCheck, CircleX, ClipboardList,
     Clock, Copy, Download, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileText, Filter,
     FlaskConical, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
     LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, Package, PackageCheck,
     PanelLeftClose, PanelLeftOpen,
-    Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, Ruler, Save, Scale,
+    Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, RotateCcw, Ruler, Save, Scale,
     ScrollText, Search, SearchX, Send, Settings, Shapes, ShieldCheck, ShieldX, ShieldPlus, Star, Stethoscope, StickyNote, Table2, Thermometer,
     Trash2, TrendingDown, TrendingUp, TriangleAlert, Truck, Undo2, Upload, UserCog, UserPlus, UserRound, Users, Venus, Volume2, Wind, X,
     XCircle,

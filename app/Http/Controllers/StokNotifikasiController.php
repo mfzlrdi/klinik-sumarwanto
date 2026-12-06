@@ -18,11 +18,8 @@ class StokNotifikasiController extends Controller
 
     public function __invoke(Request $request): RedirectResponse
     {
-        $query = Obat::query()
-            ->aktif()
-            ->perluRestock();
-
-        $jumlah = (clone $query)->count();
+        $ringkasan = Obat::ringkasanStatusStok(Obat::query()->aktif());
+        $jumlah = $ringkasan['perlu_restock'];
 
         if ($jumlah === 0) {
             return back()->with('toast', [
@@ -46,6 +43,7 @@ class StokNotifikasiController extends Controller
         }
 
         $penerima = Pengguna::query()
+            ->where('status_aktif', true)
             ->whereHas('peran', fn ($q) => $q->where('nama_peran', 'administrator'))
             ->get();
 
@@ -57,9 +55,22 @@ class StokNotifikasiController extends Controller
             ]);
         }
 
-        $habis = (clone $query)->stokHabis()->count();
-        $daftar = (clone $query)->urutPrioritasRestock()->limit(5)->get();
-        $pesan = 'Resepsionis melaporkan '.$jumlah.' jenis obat menipis'.($habis > 0 ? ' dan '.$habis.' habis' : '').'. Periksa katalog obat.';
+        $habis = $ringkasan['habis'];
+        $menipis = $ringkasan['stok_menipis'];
+        $daftar = Obat::query()
+            ->aktif()
+            ->perluRestock()
+            ->urutPrioritasRestock()
+            ->limit(5)
+            ->get();
+
+        if ($menipis > 0 && $habis > 0) {
+            $pesan = "Resepsionis melaporkan {$jumlah} jenis obat perlu restock ({$menipis} menipis dan {$habis} habis). Periksa katalog obat.";
+        } elseif ($habis > 0) {
+            $pesan = "Resepsionis melaporkan {$habis} jenis obat habis. Periksa katalog obat.";
+        } else {
+            $pesan = "Resepsionis melaporkan {$menipis} jenis obat menipis. Periksa katalog obat.";
+        }
 
         foreach ($penerima as $admin) {
             $this->notifikasi->kirim(
