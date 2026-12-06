@@ -626,7 +626,8 @@ export function perbaruiRingkasanGrupSidebar() {
             total += Math.max(0, Number.parseInt(badgeItem.dataset.badgeAngka || '0', 10) || 0);
         }
 
-        badgeGrup.textContent = total > 99 ? '99+' : String(total);
+        const targetTeks = badgeGrup.querySelector('[data-sidebar-group-badge-teks]') || badgeGrup;
+        targetTeks.textContent = total > 99 ? '99+' : String(total);
         badgeGrup.classList.toggle('hidden', total <= 0);
 
         const judul = badgeGrup.getAttribute('data-group-judul') || '';
