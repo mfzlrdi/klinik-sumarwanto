@@ -3,8 +3,8 @@
     $jumlah = $tindakLanjutResep['jumlah'] ?? 0;
 @endphp
 
-<section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,.35)]">
-    <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+<section class="dashboard-widget-card flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
             <h2 class="text-[13.5px] font-semibold text-slate-800">Tindak lanjut resep</h2>
             <p class="mt-0.5 text-[11px] text-slate-400">{{ $jumlah }} resep menunggu ditindaklanjuti.</p>
@@ -15,10 +15,12 @@
     </div>
 
     @if ($daftar->isEmpty())
-        <x-empty-state icon="clipboard-list" title="Tidak ada tindak lanjut"
-            description="Semua resep sudah ditindaklanjuti." />
+        <div class="flex flex-1 items-center justify-center">
+            <x-empty-state icon="clipboard-list" title="Tidak ada tindak lanjut"
+                description="Semua resep sudah ditindaklanjuti." />
+        </div>
     @else
-        <ul class="divide-y divide-slate-50">
+        <ul class="min-h-0 flex-1 divide-y divide-slate-50">
             @foreach ($daftar as $item)
                 <li>
                     <a href="{{ route('pemenuhan.show', $item) }}"
@@ -37,7 +39,7 @@
             @endforeach
         </ul>
 
-        <div class="border-t border-slate-100 px-5 py-3">
+        <div class="mt-auto shrink-0 border-t border-slate-100 px-5 py-3">
             <a href="{{ route('pemenuhan.index') }}"
                 class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-teal-700 hover:underline">
                 Lihat semua <i data-lucide="arrow-right" class="size-3.5"></i>

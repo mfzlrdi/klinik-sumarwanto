@@ -7,7 +7,7 @@
     $tinggiCanvas = $tinggiCanvas ?? null;
 @endphp
 
-<section class="flex {{ $tinggiCanvas ? '' : 'h-[420px]' }} min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,.35)]">
+<section class="dashboard-widget-card flex {{ $tinggiCanvas ? '' : 'h-[420px]' }} min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <h2 class="text-[13.5px] font-semibold text-slate-800">Kunjungan praktik</h2>

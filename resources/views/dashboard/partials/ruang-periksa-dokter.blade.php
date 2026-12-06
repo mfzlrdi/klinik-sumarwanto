@@ -39,7 +39,7 @@
 <div data-widget-ruang-periksa class="mt-6 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
     {{-- Panel Kiri: Ruang Periksa --}}
     <section data-ruang-periksa-panel data-state="{{ $statusRuangPeriksa }}"
-        class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-7">
+        class="dashboard-widget-card flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-7">
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div class="flex min-w-0 items-center gap-3">
                 <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-teal-soft text-teal-solid">
@@ -294,7 +294,7 @@
 
     {{-- Panel Kanan: Menunggu giliran --}}
     <section data-menunggu-giliran-panel
-        class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-5">
+        class="dashboard-widget-card flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-5">
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div class="min-w-0">
                 <h2 class="text-[13.5px] font-semibold leading-tight text-slate-800">Menunggu giliran</h2>

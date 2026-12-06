@@ -41,11 +41,11 @@
         </a>
     </div>
 
-    <div class="mt-6 grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
-        <div class="min-w-0 animate-rise">
+    <div class="mt-6 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+        <div class="flex h-full min-w-0 flex-col animate-rise">
             @include('dashboard.partials.grafik-area', ['grafikArea' => $grafikArea])
         </div>
-        <div class="min-w-0 stagger">
+        <div class="flex h-full min-w-0 flex-col stagger">
             @include('dashboard.partials.stok-obat', [
                 'obatMenipis' => $obatMenipis,
                 'bolehBeriTahu' => true,
@@ -53,8 +53,8 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="mt-6 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)]">
+        <section class="dashboard-widget-card flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Antrean kunjungan hari ini</h2>
@@ -87,7 +87,7 @@
             @endif
         </section>
 
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <section class="dashboard-widget-card flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Tindak lanjut obat</h2>

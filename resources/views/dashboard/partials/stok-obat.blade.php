@@ -3,7 +3,7 @@
     $totalObat = $obatMenipis['total'] ?? $daftarObat->count();
 @endphp
 
-<section class="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,.35)]">
+<section class="dashboard-widget-card flex h-[420px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
     <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
             <h2 class="text-[13.5px] font-semibold text-slate-800">Stok obat perlu dipantau</h2>

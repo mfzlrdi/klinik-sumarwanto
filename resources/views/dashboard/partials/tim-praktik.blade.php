@@ -7,8 +7,8 @@
 @endphp
 
 <section data-tim-praktik data-tim-url="{{ route('dashboard.tim-praktik') }}"
-    class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-[0_18px_40px_-28px_rgba(15,23,42,.35)]">
-    <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+    class="dashboard-widget-card flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-[13.5px] font-semibold text-slate-800">Tim praktik hari ini</h2>
@@ -25,10 +25,10 @@
     </div>
 
     <x-empty-state data-tim-kosong="1" icon="users" title="Belum ada petugas"
-        description="Akun dokter, resepsionis, dan administrator akan tampil di sini." @class(['hidden' => count($anggotaTim) > 0]) />
+        description="Akun dokter, resepsionis, dan administrator akan tampil di sini." @class(['flex-1', 'hidden' => count($anggotaTim) > 0]) />
 
     <ul data-tim-daftar
-        class="dashboard-scrollbar max-h-[320px] divide-y divide-slate-50 overflow-y-auto overscroll-contain @if (count($anggotaTim) === 0) hidden @endif"
+        class="dashboard-scrollbar max-h-[320px] min-h-0 flex-1 divide-y divide-slate-50 overflow-y-auto overscroll-contain @if (count($anggotaTim) === 0) hidden @endif"
         aria-label="Daftar petugas praktik beserta status kehadiran">
         @foreach ($anggotaTim as $petugas)
             @include('dashboard.partials.tim-praktik-item', ['petugas' => $petugas])
@@ -41,7 +41,7 @@
     </template>
 
     @if ($bolehKelola)
-        <div class="border-t border-slate-100 px-5 py-3">
+        <div class="mt-auto shrink-0 border-t border-slate-100 px-5 py-3">
             <a href="{{ route('pengguna.index') }}"
                 class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-teal-700 hover:underline">
                 Kelola tim praktik <i data-lucide="arrow-right" class="size-3.5"></i>

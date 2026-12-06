@@ -2009,6 +2009,31 @@ main {
     color: #64748b;
 }
 
+/* Efek hover terangkat halus & konsisten untuk seluruh widget dashboard (GPU-composited) */
+.dashboard-widget-card {
+    translate: 0 0;
+    transition:
+        translate 260ms cubic-bezier(.22, 1, .36, 1),
+        border-color 240ms ease,
+        box-shadow 300ms ease;
+}
+
+@media (hover: hover) {
+    .dashboard-widget-card:hover {
+        translate: 0 -3px;
+        border-color: #cbd5e1;
+        box-shadow: 0 18px 38px -22px rgba(15, 40, 35, .26);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-widget-card,
+    .dashboard-widget-card:hover {
+        translate: none !important;
+        transition-duration: .01ms !important;
+    }
+}
+
 .dashboard-inter .text-slate-500 {
     color: #475569;
 }

@@ -29,63 +29,15 @@
                 theme="violet" :delta="$deltaResep" :sparkline="$resepHarian" :subtitle="$resepTindakLanjut . ' menunggu tindak lanjut'" :href="route('resep.index', ['status' => 'difinalisasi'])" />
         </div>
 
-        <div class="mt-6 grid items-start gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
-            <div class="min-w-0 space-y-4">
-                <div class="min-w-0 animate-rise">
+        <div class="mt-6 space-y-4">
+            {{-- Baris 1: Kunjungan praktik & Aktivitas terbaru --}}
+            <div class="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+                <div class="flex h-full min-w-0 flex-col animate-rise">
                     @include('dashboard.partials.grafik-area', ['grafikArea' => $grafikArea])
                 </div>
 
-                <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <h2 class="text-[13.5px] font-semibold text-slate-800">Kunjungan</h2>
-                            <p class="mt-0.5 text-[11px] text-slate-400" data-bar-deskripsi>Jumlah kunjungan selama 7 hari
-                                terakhir.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="inline-flex rounded-lg bg-slate-100 p-1" data-bar-periode-group role="group"
-                                aria-label="Pilih rentang kunjungan">
-                                <button type="button" data-bar-periode="7" aria-pressed="true"
-                                    class="rounded-md bg-white px-2.5 py-1 text-[10.5px] font-semibold text-slate-800 shadow-sm transition-colors">7
-                                    hari</button>
-                                <button type="button" data-bar-periode="30" aria-pressed="false"
-                                    class="rounded-md px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 transition-colors hover:text-slate-700">30
-                                    hari</button>
-                                <button type="button" data-bar-periode="90" aria-pressed="false"
-                                    class="rounded-md px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 transition-colors hover:text-slate-700">3
-                                    bulan</button>
-                            </div>
-                            <a href="{{ route('laporan.index') }}"
-                                class="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-semibold text-teal-700 hover:underline">Laporan
-                                <i data-lucide="arrow-right" class="size-3.5"></i></a>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 flex flex-wrap items-end gap-x-4 gap-y-1">
-                        <p class="text-[26px] font-bold leading-none tracking-tight text-slate-800" data-bar-total>
-                            {{ $grafikKunjungan['tujuh']['total'] }}</p>
-                        <p class="text-[11px] text-slate-400"><span class="font-semibold text-slate-600"
-                                data-bar-rata>{{ $grafikKunjungan['tujuh']['rata'] }}</span> rata-rata/hari</p>
-                    </div>
-
-                    <div class="relative mt-3 h-[280px] w-full min-w-0">
-                        <canvas data-grafik-kunjungan class="w-full!"
-                            data-tujuh="{{ json_encode($grafikKunjungan['tujuh']) }}"
-                            data-tiga-puluh="{{ json_encode($grafikKunjungan['tigaPuluh']) }}"
-                            data-sembilan-puluh="{{ json_encode($grafikKunjungan['sembilanPuluh']) }}"></canvas>
-                    </div>
-                </section>
-
-                <div class="min-w-0 animate-rise">
-                    @include('dashboard.partials.tindak-lanjut-resep', [
-                        'tindakLanjutResep' => $tindakLanjutResep,
-                    ])
-                </div>
-            </div>
-
-            <div class="min-w-0 space-y-4 stagger">
                 <section
-                    class="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    class="dashboard-widget-card flex h-[420px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
                     <div class="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Aktivitas terbaru</h2>
@@ -122,11 +74,64 @@
                         </ul>
                     @endif
                 </section>
+            </div>
+
+            {{-- Baris 2: Grafik Kunjungan & Stok obat perlu dipantau --}}
+            <div class="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+                <section class="dashboard-widget-card flex h-[420px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h2 class="text-[13.5px] font-semibold text-slate-800">Kunjungan</h2>
+                            <p class="mt-0.5 text-[11px] text-slate-400" data-bar-deskripsi>Jumlah kunjungan selama 7 hari
+                                terakhir.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex rounded-lg bg-slate-100 p-1" data-bar-periode-group role="group"
+                                aria-label="Pilih rentang kunjungan">
+                                <button type="button" data-bar-periode="7" aria-pressed="true"
+                                    class="rounded-md bg-white px-2.5 py-1 text-[10.5px] font-semibold text-slate-800 shadow-sm transition-colors">7
+                                    hari</button>
+                                <button type="button" data-bar-periode="30" aria-pressed="false"
+                                    class="rounded-md px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 transition-colors hover:text-slate-700">30
+                                    hari</button>
+                                <button type="button" data-bar-periode="90" aria-pressed="false"
+                                    class="rounded-md px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 transition-colors hover:text-slate-700">3
+                                    bulan</button>
+                            </div>
+                            <a href="{{ route('laporan.index') }}"
+                                class="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-semibold text-teal-700 hover:underline">Laporan
+                                <i data-lucide="arrow-right" class="size-3.5"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-end gap-x-4 gap-y-1">
+                        <p class="text-[26px] font-bold leading-none tracking-tight text-slate-800" data-bar-total>
+                            {{ $grafikKunjungan['tujuh']['total'] }}</p>
+                        <p class="text-[11px] text-slate-400"><span class="font-semibold text-slate-600"
+                                data-bar-rata>{{ $grafikKunjungan['tujuh']['rata'] }}</span> rata-rata/hari</p>
+                    </div>
+
+                    <div class="relative mt-3 min-h-0 w-full flex-1">
+                        <canvas data-grafik-kunjungan class="h-full! w-full!"
+                            data-tujuh="{{ json_encode($grafikKunjungan['tujuh']) }}"
+                            data-tiga-puluh="{{ json_encode($grafikKunjungan['tigaPuluh']) }}"
+                            data-sembilan-puluh="{{ json_encode($grafikKunjungan['sembilanPuluh']) }}"></canvas>
+                    </div>
+                </section>
 
                 @include('dashboard.partials.stok-obat', [
                     'obatMenipis' => $obatMenipis,
                     'bolehKelolaStok' => true,
                 ])
+            </div>
+
+            {{-- Baris 3: Tindak lanjut resep & Tim praktik hari ini (sejajar atas & bawah) --}}
+            <div class="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
+                <div class="flex h-full min-w-0 flex-col animate-rise">
+                    @include('dashboard.partials.tindak-lanjut-resep', [
+                        'tindakLanjutResep' => $tindakLanjutResep,
+                    ])
+                </div>
 
                 @include('dashboard.partials.tim-praktik', [
                     'timPraktik' => $timPraktik,
