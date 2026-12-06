@@ -680,16 +680,22 @@ textarea {
     }
 
     body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group {
-        gap: 4px;
+        gap: 0;
     }
 
+    /* Pemisah antar-grup mode mini-sidebar: Centered Hairline 28px rata tengah sumbu ikon */
     body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group-header {
+        flex: none;
+        align-self: center;
+        left: auto;
+        right: auto;
+        width: 28px;
         height: 1px;
         min-height: 0;
-        margin: 2px 12px 4px;
+        margin: 10px auto;
         padding: 0;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .1);
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, .16);
         pointer-events: none;
         overflow: hidden;
     }
@@ -699,6 +705,7 @@ textarea {
     }
 
     body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-group:first-child .sidebar-group-header {
+        width: 0;
         height: 0;
         margin: 0;
         background: transparent;
@@ -734,6 +741,7 @@ textarea {
     }
 
     body:not(.sidebar-terbuka):not(.sidebar-peek) .sidebar-nav {
+        gap: 0;
         scrollbar-width: none;
     }
 
