@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\JenisAktivitas;
 use App\Models\CatatanAktivitas;
 use App\Models\Obat;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -87,7 +88,7 @@ class ObatController extends Controller
         return view('obat.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Obat::class);
 
@@ -123,8 +124,14 @@ class ObatController extends Controller
             ],
         ]);
 
-        return redirect()->route('obat.index')
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Obat ditambahkan', 'pesan' => 'Obat baru berhasil ditambahkan ke katalog.']);
+        return $this->responsSimpan(
+            $request,
+            route('obat.index'),
+            'Obat ditambahkan',
+            'Obat baru berhasil ditambahkan ke katalog.',
+            201,
+            sertakanBadgeSidebar: true,
+        );
     }
 
     public function edit(Obat $obat): View
@@ -134,7 +141,7 @@ class ObatController extends Controller
         return view('obat.edit', ['obat' => $obat]);
     }
 
-    public function update(Request $request, Obat $obat): RedirectResponse
+    public function update(Request $request, Obat $obat): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $obat);
 
@@ -188,8 +195,13 @@ class ObatController extends Controller
             $diff,
         ));
 
-        return redirect()->route('obat.index')
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Obat diperbarui', 'pesan' => 'Perubahan data obat berhasil disimpan.']);
+        return $this->responsSimpan(
+            $request,
+            route('obat.index'),
+            'Obat diperbarui',
+            'Perubahan data obat berhasil disimpan.',
+            sertakanBadgeSidebar: true,
+        );
     }
 
     public function destroy(Request $request, Obat $obat): RedirectResponse

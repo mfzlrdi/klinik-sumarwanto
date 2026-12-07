@@ -20,6 +20,7 @@ import { inisialisasiNavigasi, perbaruiBadgeSidebar } from './navigasi';
 import { inisialisasiAksiNotifikasi, sinkronTombolDropdownNotif } from './notifikasi-aksi';
 import { inisialisasiNotifikasiDesktop } from './notifikasi-desktop';
 import { inisialisasiPresence } from './presence';
+import { inisialisasiTombolSimpan } from './tombol-simpan';
 import { escapeHtml } from './utilitas';
 
 const icons = {
@@ -866,6 +867,7 @@ if (elemenJam || elemenTanggal) {
 window.renderLucide();
 
 inisialisasiShortcutPencarianGlobal();
+inisialisasiTombolSimpan();
 
 segarkanMenuAktif();
 sinkronkanBreadcrumb();

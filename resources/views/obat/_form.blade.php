@@ -21,6 +21,7 @@
 <form method="POST"
     action="{{ $obat ? route('obat.update', $obat) : route('obat.store') }}"
     data-form-obat
+    data-ajax-submit="true"
     class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
     @csrf
     @if ($obat)
@@ -272,11 +273,12 @@
                     class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
                     Batal
                 </a>
-                <button type="submit"
-                    class="inline-flex items-center gap-2 rounded-xl bg-teal-solid px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
-                    <i data-lucide="save" class="size-4"></i>
-                    <span>Simpan Obat</span>
-                </button>
+                <x-tombol-simpan
+                    label="Simpan Obat"
+                    loading-text="Menyimpan..."
+                    :success-text="$obat ? 'Perubahan Disimpan' : 'Data Tersimpan'"
+                    :toast-judul="$obat ? 'Obat diperbarui' : 'Obat ditambahkan'"
+                />
             </div>
         </div>
     </div>

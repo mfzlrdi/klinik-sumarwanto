@@ -2400,3 +2400,255 @@ main {
         stroke-dashoffset: 0;
     }
 }
+
+/* ==========================================================================
+   TOMBOL SIMPAN DATA & SIMPAN PERUBAHAN — Koreografi Taktil 4 Fase (GPU)
+   State 0: Idle/Hover (#0F5C52 -> #0B4A42)
+   State 1: Tactile press scale(0.97) + radial pointer ripple burst (380ms)
+   State 2: Loading morph -> SVG circular spinner (650ms linear infinite)
+   State 3: Success emerald-teal (#059669) + soft ring pulse + SVG stroke-draw
+   Error  : Restrained horizontal micro-shake (±3px, 260ms)
+   ========================================================================== */
+.tombol-simpan {
+    background-color: #0f5c52;
+    isolation: isolate;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+        background-color 220ms ease,
+        box-shadow 220ms ease,
+        transform 180ms cubic-bezier(.22, 1, .36, 1),
+        opacity 180ms ease;
+}
+
+.tombol-simpan::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid rgba(16, 185, 129, .55);
+    opacity: 0;
+    transform: scale(.98);
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .tombol-simpan[data-state="idle"]:not(:disabled):hover {
+        background-color: #0b4a42;
+        transform: translate3d(0, -1px, 0);
+        box-shadow: 0 12px 24px -14px rgba(11, 74, 66, .62);
+    }
+}
+
+.tombol-simpan[data-state="idle"]:not(:disabled):active {
+    background-color: #093f38;
+    transform: translate3d(0, 0, 0) scale(.97);
+    box-shadow: 0 4px 10px -8px rgba(11, 74, 66, .55);
+}
+
+/* State 1: Pointer radial ripple burst terklip rapi di dalam rounded-xl */
+.tombol-simpan-ripple-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.tombol-simpan-ripple {
+    position: absolute;
+    left: var(--ripple-x, 50%);
+    top: var(--ripple-y, 50%);
+    width: var(--ripple-size, 64px);
+    height: var(--ripple-size, 64px);
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, .14) 52%, transparent 74%);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none;
+}
+
+.tombol-simpan-ripple.is-rippling {
+    animation: tombol-simpan-ripple-burst 380ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.tombol-simpan-ikon,
+.tombol-simpan-teks {
+    position: relative;
+    z-index: 1;
+}
+
+.tombol-simpan-svg-spinner,
+.tombol-simpan-svg-check {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+        opacity 160ms ease,
+        transform 200ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.tombol-simpan-svg-spinner {
+    opacity: 0;
+    transform: scale(.6);
+}
+
+.tombol-simpan-svg-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.tombol-simpan-check-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+}
+
+/* State 2: Proses / Loading */
+.tombol-simpan[data-state="loading"] {
+    cursor: wait;
+    opacity: 1;
+    background-color: #0d534a;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.tombol-simpan[data-state="loading"] .tombol-simpan-svg-check {
+    opacity: 0;
+    transform: scale(.55);
+}
+
+.tombol-simpan[data-state="loading"] .tombol-simpan-svg-spinner {
+    opacity: 1;
+    transform: scale(1);
+    animation: tombol-simpan-spin 650ms linear infinite;
+}
+
+/* State 3: Selesai / Sukses (emerald-teal + ring pulse + stroke-dashoffset + spring pop) */
+.tombol-simpan[data-state="success"] {
+    cursor: default;
+    opacity: 1;
+    background-color: #059669;
+    box-shadow: 0 12px 26px -14px rgba(5, 150, 105, .62);
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.tombol-simpan[data-state="success"]::after {
+    animation: tombol-simpan-ring-pulse 420ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.tombol-simpan[data-state="success"] .tombol-simpan-svg-spinner {
+    opacity: 0;
+    transform: scale(.6);
+}
+
+.tombol-simpan[data-state="success"] .tombol-simpan-svg-check {
+    opacity: 1;
+    animation: tombol-simpan-check-pop 340ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.tombol-simpan[data-state="success"] .tombol-simpan-check-path {
+    stroke-dashoffset: 1;
+    animation: tombol-simpan-stroke-draw 300ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+/* State Error: micro-shake horizontal tertahan (±3px) */
+.tombol-simpan.is-error-shake {
+    animation: tombol-simpan-shake 260ms cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes tombol-simpan-ripple-burst {
+    0% {
+        opacity: .26;
+        transform: translate(-50%, -50%) scale(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.5);
+    }
+}
+
+@keyframes tombol-simpan-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes tombol-simpan-stroke-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes tombol-simpan-check-pop {
+    0% {
+        transform: scale(.8);
+    }
+
+    58% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes tombol-simpan-ring-pulse {
+    0% {
+        opacity: .6;
+        transform: scale(.98);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.045);
+    }
+}
+
+@keyframes tombol-simpan-shake {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    20% {
+        transform: translate3d(-3px, 0, 0);
+    }
+
+    40% {
+        transform: translate3d(3px, 0, 0);
+    }
+
+    60% {
+        transform: translate3d(-2.5px, 0, 0);
+    }
+
+    80% {
+        transform: translate3d(2px, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tombol-simpan,
+    .tombol-simpan::after,
+    .tombol-simpan-ripple,
+    .tombol-simpan-svg-spinner,
+    .tombol-simpan-svg-check,
+    .tombol-simpan-check-path {
+        animation: none !important;
+        transition-duration: .01ms !important;
+    }
+
+    .tombol-simpan[data-state="idle"]:not(:disabled):hover,
+    .tombol-simpan[data-state="idle"]:not(:disabled):active {
+        transform: none !important;
+    }
+
+    .tombol-simpan[data-state="success"] .tombol-simpan-check-path {
+        stroke-dashoffset: 0;
+    }
+}

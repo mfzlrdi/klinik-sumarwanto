@@ -211,7 +211,7 @@ export function inisialisasiFormPasien(saatDibersihkan) {
         const perluKonfirmasiTelepon = teleponDuplikatAktif && !apakahKonfirmasiTeleponTercapai();
         const terkunci = nikDuplikatAktif || perluKonfirmasiTelepon;
 
-        if (submitBtn instanceof HTMLButtonElement) {
+        if (submitBtn instanceof HTMLButtonElement && form.dataset.simpanSedangProses !== '1') {
             submitBtn.disabled = terkunci;
         }
 
@@ -944,6 +944,20 @@ export function inisialisasiFormPasien(saatDibersihkan) {
         }
 
         aturAlert('');
+    });
+
+    form.addEventListener('pasien:validasi-duplikat', (event) => {
+        const detail = event instanceof CustomEvent ? event.detail : null;
+        if (!detail || typeof detail !== 'object') {
+            return;
+        }
+        if (detail.nik_duplikat_pasien) {
+            renderBannerNik(detail.nik_duplikat_pasien);
+            segarkanPreview();
+        }
+        if (detail.peringatan_telepon_duplikat) {
+            renderBannerTelepon(detail.peringatan_telepon_duplikat);
+        }
     });
 
     segarkanHintNormalisasiTelepon();

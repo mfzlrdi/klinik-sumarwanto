@@ -266,8 +266,8 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
 
     const segarkanTombolSubmit = () => {
         const valid = Boolean(terpilihId && inputPasienId?.value);
-        if (submitBtn) {
-            submitBtn.disabled = !valid || form?.dataset.submitting === '1';
+        if (submitBtn && form?.dataset.simpanSedangProses !== '1') {
+            submitBtn.disabled = !valid;
             submitBtn.setAttribute('title', valid ? '' : 'Pilih pasien terlebih dahulu');
         }
         if (submitHint) {
@@ -688,29 +688,6 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
             submitHint?.classList.remove('hidden');
             inputCari?.focus();
             return;
-        }
-
-        if (form.dataset.submitting === '1') {
-            event.preventDefault();
-            return;
-        }
-
-        form.dataset.submitting = '1';
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            const ikon = submitBtn.querySelector('[data-submit-ikon]');
-            const teks = submitBtn.querySelector('[data-submit-teks]');
-            if (ikon) {
-                const baru = document.createElement('i');
-                baru.setAttribute('data-lucide', 'refresh-cw');
-                baru.setAttribute('data-submit-ikon', '');
-                baru.className = 'size-4 shrink-0 animate-spin';
-                ikon.replaceWith(baru);
-            }
-            if (teks) {
-                teks.textContent = 'Mendaftarkan…';
-            }
-            window.renderLucide?.(submitBtn);
         }
     });
 

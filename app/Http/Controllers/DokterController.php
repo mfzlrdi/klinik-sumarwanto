@@ -7,6 +7,7 @@ use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\Dokter;
 use App\Models\Pengguna;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -60,7 +61,7 @@ class DokterController extends Controller
         return view('dokter.create', ['daftarPengguna' => $daftarPengguna]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Dokter::class);
 
@@ -77,8 +78,13 @@ class DokterController extends Controller
 
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Buat, 'dokter', $dokter->id_dokter);
 
-        return redirect()->route('dokter.index')
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Dokter ditambahkan', 'pesan' => 'Profil dokter baru berhasil ditambahkan.']);
+        return $this->responsSimpan(
+            $request,
+            route('dokter.index'),
+            'Dokter ditambahkan',
+            'Profil dokter baru berhasil ditambahkan.',
+            201,
+        );
     }
 
     public function edit(Dokter $dokter): View
@@ -94,7 +100,7 @@ class DokterController extends Controller
         ]);
     }
 
-    public function update(Request $request, Dokter $dokter): RedirectResponse
+    public function update(Request $request, Dokter $dokter): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $dokter);
 
@@ -111,8 +117,12 @@ class DokterController extends Controller
 
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Perbarui, 'dokter', $dokter->id_dokter);
 
-        return redirect()->route('dokter.index')
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Dokter diperbarui', 'pesan' => 'Perubahan profil dokter berhasil disimpan.']);
+        return $this->responsSimpan(
+            $request,
+            route('dokter.index'),
+            'Dokter diperbarui',
+            'Perubahan profil dokter berhasil disimpan.',
+        );
     }
 
     public function destroy(Request $request, Dokter $dokter): RedirectResponse

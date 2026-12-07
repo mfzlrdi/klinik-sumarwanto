@@ -25,6 +25,7 @@
 <form method="POST"
     action="{{ $adalahEdit ? route('pengguna.update', $akun) : route('pengguna.store') }}"
     data-form-pengguna
+    data-ajax-submit="true"
     data-mode="{{ $adalahEdit ? 'edit' : 'create' }}"
     class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
     @csrf
@@ -325,11 +326,12 @@
                     class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
                     Batal
                 </a>
-                <button type="submit"
-                    class="inline-flex items-center gap-2 rounded-xl bg-teal-solid px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
-                    <i data-lucide="check" class="size-4"></i>
-                    <span>{{ $adalahEdit ? 'Simpan Perubahan' : 'Buat Akun' }}</span>
-                </button>
+                <x-tombol-simpan
+                    :label="$adalahEdit ? 'Simpan Perubahan' : 'Buat Akun'"
+                    loading-text="Menyimpan..."
+                    :success-text="$adalahEdit ? 'Perubahan Disimpan' : 'Data Tersimpan'"
+                    :toast-judul="$adalahEdit ? 'Akun diperbarui' : 'Akun dibuat'"
+                />
             </div>
         </div>
     </div>

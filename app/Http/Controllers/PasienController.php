@@ -173,7 +173,7 @@ class PasienController extends Controller
         return view('pasien.create');
     }
 
-    public function store(SimpanPasienRequest $request): RedirectResponse
+    public function store(SimpanPasienRequest $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Pasien::class);
 
@@ -184,7 +184,7 @@ class PasienController extends Controller
             $pasien = Pasien::query()->create($data);
         } catch (QueryException $kesalahan) {
             if ($this->adalahDuplikatNik($kesalahan)) {
-                return $this->responsBentrokNik($data['nomor_identitas'] ?? null);
+                return $this->responsBentrokNik($request, $data['nomor_identitas'] ?? null);
             }
 
             throw $kesalahan;
@@ -192,8 +192,13 @@ class PasienController extends Controller
 
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Buat, 'pasien', $pasien->id_pasien, ['nama_lengkap' => $pasien->nama_lengkap]);
 
-        return redirect()->route('pasien.show', $pasien)
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Pasien ditambahkan', 'pesan' => 'Data pasien berhasil disimpan.']);
+        return $this->responsSimpan(
+            $request,
+            route('pasien.show', $pasien),
+            'Pasien ditambahkan',
+            'Data pasien berhasil disimpan.',
+            201,
+        );
     }
 
     public function show(Pasien $pasien): View
@@ -227,7 +232,7 @@ class PasienController extends Controller
         return view('pasien.riwayat-medis', ['pasien' => $pasien, 'riwayat' => $riwayat]);
     }
 
-    public function update(SimpanPasienRequest $request, Pasien $pasien): RedirectResponse
+    public function update(SimpanPasienRequest $request, Pasien $pasien): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $pasien);
 
@@ -247,7 +252,7 @@ class PasienController extends Controller
             $pasien->update($data);
         } catch (QueryException $kesalahan) {
             if ($this->adalahDuplikatNik($kesalahan)) {
-                return $this->responsBentrokNik($data['nomor_identitas'] ?? null, $pasien->id_pasien);
+                return $this->responsBentrokNik($request, $data['nomor_identitas'] ?? null, $pasien->id_pasien);
             }
 
             throw $kesalahan;
@@ -270,8 +275,12 @@ class PasienController extends Controller
             $diff,
         ));
 
-        return redirect()->route('pasien.show', $pasien)
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Data diperbarui', 'pesan' => 'Perubahan data pasien berhasil disimpan.']);
+        return $this->responsSimpan(
+            $request,
+            route('pasien.show', $pasien),
+            'Data diperbarui',
+            'Perubahan data pasien berhasil disimpan.',
+        );
     }
 
     public function destroy(Request $request, Pasien $pasien): RedirectResponse
@@ -312,7 +321,7 @@ class PasienController extends Controller
         return str_contains($pesan, 'nomor_identitas') || str_contains($pesan, 'pasien_nomor_identitas_unique');
     }
 
-    private function responsBentrokNik(?string $nik, ?int $ignoreId = null): RedirectResponse
+    private function responsBentrokNik(Request $request, ?string $nik, ?int $ignoreId = null): RedirectResponse|JsonResponse
     {
         $bentrok = is_string($nik) && $nik !== ''
             ? Pasien::query()
@@ -326,16 +335,26 @@ class PasienController extends Controller
             ? "NIK sudah terdaftar atas nama {$bentrok->nama_lengkap} ({$bentrok->nomor_rekam_medis}). Satu NIK hanya dapat dimiliki satu pasien."
             : 'NIK ini sudah terdaftar pada pasien lain. Satu NIK hanya dapat dimiliki satu pasien.';
 
+        $dataBentrok = $bentrok !== null ? [
+            'id_pasien' => $bentrok->id_pasien,
+            'nama_lengkap' => $bentrok->nama_lengkap,
+            'nomor_rekam_medis' => $bentrok->nomor_rekam_medis,
+            'url_kunjungan' => route('kunjungan.create', ['pasien_id' => $bentrok->id_pasien]),
+            'url_detail' => route('pasien.show', $bentrok),
+        ] : null;
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $pesan,
+                'errors' => ['nomor_identitas' => [$pesan]],
+                'nik_duplikat_pasien' => $dataBentrok,
+            ], 422);
+        }
+
         $redirect = back()->withInput()->withErrors(['nomor_identitas' => $pesan]);
 
-        if ($bentrok !== null) {
-            $redirect->with('nik_duplikat_pasien', [
-                'id_pasien' => $bentrok->id_pasien,
-                'nama_lengkap' => $bentrok->nama_lengkap,
-                'nomor_rekam_medis' => $bentrok->nomor_rekam_medis,
-                'url_kunjungan' => route('kunjungan.create', ['pasien_id' => $bentrok->id_pasien]),
-                'url_detail' => route('pasien.show', $bentrok),
-            ]);
+        if ($dataBentrok !== null) {
+            $redirect->with('nik_duplikat_pasien', $dataBentrok);
         }
 
         return $redirect;

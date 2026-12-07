@@ -59,6 +59,7 @@
 <form method="POST"
     action="{{ $adalahEdit ? route('pasien.update', $pasien) : route('pasien.store') }}"
     data-form-pasien
+    data-ajax-submit="true"
     data-cek-duplikat-url="{{ route('pasien.cek-duplikat') }}"
     data-ignore-id="{{ $adalahEdit ? $pasien->id_pasien : '' }}"
     data-nik-awal="{{ $nikAwalBersih }}"
@@ -432,13 +433,14 @@
                     class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
                     Batal
                 </a>
-                <button type="submit"
+                <x-tombol-simpan
                     data-pasien-submit
-                    @disabled($blokirSubmitAwal)
-                    class="inline-flex items-center gap-2 rounded-xl bg-teal-solid px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:bg-teal-solid">
-                    <i data-lucide="check" class="size-4"></i>
-                    <span>{{ $adalahEdit ? 'Simpan Perubahan' : 'Simpan Pasien' }}</span>
-                </button>
+                    :disabled="$blokirSubmitAwal"
+                    :label="$adalahEdit ? 'Simpan Perubahan' : 'Simpan Pasien'"
+                    loading-text="Menyimpan..."
+                    :success-text="$adalahEdit ? 'Perubahan Disimpan' : 'Data Tersimpan'"
+                    :toast-judul="$adalahEdit ? 'Data diperbarui' : 'Pasien ditambahkan'"
+                />
             </div>
         </div>
     </div>

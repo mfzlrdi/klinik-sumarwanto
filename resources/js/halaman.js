@@ -606,7 +606,7 @@ export function muatHalaman() {
                             options: {
                                 ...opsiDasar,
                                 scales: {
-                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { size: 10 } } },
+                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { size: 10 }, autoSkip: true, maxRotation: 0 } },
                                     y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: abu, font: { size: 10 } }, grid: { color: kisi } },
                                 },
                                 plugins: {
@@ -652,7 +652,8 @@ export function muatHalaman() {
                                             font: { size: 10 },
                                             callback: function (value) {
                                                 const label = this.getLabelForValue(value) ?? '';
-                                                return label.length > 28 ? label.slice(0, 28) + '…' : label;
+                                                const batas = window.innerWidth < 640 ? 16 : 28;
+                                                return label.length > batas ? label.slice(0, batas) + '…' : label;
                                             },
                                         },
                                     },
@@ -708,7 +709,7 @@ export function muatHalaman() {
                             options: {
                                 ...dasar,
                                 scales: {
-                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { size: 10 } } },
+                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { size: 10 }, autoSkip: true, maxRotation: 0 } },
                                     y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: abu, font: { size: 10 } }, grid: { color: kisi } },
                                 },
                                 plugins: { legend: legenda },
@@ -779,7 +780,7 @@ export function muatHalaman() {
                             options: {
                                 ...dasar,
                                 scales: {
-                                    x: { grid: { display: false }, ticks: { color: abu, font: { size: 10 } } },
+                                    x: { grid: { display: false }, ticks: { color: abu, font: { size: 10 }, autoSkip: true, maxRotation: 0 } },
                                     y: { beginAtZero: true, ticks: { color: abu, font: { size: 10 } }, grid: { color: kisi } },
                                 },
                                 plugins: { legend: legenda },
@@ -806,7 +807,8 @@ export function muatHalaman() {
                                             font: { size: 9 },
                                             callback: function (value) {
                                                 const label = this.getLabelForValue(value) ?? '';
-                                                return label.length > 26 ? label.slice(0, 26) + '…' : label;
+                                                const batas = window.innerWidth < 640 ? 16 : 26;
+                                                return label.length > batas ? label.slice(0, batas) + '…' : label;
                                             },
                                         },
                                     },

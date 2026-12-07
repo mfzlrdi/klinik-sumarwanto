@@ -7,6 +7,7 @@ use App\Http\Controllers\Concerns\MengurutkanTabel;
 use App\Models\CatatanAktivitas;
 use App\Models\Pengguna;
 use App\Models\Peran;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -55,7 +56,7 @@ class PenggunaController extends Controller
         return view('pengguna.create', ['peran' => Peran::query()->orderBy('id_peran')->get()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Pengguna::class);
 
@@ -91,8 +92,13 @@ class PenggunaController extends Controller
 
         CatatanAktivitas::catat($request->user(), JenisAktivitas::Buat, 'pengguna', $pengguna->id_pengguna, ['alamat_email' => $pengguna->alamat_email]);
 
-        return redirect()->route('pengguna.index')
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Akun dibuat', 'pesan' => 'Akun pengguna baru berhasil ditambahkan.']);
+        return $this->responsSimpan(
+            $request,
+            route('pengguna.index'),
+            'Akun dibuat',
+            'Akun pengguna baru berhasil ditambahkan.',
+            201,
+        );
     }
 
     public function edit(Pengguna $pengguna): View
@@ -105,7 +111,7 @@ class PenggunaController extends Controller
         ]);
     }
 
-    public function update(Request $request, Pengguna $pengguna): RedirectResponse
+    public function update(Request $request, Pengguna $pengguna): RedirectResponse|JsonResponse
     {
         Gate::authorize('update', $pengguna);
 
@@ -166,8 +172,12 @@ class PenggunaController extends Controller
             $diff,
         ));
 
-        return redirect()->route('pengguna.index')
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Akun diperbarui', 'pesan' => 'Perubahan data akun berhasil disimpan.']);
+        return $this->responsSimpan(
+            $request,
+            route('pengguna.index'),
+            'Akun diperbarui',
+            'Perubahan data akun berhasil disimpan.',
+        );
     }
 
     public function destroy(Request $request, Pengguna $pengguna): RedirectResponse

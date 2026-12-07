@@ -52,22 +52,22 @@
     };
 @endphp
 
-<article {{ $attributes->merge(['class' => 'group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_12px_28px_rgba(15,40,35,.08)] sm:p-5']) }}>
-    <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-            <span class="text-[12.5px] font-medium text-slate-500">{{ $label }}</span>
+<article {{ $attributes->merge(['class' => 'group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 transition-all sm:p-4 xl:p-4.5 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_12px_28px_rgba(15,40,35,.08)]']) }}>
+    <div class="flex items-start justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+            <span class="block text-[11.5px] font-medium leading-snug text-slate-500 sm:text-[12px]">{{ $label }}</span>
             <div class="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1">
-                <span class="text-[30px] font-semibold leading-none tracking-[-.04em] text-slate-800">{{ $value }}</span>
+                <span class="text-[22px] font-semibold leading-none tracking-[-.03em] text-slate-800 tabular-nums sm:text-[26px] xl:text-[27px]">{{ $value }}</span>
                 @if ($delta !== null)
-                    <span class="mb-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $deltaClass }}">
+                    <span class="mb-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {{ $deltaClass }}">
                         <i data-lucide="{{ $deltaIkon }}" class="size-3"></i>
                         {{ $delta > 0 ? '+' : '' }}{{ number_format($delta, 1, ',', '.') }}%
                     </span>
                 @endif
             </div>
         </div>
-        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl {{ $peta['ikon'] }} transition-transform group-hover:scale-110">
-            <i data-lucide="{{ $icon }}" class="size-5"></i>
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-9 xl:size-10 {{ $peta['ikon'] }} transition-transform group-hover:scale-105">
+            <i data-lucide="{{ $icon }}" class="size-4 sm:size-[18px] xl:size-5"></i>
         </span>
     </div>
 
@@ -78,12 +78,14 @@
         </svg>
     @endif
 
-    <div class="mt-3 flex items-end justify-between gap-2">
-        <span class="min-w-0 flex-1 text-[10.5px] leading-4 text-slate-400">{{ $rincian ?? $keterangan }}</span>
-        @if ($delta !== null)
-            <span class="shrink-0 text-[9.5px] font-medium uppercase tracking-[.08em] text-slate-400">{{ $deltaLabel }}</span>
-        @endif
-    </div>
+    @if ($rincian || $keterangan || $delta !== null)
+        <div class="mt-3 flex items-end justify-between gap-2">
+            <span class="min-w-0 flex-1 text-[10.5px] leading-4 text-slate-400">{{ $rincian ?? $keterangan }}</span>
+            @if ($delta !== null)
+                <span class="shrink-0 text-[9.5px] font-medium uppercase tracking-[.08em] text-slate-400">{{ $deltaLabel }}</span>
+            @endif
+        </div>
+    @endif
 
     @if ($progres !== null)
         <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">

@@ -164,6 +164,7 @@
             <form method="POST"
                 action="{{ route('kunjungan.store') }}"
                 data-form-pendaftaran
+                data-ajax-submit="true"
                 class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white lg:col-span-5 lg:sticky lg:top-[88px]">
                 @csrf
                 <input type="hidden" name="id_pasien" value="{{ $pasienTerpilih['id'] ?? '' }}" data-input-pasien-id>
@@ -256,9 +257,7 @@
                         </div>
                     </div>
 
-                    @error('id_pasien')
-                        <p class="mt-2 text-[11.5px] font-medium text-rose-600">{{ $message }}</p>
-                    @enderror
+                    <p data-validasi-pesan="id_pasien" role="alert" class="mt-2 text-[11.5px] font-medium text-rose-600 @unless ($errors->has('id_pasien')) hidden @endunless">{{ $errors->first('id_pasien') }}</p>
                 </div>
 
                 {{-- Bagian B: Jadwal Kunjungan --}}
@@ -303,9 +302,7 @@
                             :min="$hariIniIso"
                             :invalid="$errors->has('tanggal_kunjungan')" />
 
-                        @error('tanggal_kunjungan')
-                            <p class="mt-1.5 text-[11.5px] font-medium text-rose-600">{{ $message }}</p>
-                        @enderror
+                        <p data-validasi-pesan="tanggal_kunjungan" role="alert" class="mt-1.5 text-[11.5px] font-medium text-rose-600 @unless ($errors->has('tanggal_kunjungan')) hidden @endunless">{{ $errors->first('tanggal_kunjungan') }}</p>
                     </div>
 
                     <div class="mt-3.5 rounded-xl border border-amber-200/75 bg-amber-50/65 px-3.5 py-3">
@@ -335,7 +332,7 @@
                             placeholder="Catat keluhan awal pasien (administratif)…"
                             class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiKeluhanAwal }}</textarea>
                         <div class="mt-1 flex items-center justify-between gap-2">
-                            <span class="text-[11px] text-rose-600">@error('keluhan_awal'){{ $message }}@enderror</span>
+                            <span data-validasi-pesan="keluhan_awal" role="alert" class="text-[11px] text-rose-600 @unless ($errors->has('keluhan_awal')) hidden @endunless">{{ $errors->first('keluhan_awal') }}</span>
                             <span data-keluhan-counter class="text-[11px] font-medium text-slate-400 tabular-nums">{{ number_format($panjangKeluhanAwal, 0, ',', '.') }} / 1.000</span>
                         </div>
                     </div>
@@ -349,14 +346,16 @@
                                 class="rounded-xl border border-slate-200 px-4 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:bg-slate-50">
                                 Batal
                             </a>
-                            <button type="submit"
+                            <x-tombol-simpan
                                 data-submit-pendaftaran
-                                @disabled(! $pasienTerpilih)
-                                title="{{ $pasienTerpilih ? '' : 'Pilih pasien terlebih dahulu' }}"
-                                class="inline-flex items-center gap-2 rounded-xl bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none">
-                                <i data-lucide="check" data-submit-ikon class="size-4 shrink-0"></i>
-                                <span data-submit-teks>Daftarkan &amp; Cetak Antrean</span>
-                            </button>
+                                :disabled="! $pasienTerpilih"
+                                :title="$pasienTerpilih ? '' : 'Pilih pasien terlebih dahulu'"
+                                label="Daftarkan & Cetak Antrean"
+                                loading-text="Menyimpan..."
+                                success-text="Data Tersimpan"
+                                toast-judul="Pendaftaran berhasil"
+                                class="px-4"
+                            />
                         </div>
                     </div>
                 </div>

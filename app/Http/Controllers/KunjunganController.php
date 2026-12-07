@@ -179,7 +179,7 @@ class KunjunganController extends Controller
         return response()->json($this->hitungRingkasanTanggal($data['tanggal']));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         Gate::authorize('create', Kunjungan::class);
 
@@ -200,8 +200,14 @@ class KunjunganController extends Controller
 
         $this->beriTahuDokter($kunjungan);
 
-        return redirect()->route('kunjungan.cetak', $kunjungan)
-            ->with('toast', ['jenis' => 'sukses', 'judul' => 'Pendaftaran berhasil', 'pesan' => 'Pasien terdaftar dengan antrean '.$kunjungan->kodeAntrean().'.']);
+        return $this->responsSimpan(
+            $request,
+            route('kunjungan.cetak', $kunjungan),
+            'Pendaftaran berhasil',
+            'Pasien terdaftar dengan antrean '.$kunjungan->kodeAntrean().'.',
+            201,
+            sertakanBadgeSidebar: true,
+        );
     }
 
     public function show(Kunjungan $kunjungan): View

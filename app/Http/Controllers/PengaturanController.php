@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\JenisAktivitas;
 use App\Models\CatatanAktivitas;
 use App\Models\PengaturanSistem;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,7 +22,7 @@ class PengaturanController extends Controller
         return view('pengaturan.index', ['pengaturan' => $pengaturan]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse|JsonResponse
     {
         abort_unless($request->user()->memilikiPeran('administrator'), 403);
 
@@ -64,6 +65,12 @@ class PengaturanController extends Controller
             array_merge(['subjek' => 'Konfigurasi Praktik'], CatatanAktivitas::diff($sebelum, $sesudah)),
         );
 
-        return back()->with('toast', ['jenis' => 'sukses', 'judul' => 'Pengaturan tersimpan', 'pesan' => 'Perubahan konfigurasi sistem berhasil disimpan.']);
+        return $this->responsSimpan(
+            $request,
+            route('pengaturan.index'),
+            'Pengaturan tersimpan',
+            'Perubahan konfigurasi sistem berhasil disimpan.',
+            reloadPenuh: true,
+        );
     }
 }

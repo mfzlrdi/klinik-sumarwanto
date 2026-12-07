@@ -43,6 +43,8 @@
     <form method="POST"
         action="{{ route('pengaturan.update') }}"
         data-form-pengaturan
+        data-ajax-submit="true"
+        data-ajax-reload="true"
         class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         @csrf
         @method('PUT')
@@ -276,11 +278,12 @@
                         <i data-lucide="refresh-cw" class="size-3.5"></i>
                         <span>Reset</span>
                     </button>
-                    <button type="submit"
-                        class="inline-flex items-center gap-2 rounded-xl bg-teal-solid px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
-                        <i data-lucide="save" class="size-4"></i>
-                        <span>Simpan Pengaturan</span>
-                    </button>
+                    <x-tombol-simpan
+                        label="Simpan Pengaturan"
+                        loading-text="Menyimpan..."
+                        success-text="Perubahan Disimpan"
+                        toast-judul="Pengaturan tersimpan"
+                    />
                 </div>
             </div>
         </div>
