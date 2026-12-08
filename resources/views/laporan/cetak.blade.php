@@ -32,9 +32,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Laporan Kunjungan Pasien</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
     @vite(['resources/css/app.css'])
     <style>
-        :root { font-family: 'Instrument Sans', sans-serif; }
+        :root {
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-optical-sizing: auto;
+        }
         body { background: #eef2f1; }
         .lembar { max-width: 210mm; margin: 0 auto; }
         .tabel-laporan { table-layout: fixed; }
@@ -95,8 +101,8 @@
                 <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
                     @foreach ($statistik as $stat)
                         <div class="rounded-md border border-slate-200 px-2.5 py-2">
-                            <p class="text-[8.5px] font-semibold uppercase tracking-[.06em] text-slate-400">{{ $stat['label'] }}</p>
-                            <p class="mt-0.5 text-[13px] font-bold leading-tight text-slate-800">{{ $stat['nilai'] }}</p>
+                            <p class="text-[10px] font-semibold uppercase tracking-[.05em] text-slate-600">{{ $stat['label'] }}</p>
+                            <p class="mt-0.5 text-[13px] font-bold leading-tight text-slate-900 tabular-nums">{{ $stat['nilai'] }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -122,7 +128,7 @@
                         <col style="width: 14%">
                     </colgroup>
                     <thead>
-                        <tr class="border-y border-slate-300 text-[8.5px] font-semibold uppercase tracking-[.04em] text-slate-500">
+                        <tr class="border-y border-slate-300 text-[11px] font-semibold uppercase tracking-[.04em] text-slate-500">
                             <th class="py-1.5 pr-1.5">No.</th>
                             <th class="py-1.5 pr-1.5">Tanggal</th>
                             <th class="py-1.5 pr-1.5">Antrean</th>
@@ -141,12 +147,12 @@
                                 $jamSelesai = $item->selesai_pada?->format('H:i');
                             @endphp
                             <tr class="border-b border-slate-100 align-top">
-                                <td class="py-1.5 pr-1.5 text-slate-400">{{ $i + 1 }}</td>
+                                <td class="py-1.5 pr-1.5 text-slate-600">{{ $i + 1 }}</td>
                                 <td class="whitespace-nowrap py-1.5 pr-1.5 text-slate-600">{{ $item->tanggal_kunjungan?->format('d/m/Y') }}</td>
-                                <td class="py-1.5 pr-1.5 font-mono text-[9px] font-semibold text-teal-700">{{ $item->kodeAntrean() }}</td>
+                                <td class="py-1.5 pr-1.5 font-mono text-[11px] font-semibold text-teal-700">{{ $item->kodeAntrean() }}</td>
                                 <td class="py-1.5 pr-1.5">
                                     <span class="block font-semibold text-slate-800">{{ $item->pasien?->nama_lengkap ?? '-' }}</span>
-                                    <span class="block text-[8px] text-slate-400">{{ $item->pasien?->nomor_rekam_medis }}</span>
+                                    <span class="block text-[8px] text-slate-600">{{ $item->pasien?->nomor_rekam_medis }}</span>
                                 </td>
                                 <td class="py-1.5 pr-1.5 text-slate-600">{{ $item->keluhan_awal ? Str::limit($item->keluhan_awal, 60) : '-' }}</td>
                                 <td class="py-1.5 pr-1.5 text-slate-600">{{ $diagnosaUtama?->nama_diagnosa ?? '-' }}</td>
@@ -161,13 +167,13 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="py-6 text-center text-slate-400">Tidak ada kunjungan pada periode ini.</td>
+                                <td colspan="8" class="py-6 text-center text-slate-600">Tidak ada kunjungan pada periode ini.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
 
-                <div class="mt-4 flex flex-wrap items-center justify-between gap-1 border-t border-slate-200 pt-2 text-[8.5px] text-slate-400">
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-1 border-t border-slate-200 pt-2 text-[11px] text-slate-600">
                     <span>Dicetak pada {{ now()->translatedFormat('j F Y H:i') }} WIB</span>
                     <span>Total {{ number_format($kunjungan->count(), 0, ',', '.') }} kunjungan</span>
                 </div>

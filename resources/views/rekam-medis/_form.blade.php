@@ -126,8 +126,8 @@
     {{-- Bar Status Kelengkapan RME (4 Poin Inti) + Kontrol Simpan Draf --}}
     @php
         $kelasDiagnosaAwal = match ($statusDiagnosaAwal) {
-            'valid' => 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
-            'error' => 'bg-rose-50 text-rose-700 ring-rose-200/80',
+            'valid' => 'bg-emerald-50 text-emerald-800 ring-emerald-200/80',
+            'error' => 'bg-rose-50 text-rose-800 ring-rose-200/80',
             default => 'bg-white text-slate-500 ring-slate-200',
         };
         $titikDiagnosaAwal = match ($statusDiagnosaAwal) {
@@ -138,12 +138,12 @@
     @endphp
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-2.5">
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="font-bold uppercase tracking-[.08em] text-slate-400">Kelengkapan:</span>
-            <span data-rme-cek="vital" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200/80">
+            <span class="font-bold uppercase tracking-[.08em] text-slate-600">Kelengkapan:</span>
+            <span data-rme-cek="vital" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200/80">
                 <span data-rme-cek-titik class="size-1.5 rounded-full bg-emerald-500"></span>
                 Format tanda vital valid
             </span>
-            <span data-rme-cek="hasil" class="inline-flex items-center gap-1.5 rounded-full {{ trim($nilaiHasil) !== '' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
+            <span data-rme-cek="hasil" class="inline-flex items-center gap-1.5 rounded-full {{ trim($nilaiHasil) !== '' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
                 <span data-rme-cek-titik class="size-1.5 rounded-full {{ trim($nilaiHasil) !== '' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                 Hasil pemeriksaan
             </span>
@@ -151,7 +151,7 @@
                 <span data-rme-cek-titik class="size-1.5 rounded-full {{ $titikDiagnosaAwal }}"></span>
                 Diagnosa
             </span>
-            <span data-rme-cek="terapi" class="inline-flex items-center gap-1.5 rounded-full {{ trim($nilaiTerapi) !== '' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
+            <span data-rme-cek="terapi" class="inline-flex items-center gap-1.5 rounded-full {{ trim($nilaiTerapi) !== '' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
                 <span data-rme-cek-titik class="size-1.5 rounded-full {{ trim($nilaiTerapi) !== '' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                 Rencana terapi
             </span>
@@ -196,7 +196,7 @@
     <div>
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-[12px] font-bold uppercase tracking-[.08em] text-slate-500">Tanda Vital</h3>
-            <span class="text-[11px] text-slate-400">4 indikator utama · satuan terisi otomatis</span>
+            <span class="text-[11px] text-slate-600">4 indikator utama · satuan terisi otomatis</span>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -222,12 +222,12 @@
                             placeholder="{{ $cfg['placeholder'] }}"
                             aria-describedby="hint-tv-{{ $kunci }} err-tv-{{ $kunci }}"
                             @if ($adaError) aria-invalid="true" @endif
-                            class="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[13px] font-medium text-slate-700 placeholder:text-slate-400 tabular-nums focus:outline-none">
+                            class="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[13px] font-medium text-slate-700 placeholder:text-slate-500 tabular-nums focus:outline-none">
                         <span class="inline-flex shrink-0 items-center border-l border-slate-200/80 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-500">
                             {{ $cfg['satuan'] }}
                         </span>
                     </div>
-                    <p id="hint-tv-{{ $kunci }}" class="mt-1.5 text-[10.5px] leading-4 text-slate-400">{{ $cfg['bantuan'] }}</p>
+                    <p id="hint-tv-{{ $kunci }}" class="mt-1.5 text-[10.5px] leading-4 text-slate-600">{{ $cfg['bantuan'] }}</p>
                     <p id="err-tv-{{ $kunci }}"
                         data-vital-pesan="{{ $kunci }}"
                         role="alert"
@@ -245,7 +245,7 @@
     <div>
         <div class="mb-1.5 flex items-center justify-between gap-2">
             <label for="hasil_pemeriksaan" class="block text-[12px] font-semibold text-slate-700">Hasil pemeriksaan</label>
-            <span data-hitung-karakter="hasil_pemeriksaan" class="text-[10.5px] font-medium text-slate-400 tabular-nums">{{ number_format(mb_strlen($nilaiHasil), 0, ',', '.') }} / 5.000</span>
+            <span data-hitung-karakter="hasil_pemeriksaan" class="text-[10.5px] font-medium text-slate-600 tabular-nums">{{ number_format(mb_strlen($nilaiHasil), 0, ',', '.') }} / 5.000</span>
         </div>
         <textarea id="hasil_pemeriksaan"
             name="hasil_pemeriksaan"
@@ -255,7 +255,7 @@
             placeholder="Uraian hasil pemeriksaan fisik, keluhan subjektif, dan temuan objektif…"
             aria-describedby="hint-hasil-pemeriksaan err-hasil-pemeriksaan"
             @if ($errors->has('hasil_pemeriksaan')) aria-invalid="true" @endif
-            class="w-full rounded-xl border {{ $errors->has('hasil_pemeriksaan') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiHasil }}</textarea>
+            class="w-full rounded-xl border {{ $errors->has('hasil_pemeriksaan') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiHasil }}</textarea>
         <x-help-text id="hint-hasil-pemeriksaan" text="Disarankan diisi sebelum finalisasi: catat keluhan utama, temuan fisik, dan kondisi umum pasien." />
         <p data-rme-teks-error="hasil_pemeriksaan" role="alert" class="mt-1 hidden text-[11px] font-medium text-rose-600"></p>
         @error('hasil_pemeriksaan')<p id="err-hasil-pemeriksaan" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600">{{ $message }}</p>@enderror
@@ -265,7 +265,7 @@
     <div>
         <div class="mb-1.5 flex items-center justify-between gap-2">
             <label for="rencana_terapi" class="block text-[12px] font-semibold text-slate-700">Rencana terapi</label>
-            <span data-hitung-karakter="rencana_terapi" class="text-[10.5px] font-medium text-slate-400 tabular-nums">{{ number_format(mb_strlen($nilaiTerapi), 0, ',', '.') }} / 5.000</span>
+            <span data-hitung-karakter="rencana_terapi" class="text-[10.5px] font-medium text-slate-600 tabular-nums">{{ number_format(mb_strlen($nilaiTerapi), 0, ',', '.') }} / 5.000</span>
         </div>
         <textarea id="rencana_terapi"
             name="rencana_terapi"
@@ -275,7 +275,7 @@
             placeholder="Rencana terapi, edukasi, pantangan, dan anjuran kontrol untuk pasien…"
             aria-describedby="hint-rencana-terapi err-rencana-terapi"
             @if ($errors->has('rencana_terapi')) aria-invalid="true" @endif
-            class="w-full rounded-xl border {{ $errors->has('rencana_terapi') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiTerapi }}</textarea>
+            class="w-full rounded-xl border {{ $errors->has('rencana_terapi') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiTerapi }}</textarea>
         <x-help-text id="hint-rencana-terapi" text="Catat edukasi kesehatan, terapi non-obat, atau jadwal kontrol ulang pasien." />
         <p data-rme-teks-error="rencana_terapi" role="alert" class="mt-1 hidden text-[11px] font-medium text-rose-600"></p>
         @error('rencana_terapi')<p id="err-rencana-terapi" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600">{{ $message }}</p>@enderror
@@ -285,19 +285,19 @@
     <div>
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-[12px] font-bold uppercase tracking-[.08em] text-slate-500">Diagnosa</h3>
-            <span class="text-[11px] text-slate-400">Nama diagnosa wajib diisi bila mengisi kode/catatan pada baris diagnosa</span>
+            <span class="text-[11px] text-slate-600">Nama diagnosa wajib diisi bila mengisi kode/catatan pada baris diagnosa</span>
         </div>
         <div data-repeater data-repeater-prefix="diagnosa">
             <div data-repeater-daftar class="space-y-3">
                 @foreach ($diagnosaDaftar as $diagnosa)
                     <div data-repeater-row class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:grid-cols-[1fr_140px_120px] sm:items-start">
                         <div>
-                            <label class="mb-1 block text-[11px] font-semibold text-slate-500">Nama diagnosa</label>
+                            <label class="mb-1 block text-[11px] font-semibold text-slate-700">Nama diagnosa</label>
                             <input type="text" data-repeater-field="nama_diagnosa" value="{{ $diagnosa?->nama_diagnosa }}" placeholder="Contoh: Hipertensi" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             <p data-diagnosa-error role="alert" class="mt-1 hidden text-[11px] font-medium text-rose-600"></p>
                         </div>
                         <div>
-                            <label class="mb-1 block text-[11px] font-semibold text-slate-500">Jenis</label>
+                            <label class="mb-1 block text-[11px] font-semibold text-slate-700">Jenis</label>
                             <select data-repeater-field="jenis_diagnosa" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                                 <option value="utama" @selected($diagnosa?->jenis_diagnosa?->value === 'utama')>Utama</option>
                                 <option value="tambahan" @selected($diagnosa?->jenis_diagnosa?->value === 'tambahan')>Tambahan</option>
@@ -305,13 +305,13 @@
                         </div>
                         <div class="flex items-end gap-2">
                             <div class="flex-1">
-                                <label class="mb-1 block text-[11px] font-semibold text-slate-500">Kode (ICD)</label>
+                                <label class="mb-1 block text-[11px] font-semibold text-slate-700">Kode (ICD)</label>
                                 <input type="text" data-repeater-field="kode_diagnosa" value="{{ $diagnosa?->kode_diagnosa }}" placeholder="I10" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             </div>
-                            <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500" title="Hapus diagnosa"><i data-lucide="trash-2" class="size-4"></i></button>
+                            <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-500" title="Hapus diagnosa"><i data-lucide="trash-2" class="size-4"></i></button>
                         </div>
                         <div class="sm:col-span-3">
-                            <label class="mb-1 block text-[11px] font-semibold text-slate-500">Catatan</label>
+                            <label class="mb-1 block text-[11px] font-semibold text-slate-700">Catatan</label>
                             <input type="text" data-repeater-field="catatan_diagnosa" value="{{ $diagnosa?->catatan_diagnosa }}" placeholder="Catatan tambahan (opsional)" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         </div>
                     </div>
@@ -321,12 +321,12 @@
             <template>
                 <div data-repeater-row class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:grid-cols-[1fr_140px_120px] sm:items-start">
                     <div>
-                        <label class="mb-1 block text-[11px] font-semibold text-slate-500">Nama diagnosa</label>
+                        <label class="mb-1 block text-[11px] font-semibold text-slate-700">Nama diagnosa</label>
                         <input type="text" data-repeater-field="nama_diagnosa" placeholder="Contoh: Hipertensi" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <p data-diagnosa-error role="alert" class="mt-1 hidden text-[11px] font-medium text-rose-600"></p>
                     </div>
                     <div>
-                        <label class="mb-1 block text-[11px] font-semibold text-slate-500">Jenis</label>
+                        <label class="mb-1 block text-[11px] font-semibold text-slate-700">Jenis</label>
                         <select data-repeater-field="jenis_diagnosa" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             <option value="utama">Utama</option>
                             <option value="tambahan">Tambahan</option>
@@ -334,13 +334,13 @@
                     </div>
                     <div class="flex items-end gap-2">
                         <div class="flex-1">
-                            <label class="mb-1 block text-[11px] font-semibold text-slate-500">Kode (ICD)</label>
+                            <label class="mb-1 block text-[11px] font-semibold text-slate-700">Kode (ICD)</label>
                             <input type="text" data-repeater-field="kode_diagnosa" placeholder="I10" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         </div>
-                        <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500" title="Hapus diagnosa"><i data-lucide="trash-2" class="size-4"></i></button>
+                        <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-500" title="Hapus diagnosa"><i data-lucide="trash-2" class="size-4"></i></button>
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="mb-1 block text-[11px] font-semibold text-slate-500">Catatan</label>
+                        <label class="mb-1 block text-[11px] font-semibold text-slate-700">Catatan</label>
                         <input type="text" data-repeater-field="catatan_diagnosa" placeholder="Catatan tambahan (opsional)" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                     </div>
                 </div>
@@ -358,22 +358,22 @@
     <div>
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-[12px] font-bold uppercase tracking-[.08em] text-slate-500">Tindakan Medis</h3>
-            <span class="text-[11px] text-slate-400">Opsional · catat prosedur medis yang dilakukan</span>
+            <span class="text-[11px] text-slate-600">Opsional · catat prosedur medis yang dilakukan</span>
         </div>
         <div data-repeater data-repeater-prefix="tindakan">
             <div data-repeater-daftar class="space-y-3">
                 @foreach ($tindakanDaftar as $tindakan)
                     <div data-repeater-row class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:flex-row sm:items-start">
                         <div class="flex-1">
-                            <label class="mb-1 block text-[11px] font-semibold text-slate-500">Nama tindakan</label>
+                            <label class="mb-1 block text-[11px] font-semibold text-slate-700">Nama tindakan</label>
                             <input type="text" data-repeater-field="nama_tindakan" value="{{ $tindakan?->nama_tindakan }}" placeholder="Contoh: Pemberian obat injeksi" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             <p data-tindakan-error role="alert" class="mt-1 hidden text-[11px] font-medium text-rose-600"></p>
                         </div>
                         <div class="flex-1">
-                            <label class="mb-1 block text-[11px] font-semibold text-slate-500">Catatan</label>
+                            <label class="mb-1 block text-[11px] font-semibold text-slate-700">Catatan</label>
                             <input type="text" data-repeater-field="catatan_tindakan" value="{{ $tindakan?->catatan_tindakan }}" placeholder="Catatan tindakan (opsional)" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         </div>
-                        <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500 sm:mt-[21px]" title="Hapus tindakan"><i data-lucide="trash-2" class="size-4"></i></button>
+                        <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-500 sm:mt-[21px]" title="Hapus tindakan"><i data-lucide="trash-2" class="size-4"></i></button>
                     </div>
                 @endforeach
             </div>
@@ -381,15 +381,15 @@
             <template>
                 <div data-repeater-row class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:flex-row sm:items-start">
                     <div class="flex-1">
-                        <label class="mb-1 block text-[11px] font-semibold text-slate-500">Nama tindakan</label>
+                        <label class="mb-1 block text-[11px] font-semibold text-slate-700">Nama tindakan</label>
                         <input type="text" data-repeater-field="nama_tindakan" placeholder="Contoh: Pemberian obat injeksi" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <p data-tindakan-error role="alert" class="mt-1 hidden text-[11px] font-medium text-rose-600"></p>
                     </div>
                     <div class="flex-1">
-                        <label class="mb-1 block text-[11px] font-semibold text-slate-500">Catatan</label>
+                        <label class="mb-1 block text-[11px] font-semibold text-slate-700">Catatan</label>
                         <input type="text" data-repeater-field="catatan_tindakan" placeholder="Catatan tindakan (opsional)" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                     </div>
-                    <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500 sm:mt-[21px]" title="Hapus tindakan"><i data-lucide="trash-2" class="size-4"></i></button>
+                    <button type="button" data-repeater-hapus class="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-500 sm:mt-[21px]" title="Hapus tindakan"><i data-lucide="trash-2" class="size-4"></i></button>
                 </div>
             </template>
 
@@ -404,7 +404,7 @@
     <div>
         <div class="mb-1.5 flex items-center justify-between gap-2">
             <label for="catatan_klinis" class="block text-[12px] font-semibold text-slate-700">Catatan klinis</label>
-            <span data-hitung-karakter="catatan_klinis" class="text-[10.5px] font-medium text-slate-400 tabular-nums">{{ number_format(mb_strlen($nilaiCatatanKlinis), 0, ',', '.') }} / 5.000</span>
+            <span data-hitung-karakter="catatan_klinis" class="text-[10.5px] font-medium text-slate-600 tabular-nums">{{ number_format(mb_strlen($nilaiCatatanKlinis), 0, ',', '.') }} / 5.000</span>
         </div>
         <textarea id="catatan_klinis"
             name="catatan_klinis"
@@ -414,7 +414,7 @@
             placeholder="Catatan klinis tambahan, riwayat alergi obat, atau perhatian khusus…"
             aria-describedby="hint-catatan-klinis err-catatan-klinis"
             @if ($errors->has('catatan_klinis')) aria-invalid="true" @endif
-            class="w-full rounded-xl border {{ $errors->has('catatan_klinis') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiCatatanKlinis }}</textarea>
+            class="w-full rounded-xl border {{ $errors->has('catatan_klinis') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiCatatanKlinis }}</textarea>
         <x-help-text id="hint-catatan-klinis" text="Opsional · catatan internal dokter untuk referensi kunjungan berikutnya (maksimal 5.000 karakter)." />
         <p data-rme-teks-error="catatan_klinis" role="alert" class="mt-1 hidden text-[11px] font-medium text-rose-600"></p>
         @error('catatan_klinis')<p id="err-catatan-klinis" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600">{{ $message }}</p>@enderror
@@ -456,14 +456,14 @@
                     return;
                 }
                 const titik = pill.querySelector('[data-rme-cek-titik]');
-                pill.classList.remove('bg-emerald-50', 'text-emerald-700', 'ring-emerald-200/80', 'bg-rose-50', 'text-rose-700', 'ring-rose-200/80', 'bg-white', 'text-slate-500', 'ring-slate-200');
+                pill.classList.remove('bg-emerald-50', 'text-emerald-800', 'ring-emerald-200/80', 'bg-rose-50', 'text-rose-800', 'ring-rose-200/80', 'bg-white', 'text-slate-500', 'ring-slate-200');
                 titik?.classList.remove('bg-emerald-500', 'bg-rose-500', 'bg-slate-300');
 
                 if (mode === 'valid') {
-                    pill.classList.add('bg-emerald-50', 'text-emerald-700', 'ring-emerald-200/80');
+                    pill.classList.add('bg-emerald-50', 'text-emerald-800', 'ring-emerald-200/80');
                     titik?.classList.add('bg-emerald-500');
                 } else if (mode === 'error') {
-                    pill.classList.add('bg-rose-50', 'text-rose-700', 'ring-rose-200/80');
+                    pill.classList.add('bg-rose-50', 'text-rose-800', 'ring-rose-200/80');
                     titik?.classList.add('bg-rose-500');
                 } else {
                     pill.classList.add('bg-white', 'text-slate-500', 'ring-slate-200');
@@ -477,7 +477,7 @@
                 }
                 statusDraftLabel.textContent = teks;
                 statusDraftBox.classList.toggle('bg-emerald-50', tersimpan);
-                statusDraftBox.classList.toggle('text-emerald-700', tersimpan);
+                statusDraftBox.classList.toggle('text-emerald-800', tersimpan);
                 statusDraftBox.classList.toggle('ring-emerald-200/80', tersimpan);
                 statusDraftBox.classList.toggle('bg-white', !tersimpan);
                 statusDraftBox.classList.toggle('text-slate-500', !tersimpan);
@@ -644,7 +644,7 @@
                     counter.classList.toggle('text-rose-600', melebihi);
                     counter.classList.toggle('font-semibold', melebihi || mendekati);
                     counter.classList.toggle('text-amber-600', mendekati);
-                    counter.classList.toggle('text-slate-400', !melebihi && !mendekati);
+                    counter.classList.toggle('text-slate-600', !melebihi && !mendekati);
                 }
 
                 aturErrorInputBaris(textarea, elPesan, pesan);

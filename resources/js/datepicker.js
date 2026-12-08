@@ -193,8 +193,8 @@ const sinkronTampilanInput = (inputEl) => {
 
     display.textContent = teks !== '' ? teks : placeholder;
     display.classList.toggle('font-medium', teks !== '');
-    display.classList.toggle('text-slate-700', teks !== '');
-    display.classList.toggle('text-slate-400', teks === '');
+    display.classList.toggle('text-slate-900', teks !== '');
+    display.classList.toggle('text-slate-500', teks === '');
 
     const adaError = inputEl.getAttribute('aria-invalid') === 'true'
         || inputEl.classList.contains('border-rose-400')
@@ -426,7 +426,7 @@ const renderIsiPopover = (animasi = '') => {
                 </button>
                 <button type="button" data-dp-aksi="buka-bulan" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-bold tracking-tight text-slate-800 transition-colors hover:bg-teal-50 hover:text-teal-800 active:scale-[0.98]" title="Pilih bulan dan tahun dengan cepat">
                     <span>${escapeHtml(NAMA_BULAN[bulanTampil])} ${tahunTampil}</span>
-                    <i data-lucide="chevron-down" class="size-3.5 text-slate-400"></i>
+                    <i data-lucide="chevron-down" class="size-3.5 text-slate-500"></i>
                 </button>
                 <button type="button" data-dp-aksi="next-bulan" ${nextDisabled ? 'disabled' : ''} aria-label="Bulan berikutnya" class="flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 active:scale-95 disabled:pointer-events-none disabled:opacity-35">
                     <i data-lucide="chevron-right" class="size-4"></i>
@@ -459,17 +459,17 @@ const renderIsiPopover = (animasi = '') => {
             let kelasSel = 'relative flex h-9 w-full flex-col items-center justify-center rounded-xl text-[12.5px] tabular-nums transition-colors select-none ';
 
             if (nonaktif) {
-                kelasSel += 'cursor-not-allowed text-slate-300 opacity-55';
+                kelasSel += 'cursor-not-allowed bg-slate-100 text-slate-500';
             } else if (terpilih || adalahUjungRange) {
                 kelasSel += 'bg-teal-solid font-semibold text-white shadow-xs hover:bg-teal-deep active:scale-95';
             } else if (dalamRange) {
                 kelasSel += 'rounded-lg bg-teal-soft/85 font-medium text-teal-ink hover:bg-teal-100/90 active:scale-95';
             } else if (!sebulan) {
-                kelasSel += 'text-slate-400/75 hover:bg-slate-100 hover:text-slate-600 active:scale-95';
+                kelasSel += 'text-slate-500 hover:bg-slate-100 hover:text-slate-700 active:scale-95';
             } else if (adalahHariIni) {
                 kelasSel += 'font-bold text-teal-solid ring-1 ring-inset ring-teal-500/45 hover:bg-teal-50 active:scale-95';
             } else {
-                kelasSel += `${adalahMinggu ? 'text-rose-600/85' : 'text-slate-700'} font-medium hover:bg-teal-50 hover:text-teal-800 active:scale-95`;
+                kelasSel += `${adalahMinggu ? 'text-rose-700' : 'text-slate-800'} font-medium hover:bg-teal-50 hover:text-[#0f5c52] active:scale-95`;
             }
 
             const titikHariIni = adalahHariIni
@@ -497,7 +497,7 @@ const renderIsiPopover = (animasi = '') => {
             <div class="px-3 pt-2.5 pb-2" data-awal-bulan="${awalBulanIni}">
                 <div class="mb-1 grid grid-cols-7 text-center">
                     ${NAMA_HARI_PENDEK.map((h, idx) => `
-                        <span class="py-1 text-[10.5px] font-semibold uppercase tracking-[.04em] ${idx === 0 ? 'text-rose-500/80' : 'text-slate-400'}">${h}</span>
+                        <span class="py-1 text-[11px] font-semibold uppercase tracking-[.05em] ${idx === 0 ? 'text-rose-700' : 'text-slate-600'}">${h}</span>
                     `).join('')}
                 </div>
                 <div class="grid grid-cols-7 gap-y-1 gap-x-0.5 ${kelasAnimasiGrid}">
@@ -516,7 +516,7 @@ const renderIsiPopover = (animasi = '') => {
                 </button>
                 <button type="button" data-dp-aksi="buka-tahun" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-bold tracking-tight text-slate-800 transition-colors hover:bg-teal-50 hover:text-teal-800" title="Pilih tahun dengan cepat">
                     <span class="tabular-nums">${tahunTampil}</span>
-                    <i data-lucide="chevron-down" class="size-3.5 text-slate-400"></i>
+                    <i data-lucide="chevron-down" class="size-3.5 text-slate-500"></i>
                 </button>
                 <button type="button" data-dp-aksi="next-tahun" ${tahunTampil >= tahunMax ? 'disabled' : ''} aria-label="Tahun berikutnya" class="flex size-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 disabled:pointer-events-none disabled:opacity-35">
                     <i data-lucide="chevron-right" class="size-4"></i>
@@ -531,17 +531,17 @@ const renderIsiPopover = (animasi = '') => {
             const sedangAktif = idx === bulanTampil;
 
             const kelas = nonaktif
-                ? 'cursor-not-allowed text-slate-300 opacity-50'
+                ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                 : (sedangAktif
                     ? 'bg-teal-solid font-semibold text-white shadow-xs'
-                    : 'font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800');
+                    : 'font-medium text-slate-800 hover:bg-teal-50 hover:text-[#0f5c52]');
 
             return `<button type="button" data-dp-pilih-bulan="${idx}" ${nonaktif ? 'disabled' : ''} class="rounded-xl py-2.5 text-[12.5px] transition-colors active:scale-95 ${kelas}">${namaBln}</button>`;
         }).join('');
 
         htmlBody = `
             <div class="datepicker-panel-loncat p-3.5">
-                <p class="mb-2.5 text-center text-[11px] font-semibold uppercase tracking-[.08em] text-slate-400">Pilih Bulan</p>
+                <p class="mb-2.5 text-center text-xs font-semibold uppercase tracking-[.06em] text-slate-600">Pilih Bulan</p>
                 <div class="grid grid-cols-3 gap-2">
                     ${daftarBulan}
                 </div>
@@ -572,17 +572,17 @@ const renderIsiPopover = (animasi = '') => {
             const nonaktif = th < tahunMin || th > tahunMax;
             const sedangAktif = th === tahunTampil;
             const kelas = nonaktif
-                ? 'cursor-not-allowed text-slate-300 opacity-50'
+                ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                 : (sedangAktif
                     ? 'bg-teal-solid font-semibold text-white shadow-xs'
-                    : 'font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-800');
+                    : 'font-medium text-slate-800 hover:bg-teal-50 hover:text-[#0f5c52]');
 
             daftarTahun.push(`<button type="button" data-dp-pilih-tahun="${th}" ${nonaktif ? 'disabled' : ''} class="rounded-xl py-2.5 text-[12.5px] tabular-nums transition-colors active:scale-95 ${kelas}">${th}</button>`);
         }
 
         htmlBody = `
             <div class="datepicker-panel-loncat p-3.5">
-                <p class="mb-2.5 text-center text-[11px] font-semibold uppercase tracking-[.08em] text-slate-400">Pilih Tahun</p>
+                <p class="mb-2.5 text-center text-xs font-semibold uppercase tracking-[.06em] text-slate-600">Pilih Tahun</p>
                 <div class="grid grid-cols-3 gap-2">
                     ${daftarTahun.join('')}
                 </div>
@@ -591,8 +591,8 @@ const renderIsiPopover = (animasi = '') => {
     }
 
     const tombolKiriFooter = (!wajib && nilaiTerpilih !== '')
-        ? `<button type="button" data-dp-aksi="kosongkan" class="rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold text-rose-600 transition-colors hover:bg-rose-50">Kosongkan</button>`
-        : `<span class="truncate px-1 text-[11.5px] font-medium text-slate-500 tabular-nums">${escapeHtml(teksFooterKiri)}</span>`;
+        ? `<button type="button" data-dp-aksi="kosongkan" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50">Kosongkan</button>`
+        : `<span class="truncate px-1 text-xs font-medium text-slate-600 tabular-nums">${escapeHtml(teksFooterKiri)}</span>`;
 
     panel.innerHTML = `
         ${htmlHeader}
@@ -867,7 +867,7 @@ const tingkatkanInputDateNative = (nativeEl) => {
             </span>
             <span data-datepicker-display class="truncate tabular-nums"></span>
         </span>
-        <i data-lucide="chevron-down" data-datepicker-chevron class="size-4 shrink-0 text-slate-400 transition-transform duration-150"></i>
+        <i data-lucide="chevron-down" data-datepicker-chevron class="size-4 shrink-0 text-slate-500 transition-transform duration-150"></i>
     `;
     wrapper.appendChild(trigger);
 
@@ -877,7 +877,7 @@ const tingkatkanInputDateNative = (nativeEl) => {
         clearBtn.dataset.datepickerClear = '';
         clearBtn.title = 'Kosongkan tanggal';
         clearBtn.setAttribute('aria-label', 'Kosongkan tanggal');
-        clearBtn.className = 'hidden absolute right-[34px] top-1/2 size-5 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-teal-600';
+        clearBtn.className = 'hidden absolute right-[34px] top-1/2 size-5 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-teal-600';
         clearBtn.innerHTML = '<i data-lucide="x" class="size-3.5"></i>';
         wrapper.appendChild(clearBtn);
     }

@@ -26,7 +26,7 @@
 
     <span class="min-w-0 flex-1">
         <span data-field="nama" class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $nama }}</span>
-        <span class="mt-0.5 block truncate text-[11px] text-slate-400">
+        <span class="mt-0.5 block truncate text-[11px] text-slate-600">
             <span data-field="peran">{{ $peran }}</span>
             <span aria-hidden="true"> · </span>
             <span data-field="jam">{{ $jam }}</span>

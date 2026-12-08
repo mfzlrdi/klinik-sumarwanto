@@ -27,7 +27,7 @@
             </form>
 
             @fragment('filter-ringkasan')
-                <span data-filter-sync="ringkasan" class="shrink-0 text-[12px] font-medium text-slate-500 tabular-nums">
+                <span data-filter-sync="ringkasan" class="shrink-0 text-xs font-medium text-slate-600 tabular-nums">
                     @if ($cari !== '')
                         {{ $pasien->total() }} hasil dari {{ $totalSemua }} pasien
                     @else
@@ -86,12 +86,12 @@
                                 </div>
                                 <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-slate-500">
                                     <span>{{ $ringkasan !== '' ? $ringkasan : '-' }}</span>
-                                    <span class="text-slate-300">·</span>
+                                    <span class="text-slate-600">·</span>
                                     <span class="tabular-nums">{{ $item->kunjungan_count }} kunjungan</span>
                                     @if ($item->nomor_telepon)
-                                        <span class="text-slate-300">·</span>
+                                        <span class="text-slate-600">·</span>
                                         <span data-highlight class="inline-flex items-center gap-1 font-medium text-slate-600 tabular-nums">
-                                            <i data-lucide="phone" class="size-3 text-slate-400"></i>{{ $item->nomor_telepon }}
+                                            <i data-lucide="phone" class="size-3 text-slate-500"></i>{{ $item->nomor_telepon }}
                                         </span>
                                     @endif
                                 </div>
@@ -100,27 +100,27 @@
                                     <div class="mobile-card-accordion-inner">
                                         <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-slate-50/80 p-3">
                                             <div class="col-span-2 min-w-0">
-                                                <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">NIK</dt>
+                                                <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">NIK</dt>
                                                 <dd data-highlight class="mt-0.5 break-all text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->nomor_identitas ?: '-' }}</dd>
                                             </div>
                                             <div class="min-w-0">
-                                                <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Tanggal lahir</dt>
+                                                <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Tanggal lahir</dt>
                                                 <dd class="mt-0.5 text-[12.5px] text-slate-700 tabular-nums">{{ $item->tanggal_lahir?->translatedFormat('j M Y') ?? '-' }}</dd>
                                             </div>
                                             <div class="min-w-0">
-                                                <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Telepon</dt>
+                                                <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Telepon</dt>
                                                 <dd class="mt-0.5 text-[12.5px] text-slate-700 tabular-nums">{{ $item->nomor_telepon ?: '-' }}</dd>
                                             </div>
                                             <div class="col-span-2 min-w-0">
-                                                <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Email</dt>
+                                                <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Email</dt>
                                                 <dd class="mt-0.5 break-all text-[12.5px] text-slate-700">{{ $item->alamat_email ?: '-' }}</dd>
                                             </div>
                                             <div class="col-span-2 min-w-0">
-                                                <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Alamat</dt>
+                                                <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Alamat</dt>
                                                 <dd class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $item->alamat ?: '-' }}</dd>
                                             </div>
                                             <div class="col-span-2 min-w-0">
-                                                <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Catatan administratif</dt>
+                                                <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Catatan administratif</dt>
                                                 <dd class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $item->catatan_administratif ?: '-' }}</dd>
                                             </div>
                                         </dl>
@@ -151,7 +151,7 @@
                     <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[680px] text-left">
                             <thead>
-                                <tr class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                <tr class="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                     <x-sortable-th kunci="nomor_rekam_medis" label="No. RM" />
                                     <x-sortable-th kunci="nama_lengkap" label="Nama Lengkap" />
                                     <x-sortable-th kunci="jenis_kelamin" label="Jenis Kelamin" />
@@ -165,11 +165,11 @@
                                     <tr class="transition-colors hover:bg-slate-50/60">
                                         <td class="px-5 py-3.5" data-highlight><x-kode-rekam-medis :nomor="$item->nomor_rekam_medis" /></td>
                                         <td class="px-5 py-3.5">
-                                            <a href="{{ route('pasien.show', $item) }}" data-highlight class="font-semibold text-slate-700 hover:text-teal-700 text-[13px] hover:underline">{{ $item->nama_lengkap }}</a>
+                                            <a href="{{ route('pasien.show', $item) }}" data-highlight class="font-semibold text-slate-900 hover:text-[#0f5c52] text-[13px] hover:underline">{{ $item->nama_lengkap }}</a>
                                         </td>
-                                        <td class="px-5 py-3.5 text-[12px] text-slate-500">{{ $item->jenis_kelamin?->label() ?? '-' }}</td>
-                                        <td class="px-5 py-3.5 text-[12px] text-slate-500 tabular-nums">{{ $item->usia() !== null ? $item->usia().' thn' : '-' }}</td>
-                                        <td class="px-5 py-3.5"><span class="text-[12px] font-medium text-slate-600 tabular-nums">{{ $item->kunjungan_count }}</span></td>
+                                        <td class="px-5 py-3.5 text-[12px] text-slate-700">{{ $item->jenis_kelamin?->label() ?? '-' }}</td>
+                                        <td class="px-5 py-3.5 text-[12px] text-slate-700 tabular-nums">{{ $item->usia() !== null ? $item->usia().' thn' : '-' }}</td>
+                                        <td class="px-5 py-3.5"><span class="text-[12px] font-medium text-slate-700 tabular-nums">{{ $item->kunjungan_count }}</span></td>
                                         <td class="px-5 py-3.5">
                                             <div class="flex items-center justify-end gap-1.5">
                                                 <x-aksi-tombol :href="route('pasien.show', $item)" ikon="eye" warna="sky" judul="Lihat detail" />

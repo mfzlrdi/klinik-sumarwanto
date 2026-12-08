@@ -75,7 +75,7 @@
                             <label for="nama_obat" class="block text-[12px] font-semibold text-slate-700">
                                 Nama obat (generik/dagang) <span class="text-rose-500">*</span>
                             </label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Wajib · Maks. 190</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Wajib · Maks. 190</span>
                         </div>
                         <input id="nama_obat"
                             name="nama_obat"
@@ -86,7 +86,7 @@
                             placeholder="Contoh: Paracetamol"
                             aria-describedby="hint-nama-obat err-nama-obat"
                             @if ($errors->has('nama_obat')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('nama_obat') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                            class="w-full rounded-xl border {{ $errors->has('nama_obat') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <x-help-text id="hint-nama-obat" text="Kombinasi nama, kekuatan, dan bentuk sediaan harus unik di katalog." />
                         <p id="err-nama-obat" data-validasi-pesan="nama_obat" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nama_obat')) hidden @endunless">{{ $errors->first('nama_obat') }}</p>
                     </div>
@@ -94,7 +94,7 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="kekuatan_obat" class="block text-[12px] font-semibold text-slate-700">Kekuatan</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 60</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 60</span>
                         </div>
                         <input id="kekuatan_obat"
                             name="kekuatan_obat"
@@ -104,7 +104,7 @@
                             placeholder="Contoh: 500 mg atau 15 mg/5 ml"
                             aria-describedby="hint-kekuatan-obat err-kekuatan-obat"
                             @if ($errors->has('kekuatan_obat')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('kekuatan_obat') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                            class="w-full rounded-xl border {{ $errors->has('kekuatan_obat') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <x-help-text id="hint-kekuatan-obat" text="Cantumkan dosis & satuan takar (mis. 500 mg, 100 mg/5 ml)." />
                         <p id="err-kekuatan-obat" data-validasi-pesan="kekuatan_obat" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('kekuatan_obat')) hidden @endunless">{{ $errors->first('kekuatan_obat') }}</p>
                     </div>
@@ -112,7 +112,7 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="bentuk_sediaan" class="block text-[12px] font-semibold text-slate-700">Bentuk sediaan</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 60</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 60</span>
                         </div>
                         <input id="bentuk_sediaan"
                             name="bentuk_sediaan"
@@ -122,7 +122,7 @@
                             placeholder="Contoh: Tablet, Kapsul, Sirup"
                             aria-describedby="hint-bentuk-sediaan err-bentuk-sediaan"
                             @if ($errors->has('bentuk_sediaan')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('bentuk_sediaan') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                            class="w-full rounded-xl border {{ $errors->has('bentuk_sediaan') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <x-help-text id="hint-bentuk-sediaan" text="Bentuk fisik obat (Tablet, Kaplet, Sirup, Salep, Serbuk)." />
                         <p id="err-bentuk-sediaan" data-validasi-pesan="bentuk_sediaan" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('bentuk_sediaan')) hidden @endunless">{{ $errors->first('bentuk_sediaan') }}</p>
                     </div>
@@ -132,7 +132,7 @@
                             <label for="satuan_obat" class="block text-[12px] font-semibold text-slate-700">
                                 Satuan jumlah <span class="text-rose-500">*</span>
                             </label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Wajib · Maks. 30</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Wajib · Maks. 30</span>
                         </div>
                         <input id="satuan_obat"
                             name="satuan_obat"
@@ -144,7 +144,7 @@
                             placeholder="tablet / kapsul / botol / tube / sachet"
                             aria-describedby="hint-satuan-obat err-satuan-obat"
                             @if ($errors->has('satuan_obat')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('satuan_obat') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                            class="w-full rounded-xl border {{ $errors->has('satuan_obat') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <datalist id="daftar-satuan-obat">
                             <option value="tablet"></option>
                             <option value="kapsul"></option>
@@ -178,7 +178,7 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="stok" class="block text-[12px] font-semibold text-slate-700">Stok tersedia</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Angka bulat ≥ 0</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Angka bulat ≥ 0</span>
                         </div>
                         <div class="flex overflow-hidden rounded-xl border {{ $errors->has('stok') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white transition-colors focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20">
                             <input id="stok"
@@ -204,7 +204,7 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="stok_minimum" class="block text-[12px] font-semibold text-slate-700">Stok minimum</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Angka bulat ≥ 0</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Angka bulat ≥ 0</span>
                         </div>
                         <div class="flex overflow-hidden rounded-xl border {{ $errors->has('stok_minimum') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white transition-colors focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-500/20">
                             <input id="stok_minimum"
@@ -232,7 +232,7 @@
             {{-- SECTION 3: STATUS KETERSEDIAAN --}}
             <section class="pt-6">
                 <div class="mb-4 flex items-start gap-3">
-                    <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/70">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200/70">
                         <i data-lucide="shield-check" class="size-4"></i>
                     </span>
                     <div>
@@ -249,7 +249,7 @@
                         <span class="flex flex-wrap items-center gap-2">
                             <span class="text-[13px] font-semibold text-slate-800">Tersedia untuk diresepkan</span>
                             <span data-status-pill
-                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-slate-100 text-slate-500 ring-slate-200' }}">
+                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-slate-100 text-slate-700 ring-slate-200' }}">
                                 {{ $aktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </span>
@@ -293,7 +293,7 @@
                     Pratinjau Katalog
                 </p>
                 <span data-preview-status-badge
-                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-slate-100 text-slate-500 ring-slate-200' }}">
+                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-slate-100 text-slate-700 ring-slate-200' }}">
                     {{ $aktif ? 'Aktif' : 'Nonaktif' }}
                 </span>
             </div>
@@ -316,14 +316,14 @@
 
                 <div class="mt-4 grid grid-cols-2 gap-2.5">
                     <div class="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5">
-                        <p class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Stok Tersedia</p>
+                        <p class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Stok Tersedia</p>
                         <p class="mt-1 flex items-baseline gap-1">
                             <span data-preview-stok class="text-[17px] font-bold text-slate-800 tabular-nums">{{ $nilaiStok }}</span>
                             <span data-preview-satuan class="truncate text-[11px] font-medium text-slate-500">{{ $satuanTampil }}</span>
                         </p>
                     </div>
                     <div class="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5">
-                        <p class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Stok Minimum</p>
+                        <p class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Stok Minimum</p>
                         <p class="mt-1 flex items-baseline gap-1">
                             <span data-preview-stok-min class="text-[17px] font-bold text-slate-800 tabular-nums">{{ $nilaiStokMin }}</span>
                             <span data-preview-satuan class="truncate text-[11px] font-medium text-slate-500">{{ $satuanTampil }}</span>
@@ -341,16 +341,16 @@
 
                 {{-- Checklist Kesiapan Validasi --}}
                 <div class="mt-4 border-t border-slate-100 pt-3.5">
-                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">
+                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">
                         <i data-lucide="list-checks" class="size-3.5"></i>
                         Kelengkapan Validasi
                     </p>
                     <ul class="space-y-1.5 text-[11.5px]">
-                        <li data-cek-item="nama" class="flex items-center gap-2 {{ $nilaiNama !== '' ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="nama" class="flex items-center gap-2 {{ $nilaiNama !== '' ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $nilaiNama !== '' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Nama obat telah diisi</span>
                         </li>
-                        <li data-cek-item="satuan" class="flex items-center gap-2 {{ trim($nilaiSatuan) !== '' ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="satuan" class="flex items-center gap-2 {{ trim($nilaiSatuan) !== '' ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ trim($nilaiSatuan) !== '' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Satuan jumlah telah diisi</span>
                         </li>
@@ -421,7 +421,7 @@
                 const titik = baris.querySelector('[data-cek-titik]');
                 baris.className = valid
                     ? 'flex items-center gap-2 text-teal-700 font-medium'
-                    : 'flex items-center gap-2 text-slate-400';
+                    : 'flex items-center gap-2 text-slate-600';
                 if (titik) {
                     titik.className = valid
                         ? 'size-2 shrink-0 rounded-full bg-emerald-500'
@@ -486,19 +486,19 @@
                 if (previewStokBadge) {
                     if (stok <= 0) {
                         previewStokBadge.textContent = 'Habis';
-                        previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-rose-50 text-rose-700 ring-rose-200/80';
+                        previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-rose-50 text-rose-800 ring-rose-200/80';
                     } else if (stok <= stokMin) {
                         previewStokBadge.textContent = 'Stok Menipis';
                         previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-200/80';
                     } else {
                         previewStokBadge.textContent = 'Tersedia';
-                        previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200/80';
+                        previewStokBadge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset bg-emerald-50 text-emerald-800 ring-emerald-200/80';
                     }
                 }
 
                 const kelasStatus = aktif
-                    ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'
-                    : 'bg-slate-100 text-slate-500 ring-slate-200';
+                    ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80'
+                    : 'bg-slate-100 text-slate-700 ring-slate-200';
                 const labelStatus = aktif ? 'Aktif' : 'Nonaktif';
 
                 if (previewStatusBadge) {

@@ -86,10 +86,10 @@
                             <label for="nama_lengkap" class="block text-[12px] font-semibold text-slate-700">
                                 Nama lengkap <span class="text-rose-500">*</span>
                             </label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Wajib · Min. 3 karakter</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Wajib · Min. 3 karakter</span>
                         </div>
                         <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                 <i data-lucide="user-round" class="size-4"></i>
                             </span>
                             <input id="nama_lengkap"
@@ -102,7 +102,7 @@
                                 placeholder="Contoh: Siti Aminah"
                                 aria-describedby="hint-nama-lengkap err-nama-lengkap"
                                 @if ($errors->has('nama_lengkap')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('nama_lengkap') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('nama_lengkap') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         </div>
                         <x-help-text id="hint-nama-lengkap" text="Gunakan nama lengkap petugas beserta gelar bila diperlukan (maks. 120 karakter)." />
                         <p id="err-nama-lengkap" data-validasi-pesan="nama_lengkap" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nama_lengkap')) hidden @endunless">{{ $errors->first('nama_lengkap') }}</p>
@@ -113,10 +113,10 @@
                             <label for="alamat_email" class="block text-[12px] font-semibold text-slate-700">
                                 Alamat email (untuk masuk) <span class="text-rose-500">*</span>
                             </label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Wajib · Email valid</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Wajib · Email valid</span>
                         </div>
                         <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                 <i data-lucide="mail" class="size-4"></i>
                             </span>
                             <input id="alamat_email"
@@ -130,7 +130,7 @@
                                 placeholder="contoh@klinik.id"
                                 aria-describedby="hint-alamat-email err-alamat-email"
                                 @if ($errors->has('alamat_email')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('alamat_email') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('alamat_email') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         </div>
                         <x-help-text id="hint-alamat-email" text="Digunakan sebagai kredensial login dan harus unik (belum terdaftar)." />
                         <p id="err-alamat-email" data-validasi-pesan="alamat_email" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('alamat_email')) hidden @endunless">{{ $errors->first('alamat_email') }}</p>
@@ -162,7 +162,7 @@
                             <label for="kata_sandi" class="block text-[12px] font-semibold text-slate-700">
                                 Kata sandi baru @unless ($adalahEdit)<span class="text-rose-500">*</span>@endunless
                             </label>
-                            <span class="text-[10.5px] font-medium text-slate-400">{{ $adalahEdit ? 'Opsional · Min. 8' : 'Wajib · Min. 8' }}</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">{{ $adalahEdit ? 'Opsional · Min. 8' : 'Wajib · Min. 8' }}</span>
                         </div>
                         <div class="relative">
                             <input id="kata_sandi"
@@ -174,11 +174,11 @@
                                 placeholder="Minimal 8 karakter (huruf & angka)"
                                 aria-describedby="hint-kata-sandi err-kata-sandi"
                                 @if ($errors->has('kata_sandi')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('kata_sandi') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 pr-11 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('kata_sandi') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 pr-11 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             <button type="button"
                                 data-sandi-toggle="kata_sandi"
                                 aria-label="Tampilkan kata sandi"
-                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-400 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600">
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-600 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600">
                                 <i data-lucide="eye" class="size-4"></i>
                             </button>
                         </div>
@@ -191,7 +191,7 @@
                             <label for="kata_sandi_confirmation" class="block text-[12px] font-semibold text-slate-700">
                                 {{ $adalahEdit ? 'Ulangi kata sandi baru' : 'Ulangi kata sandi' }} @unless ($adalahEdit)<span class="text-rose-500">*</span>@endunless
                             </label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Harus cocok</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Harus cocok</span>
                         </div>
                         <div class="relative">
                             <input id="kata_sandi_confirmation"
@@ -202,15 +202,15 @@
                                 placeholder="Ketik ulang kata sandi"
                                 aria-describedby="hint-konfirmasi err-konfirmasi"
                                 @if ($errors->has('kata_sandi_confirmation')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('kata_sandi_confirmation') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 pr-11 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('kata_sandi_confirmation') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 pr-11 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             <button type="button"
                                 data-sandi-toggle="kata_sandi_confirmation"
                                 aria-label="Tampilkan kata sandi"
-                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-400 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600">
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-600 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600">
                                 <i data-lucide="eye" class="size-4"></i>
                             </button>
                         </div>
-                        <p id="hint-konfirmasi" data-sandi-cocok-info class="mt-1.5 flex items-start gap-1 text-[10.5px] leading-4 text-slate-400">
+                        <p id="hint-konfirmasi" data-sandi-cocok-info class="mt-1.5 flex items-start gap-1 text-[10.5px] leading-4 text-slate-600">
                             <i data-lucide="info" class="mt-0.5 size-3 shrink-0" aria-hidden="true"></i>
                             <span>Masukkan ulang kata sandi persis seperti kolom di sebelah kiri.</span>
                         </p>
@@ -222,7 +222,7 @@
                 <div class="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
                     <div class="flex items-center justify-between gap-2 text-[11px]">
                         <span class="font-semibold text-slate-500">Kekuatan kata sandi</span>
-                        <span data-sandi-info class="min-w-[74px] text-right font-semibold text-slate-400">Belum diisi</span>
+                        <span data-sandi-info class="min-w-[74px] text-right font-semibold text-slate-600">Belum diisi</span>
                     </div>
                     <div class="mt-2 flex gap-1.5" aria-hidden="true">
                         @for ($i = 0; $i < 4; $i++)
@@ -246,7 +246,7 @@
                             <p class="mt-0.5 text-[11.5px] text-slate-500">Tentukan menu dan kewenangan yang dapat diakses petugas ini.</p>
                         </div>
                     </div>
-                    <span class="text-[10.5px] font-medium text-slate-400">Wajib · Pilih minimal 1</span>
+                    <span class="text-[10.5px] font-medium text-slate-600">Wajib · Pilih minimal 1</span>
                 </div>
 
                 <div class="space-y-2.5" data-peran-grup>
@@ -285,7 +285,7 @@
             {{-- SECTION 4: STATUS AKUN --}}
             <section class="pt-6">
                 <div class="mb-4 flex items-start gap-3">
-                    <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/70">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200/70">
                         <i data-lucide="shield-check" class="size-4"></i>
                     </span>
                     <div>
@@ -302,7 +302,7 @@
                         <span class="flex flex-wrap items-center gap-2">
                             <span class="text-[13px] font-semibold text-slate-800">Akun aktif</span>
                             <span data-status-pill
-                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-slate-100 text-slate-500 ring-slate-200' }}">
+                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-slate-100 text-slate-700 ring-slate-200' }}">
                                 {{ $aktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </span>
@@ -346,7 +346,7 @@
                     Pratinjau Akun
                 </p>
                 <span data-preview-status-badge
-                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-slate-100 text-slate-500 ring-slate-200' }}">
+                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-slate-100 text-slate-700 ring-slate-200' }}">
                     {{ $aktif ? 'Aktif' : 'Nonaktif' }}
                 </span>
             </div>
@@ -369,42 +369,42 @@
 
                 {{-- Peran Terpilih --}}
                 <div class="mt-4 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
-                    <p class="text-[10.5px] font-bold uppercase tracking-[.08em] text-slate-400">Peran Terpilih</p>
+                    <p class="text-[10.5px] font-bold uppercase tracking-[.08em] text-slate-600">Peran Terpilih</p>
                     <div data-preview-peran class="mt-2 flex flex-wrap gap-1.5">
                         @forelse ($peranDipilihObjek as $p)
                             <span class="inline-flex items-center rounded-full bg-teal-soft px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 ring-1 ring-inset ring-teal-200/80">
                                 {{ ucfirst($p->nama_peran) }}
                             </span>
                         @empty
-                            <span class="text-[11.5px] text-slate-400">Belum ada peran dipilih</span>
+                            <span class="text-[11.5px] text-slate-600">Belum ada peran dipilih</span>
                         @endforelse
                     </div>
                 </div>
 
                 {{-- Checklist Kelengkapan Validasi --}}
                 <div class="mt-4 border-t border-slate-100 pt-3.5">
-                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">
+                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">
                         <i data-lucide="list-checks" class="size-3.5"></i>
                         Kelengkapan Validasi
                     </p>
                     <ul class="space-y-1.5 text-[11.5px]">
-                        <li data-cek-item="nama" class="flex items-center gap-2 {{ $namaValidAwal ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="nama" class="flex items-center gap-2 {{ $namaValidAwal ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $namaValidAwal ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Nama lengkap telah diisi (min. 3 karakter)</span>
                         </li>
-                        <li data-cek-item="email" class="flex items-center gap-2 {{ $emailValidAwal ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="email" class="flex items-center gap-2 {{ $emailValidAwal ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $emailValidAwal ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Format alamat email valid</span>
                         </li>
-                        <li data-cek-item="sandi" class="flex items-center gap-2 {{ $adalahEdit ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="sandi" class="flex items-center gap-2 {{ $adalahEdit ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $adalahEdit ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>{{ $adalahEdit ? 'Kata sandi valid (kosongkan jika tetap)' : 'Kata sandi minimal 8 karakter (huruf & angka)' }}</span>
                         </li>
-                        <li data-cek-item="konfirmasi" class="flex items-center gap-2 {{ $adalahEdit ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="konfirmasi" class="flex items-center gap-2 {{ $adalahEdit ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $adalahEdit ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Konfirmasi kata sandi cocok</span>
                         </li>
-                        <li data-cek-item="peran" class="flex items-center gap-2 {{ $peranValidAwal ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="peran" class="flex items-center gap-2 {{ $peranValidAwal ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $peranValidAwal ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Minimal satu peran telah dipilih</span>
                         </li>
@@ -499,7 +499,7 @@
                     baris.className = 'flex items-center gap-2 text-rose-600 font-medium';
                     if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-rose-500';
                 } else {
-                    baris.className = 'flex items-center gap-2 text-slate-400';
+                    baris.className = 'flex items-center gap-2 text-slate-600';
                     if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-slate-300';
                 }
             };
@@ -582,7 +582,7 @@
                 if (adalahEdit && sandi === '' && konfirmasi === '') {
                     aturPesan('kata_sandi_confirmation', '', inputKonfirmasi);
                     if (infoCocok) {
-                        infoCocok.className = 'mt-1.5 flex items-start gap-1 text-[10.5px] leading-4 text-slate-400';
+                        infoCocok.className = 'mt-1.5 flex items-start gap-1 text-[10.5px] leading-4 text-slate-600';
                         infoCocok.innerHTML = '<span>Kosongkan bila tidak mengganti kata sandi.</span>';
                     }
 
@@ -609,7 +609,7 @@
                         infoCocok.className = 'mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-600';
                         infoCocok.innerHTML = '<span>Kata sandi belum cocok.</span>';
                     } else {
-                        infoCocok.className = 'mt-1.5 flex items-start gap-1 text-[10.5px] leading-4 text-slate-400';
+                        infoCocok.className = 'mt-1.5 flex items-start gap-1 text-[10.5px] leading-4 text-slate-600';
                         infoCocok.innerHTML = '<span>Masukkan ulang kata sandi persis seperti kolom di sebelah kiri.</span>';
                     }
                 }
@@ -663,7 +663,7 @@
 
                 if (previewPeran) {
                     if (peranTerpilih.length === 0) {
-                        previewPeran.innerHTML = '<span class="text-[11.5px] text-slate-400">Belum ada peran dipilih</span>';
+                        previewPeran.innerHTML = '<span class="text-[11.5px] text-slate-600">Belum ada peran dipilih</span>';
                     } else {
                         previewPeran.innerHTML = peranTerpilih
                             .map((label) => `<span class="inline-flex items-center rounded-full bg-teal-soft px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 ring-1 ring-inset ring-teal-200/80">${label}</span>`)
@@ -673,8 +673,8 @@
 
                 // Badge & kartu status aktif/nonaktif.
                 const kelasStatus = aktif
-                    ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'
-                    : 'bg-slate-100 text-slate-500 ring-slate-200';
+                    ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80'
+                    : 'bg-slate-100 text-slate-700 ring-slate-200';
                 const labelStatus = aktif ? 'Aktif' : 'Nonaktif';
 
                 if (previewStatusBadge) {

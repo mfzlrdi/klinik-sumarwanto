@@ -58,16 +58,16 @@
                                     <x-avatar :akun="$item->pengguna" ukuran="size-10" teks="text-[11px]" />
                                     <div class="flex min-w-0 flex-1 items-start justify-between gap-2">
                                         <span data-highlight class="min-w-0 truncate text-[13.5px] font-semibold text-slate-900">{{ $item->pengguna?->nama_lengkap ?? '-' }}</span>
-                                        <span class="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <span class="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
                                 </div>
                                 <dl class="mt-3 grid grid-cols-2 gap-x-3 rounded-xl bg-slate-50/80 p-3">
                                     <div class="min-w-0">
-                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">No. SIP</dt>
+                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">No. SIP</dt>
                                         <dd data-highlight class="mt-0.5 break-all text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->nomor_sip ?? '-' }}</dd>
                                     </div>
                                     <div class="min-w-0">
-                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Telepon</dt>
+                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Telepon</dt>
                                         <dd data-highlight class="mt-0.5 text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->nomor_telepon_profesional ?? '-' }}</dd>
                                     </div>
                                 </dl>
@@ -85,7 +85,7 @@
                     <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[640px] text-left">
                             <thead>
-                                <tr class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                <tr class="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                     <th class="px-5 py-3">Nama</th>
                                     <x-sortable-th kunci="nomor_sip" label="No. SIP" />
                                     <x-sortable-th kunci="nomor_telepon_profesional" label="Telepon" />
@@ -104,7 +104,7 @@
                                         </td>
                                         <td class="px-5 py-3.5 text-[12px] text-slate-500 tabular-nums" data-highlight>{{ $item->nomor_sip ?? '-' }}</td>
                                         <td class="px-5 py-3.5 text-[12px] text-slate-500 tabular-nums" data-highlight>{{ $item->nomor_telepon_profesional ?? '-' }}</td>
-                                        <td class="px-5 py-3.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
+                                        <td class="px-5 py-3.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                                         <td class="px-5 py-3.5">
                                             <div class="flex items-center justify-end gap-1.5">
                                                 <x-aksi-tombol :href="route('dokter.edit', $item)" ikon="pencil" warna="amber" judul="Edit" />

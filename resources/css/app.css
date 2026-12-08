@@ -9,18 +9,33 @@
 
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-heading: 'Poppins', ui-sans-serif, system-ui, sans-serif;
-    --font-body: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     --color-teal-solid: #0d5c56;
     --color-teal-deep: #0a4a45;
     --color-teal-ink: #083c38;
     --color-teal-soft: #e7f3f0;
     --color-teal-accent: #2f9c8c;
+
+    /* Semantic Clinical Typography Ink Tokens (WCAG 2.1 AA/AAA) */
+    --color-ink-primary: #0f172a;
+    --color-ink-secondary: #334155;
+    --color-ink-muted: #475569;
+    --color-ink-placeholder: #64748b;
+    --color-ink-disabled: #64748b;
+    --color-ink-link: #0f5c52;
+    --color-ink-link-hover: #0b4a42;
+    --color-ink-inverse: #ffffff;
+    --color-ink-inverse-soft: #e6f4f1;
+    --color-ink-inverse-muted: #bfe3dc;
 }
 
 :root {
     color-scheme: light;
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -37,6 +52,13 @@ body {
     min-width: 360px;
     margin: 0;
     background: #f6f9f8;
+    color: var(--color-ink-secondary);
+    font-family: var(--font-sans);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'tnum', 'lnum';
 }
 
 html {
@@ -217,10 +239,10 @@ textarea {
 .sidebar-brand-sub {
     display: block;
     margin-top: 2px;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 500;
-    line-height: 1.2;
-    color: rgba(231, 244, 242, .72);
+    line-height: 1.25;
+    color: var(--color-ink-inverse-muted);
 }
 
 /* ---------- Kartu pengguna ---------- */
@@ -246,9 +268,9 @@ textarea {
 .sidebar-user-nama {
     display: block;
     overflow: hidden;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
-    color: #fff;
+    color: var(--color-ink-inverse);
     text-overflow: ellipsis;
 }
 
@@ -256,8 +278,9 @@ textarea {
     display: block;
     margin-top: 2px;
     overflow: hidden;
-    font-size: 10.5px;
-    color: rgba(231, 244, 242, .68);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--color-ink-inverse-muted);
     text-overflow: ellipsis;
 }
 
@@ -344,16 +367,16 @@ textarea {
     font-size: 11px;
     font-weight: 600;
     line-height: 1.35;
-    letter-spacing: .09em;
+    letter-spacing: .08em;
     text-transform: uppercase;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: rgba(204, 251, 241, .72);
+    color: var(--color-ink-inverse-muted);
     transition: color 140ms ease;
 }
 
 .sidebar-group-header:hover .sidebar-group-title {
-    color: #fff;
+    color: var(--color-ink-inverse);
 }
 
 .sidebar-group-meta {
@@ -367,7 +390,7 @@ textarea {
     flex: none;
     width: 14px;
     height: 14px;
-    color: rgba(204, 251, 241, .62);
+    color: var(--color-ink-inverse-muted);
     transform: rotate(0deg);
     transition:
         transform 200ms cubic-bezier(.22, 1, .36, 1),
@@ -489,15 +512,15 @@ textarea {
 }
 
 .sidebar-badge--amber {
-    background: rgba(251, 191, 36, .2);
-    color: #fde68a;
-    box-shadow: inset 0 0 0 1px rgba(252, 211, 77, .35);
+    background: rgba(251, 191, 36, .24);
+    color: #fef3c7;
+    box-shadow: inset 0 0 0 1px rgba(252, 211, 77, .42);
 }
 
 .sidebar-badge--teal {
-    background: rgba(94, 234, 212, .2);
-    color: #ccfbf1;
-    box-shadow: inset 0 0 0 1px rgba(153, 246, 228, .32);
+    background: rgba(94, 234, 212, .22);
+    color: #f0fdfa;
+    box-shadow: inset 0 0 0 1px rgba(153, 246, 228, .38);
 }
 
 .sidebar-badge--rose {
@@ -527,7 +550,7 @@ textarea {
     border: 0;
     border-radius: 11px;
     background: transparent;
-    color: rgba(231, 244, 242, .82);
+    color: var(--color-ink-inverse-soft);
     font-size: 13px;
     font-weight: 500;
     text-align: left;
@@ -544,7 +567,7 @@ textarea {
     flex: none;
     width: 18px;
     height: 18px;
-    color: rgba(231, 244, 242, .86);
+    color: var(--color-ink-inverse-soft);
     transition:
         transform 190ms var(--sidebar-kurva),
         color 140ms ease;
@@ -895,10 +918,10 @@ main {
     }
 }
 
-/* ====== Keterbacaan: naikkan ukuran teks kecil di halaman aplikasi ====== */
-.app-shell [class*="text-[9px]"] { font-size: 10.5px; }
-.app-shell [class*="text-[9.5px]"] { font-size: 11px; }
-.app-shell [class*="text-[10px]"] { font-size: 11.5px; }
+/* ====== Keterbacaan: lantai ukuran font & utilitas tipografi klinis ====== */
+.app-shell [class*="text-[9px]"] { font-size: 11.5px; }
+.app-shell [class*="text-[9.5px]"] { font-size: 11.5px; }
+.app-shell [class*="text-[10px]"] { font-size: 12px; }
 .app-shell [class*="text-[10.5px]"] { font-size: 12px; }
 .app-shell [class*="text-[11px]"] { font-size: 12.5px; }
 .app-shell [class*="text-[11.5px]"] { font-size: 13px; }
@@ -908,6 +931,43 @@ main {
 .app-shell [class*="text-[13.5px]"] { font-size: 15px; }
 .app-shell [class*="text-[14px]"] { font-size: 15.5px; }
 .app-shell [class*="text-[14.5px]"] { font-size: 16px; }
+
+/* Utilitas semantik tipografi klinis (Single Source of Truth) */
+.klinik-heading-page {
+    font-size: clamp(1.5rem, 1.35rem + 0.4vw, 1.625rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--color-ink-primary);
+}
+
+.klinik-heading-card {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    color: var(--color-ink-primary);
+}
+
+.klinik-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.klinik-helper {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+}
+
+.klinik-th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-muted);
+}
 
 /* Toast */
 .toast-stack {
@@ -938,8 +998,23 @@ main {
         display: none !important;
     }
 
+    html,
     body {
-        background: #fff;
+        background: #fff !important;
+        color: #0f172a !important;
+        font-family: var(--font-sans) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body :is(h1, h2, h3, h4, h5, h6, th, td, dt, dd, p, span, li, label, strong) {
+        color: #0f172a;
+    }
+
+    .text-slate-400,
+    .text-slate-500,
+    .text-slate-600 {
+        color: #1e293b !important;
     }
 }
 
@@ -1469,15 +1544,15 @@ main {
     display: inline-flex;
     align-items: center;
     gap: .25rem;
-    padding: .0625rem .375rem;
+    padding: .125rem .45rem;
     border-radius: 999px;
     background: #f0fdfa;
-    color: #0f766e;
-    font-size: 9px;
+    color: #0f5c52;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: .1em;
+    letter-spacing: .08em;
     text-transform: uppercase;
-    line-height: 1.4;
+    line-height: 1.35;
 }
 
 .tim-live-dot {
@@ -1515,28 +1590,28 @@ main {
     display: inline-flex;
     align-items: center;
     gap: .3125rem;
-    padding: .1875rem .5rem;
+    padding: .2rem .55rem;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 11.5px;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.35;
     white-space: nowrap;
     transition: background-color .18s ease, color .18s ease;
 }
 
 .tim-status[data-online="1"] {
     background: #ecfdf5;
-    color: #047857;
+    color: #065f46;
 }
 
 .tim-status[data-online="0"][data-status-aktif="1"] {
     background: #f8fafc;
-    color: #64748b;
+    color: #475569;
 }
 
 .tim-status[data-online="0"][data-status-aktif="0"] {
     background: #f1f5f9;
-    color: #94a3b8;
+    color: #475569;
 }
 
 .tim-status-dot {
@@ -1783,7 +1858,7 @@ main {
 
 .kpi-card:hover .kpi-card-title,
 .kpi-card:focus-within .kpi-card-title {
-    color: rgba(255, 255, 255, .9);
+    color: rgba(255, 255, 255, .95);
 }
 
 .kpi-card-value {
@@ -1856,13 +1931,13 @@ main {
 }
 
 .kpi-card-status-text {
-    color: #475569;
+    color: var(--color-ink-muted);
     transition: color 260ms ease;
 }
 
 .kpi-card:hover .kpi-card-status-text,
 .kpi-card:focus-within .kpi-card-status-text {
-    color: rgba(255, 255, 255, .88);
+    color: rgba(255, 255, 255, .94);
 }
 
 .kpi-card-status-line {
@@ -1876,23 +1951,23 @@ main {
 }
 
 .kpi-card-subtitle {
-    color: #475569;
+    color: var(--color-ink-muted);
     transition: color 260ms ease;
 }
 
 .kpi-card:hover .kpi-card-subtitle,
 .kpi-card:focus-within .kpi-card-subtitle {
-    color: rgba(255, 255, 255, .88);
+    color: rgba(255, 255, 255, .94);
 }
 
 .kpi-card-comparison {
-    color: #64748b;
+    color: var(--color-ink-muted);
     transition: color 260ms ease;
 }
 
 .kpi-card:hover .kpi-card-comparison,
 .kpi-card:focus-within .kpi-card-comparison {
-    color: rgba(255, 255, 255, .78);
+    color: rgba(255, 255, 255, .92);
 }
 
 .kpi-card-track {
@@ -2277,26 +2352,26 @@ main {
 .notif-action-btn--header[data-state="settled"] {
     border-color: #e2e8f0;
     background-color: #ffffff;
-    color: #64748b;
+    color: var(--color-ink-muted);
 }
 
 .notif-action-btn--header[data-state="settled"] .notif-check-svg {
-    color: #10b981;
+    color: #059669;
 }
 
 .notif-action-btn--dropdown[data-state="settled"] {
     background-color: transparent;
-    color: #94a3b8;
+    color: var(--color-ink-muted);
 }
 
 .notif-action-btn--dropdown[data-state="settled"] .notif-check-svg {
-    color: #10b981;
+    color: #059669;
 }
 
 .notif-action-btn--item[data-state="settled"] {
     border-color: transparent;
     background-color: transparent;
-    color: #94a3b8;
+    color: var(--color-ink-muted);
     font-weight: 500;
 }
 

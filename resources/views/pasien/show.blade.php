@@ -30,33 +30,33 @@
 
             <dl class="mt-6 space-y-4">
                 <div class="flex items-start gap-3">
-                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="id-card" class="size-4"></i></span>
-                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-400">Nomor identitas</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->nomor_identitas ?? '-' }}</dd></div>
+                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="id-card" class="size-4"></i></span>
+                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-600">Nomor identitas</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->nomor_identitas ?? '-' }}</dd></div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="calendar-days" class="size-4"></i></span>
-                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-400">Tanggal lahir</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->tanggal_lahir?->translatedFormat('j F Y') ?? '-' }} @if ($pasien->usia() !== null)({{ $pasien->usia() }} tahun)@endif</dd></div>
+                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="calendar-days" class="size-4"></i></span>
+                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-600">Tanggal lahir</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->tanggal_lahir?->translatedFormat('j F Y') ?? '-' }} @if ($pasien->usia() !== null)({{ $pasien->usia() }} tahun)@endif</dd></div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="{{ $pasien->jenis_kelamin?->value === 'perempuan' ? 'venus' : 'mars' }}" class="size-4"></i></span>
-                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-400">Jenis kelamin</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->jenis_kelamin?->label() ?? '-' }}</dd></div>
+                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="{{ $pasien->jenis_kelamin?->value === 'perempuan' ? 'venus' : 'mars' }}" class="size-4"></i></span>
+                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-600">Jenis kelamin</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->jenis_kelamin?->label() ?? '-' }}</dd></div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="phone" class="size-4"></i></span>
-                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-400">Telepon</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->nomor_telepon ?? '-' }}</dd></div>
+                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="phone" class="size-4"></i></span>
+                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-600">Telepon</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->nomor_telepon ?? '-' }}</dd></div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="mail" class="size-4"></i></span>
-                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-400">Email</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->alamat_email ?? '-' }}</dd></div>
+                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="mail" class="size-4"></i></span>
+                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-600">Email</dt><dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $pasien->alamat_email ?? '-' }}</dd></div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="map-pin" class="size-4"></i></span>
-                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-400">Alamat</dt><dd class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $pasien->alamat ?? '-' }}</dd></div>
+                    <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="map-pin" class="size-4"></i></span>
+                    <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-600">Alamat</dt><dd class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $pasien->alamat ?? '-' }}</dd></div>
                 </div>
                 @if ($pasien->catatan_administratif)
                     <div class="flex items-start gap-3">
-                        <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500"><i data-lucide="sticky-note" class="size-4"></i></span>
-                        <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-400">Catatan</dt><dd class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $pasien->catatan_administratif }}</dd></div>
+                        <span class="mt-0.5 flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><i data-lucide="sticky-note" class="size-4"></i></span>
+                        <div><dt class="text-[10.5px] font-medium uppercase tracking-[.06em] text-slate-600">Catatan</dt><dd class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $pasien->catatan_administratif }}</dd></div>
                     </div>
                 @endif
             </dl>
@@ -65,7 +65,7 @@
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div class="border-b border-slate-100 px-5 py-4">
                 <h2 class="text-[13.5px] font-semibold text-slate-800">Riwayat kunjungan</h2>
-                <p class="mt-0.5 text-[11px] text-slate-400">{{ $pasien->kunjungan_count }} kunjungan tercatat.</p>
+                <p class="mt-0.5 text-[11px] text-slate-600">{{ $pasien->kunjungan_count }} kunjungan tercatat.</p>
             </div>
 
             @if ($riwayat->isEmpty())
@@ -88,15 +88,15 @@
                                             class="block text-[12.5px] font-semibold text-slate-700">{{ $kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }}</span>
                                         <x-status-kunjungan :status="$kunjungan->status_kunjungan" />
                                         @if ($kunjungan->lewatHariBelumSelesai())
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
                                                 <i data-lucide="triangle-alert" class="size-3 shrink-0" aria-hidden="true"></i>
                                                 Lewat Hari · Perlu Diselesaikan
                                             </span>
                                         @endif
                                     </span>
-                                    <span class="mt-1 flex items-center gap-1.5 text-[11px] text-slate-400">
+                                    <span class="mt-1 flex items-center gap-1.5 text-[11px] text-slate-600">
                                         <i data-lucide="stethoscope"
-                                            class="size-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-teal-500"></i>
+                                            class="size-3.5 shrink-0 text-slate-500 transition-colors group-hover:text-teal-500"></i>
                                         <span class="truncate">{{ $dokterNama ?? 'Dokter belum ditentukan' }}</span>
                                     </span>
                                     @if ($kunjungan->status_kunjungan === \App\Enums\StatusKunjungan::Dibatalkan && $kunjungan->catatan_administratif)
@@ -107,7 +107,7 @@
                                     @endif
                                 </span>
                                 <i data-lucide="arrow-right"
-                                    class="size-4 shrink-0 text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600"></i>
+                                    class="size-4 shrink-0 text-slate-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600"></i>
                             </a>
                         </li>
                     @endforeach

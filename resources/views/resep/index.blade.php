@@ -14,7 +14,7 @@
 
             <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                 <div class="w-full sm:max-w-xs sm:flex-1">
-                    <label for="cari-resep" class="mb-1.5 block text-[11px] font-semibold text-slate-500">Cari resep</label>
+                    <label for="cari-resep" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Cari resep</label>
                     <x-filter-search
                         id="cari-resep"
                         name="cari"
@@ -24,7 +24,7 @@
                         aria-label="Cari resep" />
                 </div>
                 <div class="w-full sm:w-48">
-                    <label for="status" class="mb-1.5 block text-[11px] font-semibold text-slate-500">Status</label>
+                    <label for="status" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Status</label>
                     <select id="status" name="status"
                         class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <option value="">Semua status</option>
@@ -85,11 +85,11 @@
 
                                 <dl class="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-slate-50/80 p-3">
                                     <div class="min-w-0">
-                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Dokter</dt>
+                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Dokter</dt>
                                         <dd data-highlight class="mt-0.5 truncate text-[12.5px] font-medium text-slate-700">{{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }}</dd>
                                     </div>
                                     <div class="min-w-0">
-                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Item</dt>
+                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Item</dt>
                                         <dd class="mt-0.5 text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->rincianResep->count() }} obat</dd>
                                     </div>
                                 </dl>
@@ -106,7 +106,7 @@
                         <table class="w-full min-w-[760px] text-left">
                             <thead>
                                 <tr
-                                    class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                    class="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                     <x-sortable-th kunci="nomor_resep" label="Nomor Resep" />
                                     <th class="px-5 py-3">Pasien</th>
                                     <th class="px-5 py-3">Dokter</th>

@@ -7,9 +7,9 @@
 <div class="dashboard-inter" data-page="dashboard">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-teal-600">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
-            <h1 class="mt-1.5 text-[27px] font-semibold tracking-[-.03em] text-slate-800">{{ $sapaan }}, {{ $pengguna->nama_lengkap }}</h1>
-            <p class="mt-1 text-[12.5px] text-slate-500">Pantau antrean konsultasi dan proses pemeriksaan pasien.</p>
+            <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-[#0f5c52]">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
+            <h1 class="mt-1.5 text-[27px] font-bold leading-tight tracking-[-0.025em] text-slate-900">{{ $sapaan }}, {{ $pengguna->nama_lengkap }}</h1>
+            <p class="mt-1 text-sm text-slate-600">Pantau antrean konsultasi dan proses pemeriksaan pasien.</p>
         </div>
         <x-peran-switcher :pengguna="$pengguna" :peran-aktif="$peranAktif" />
     </div>

@@ -60,9 +60,9 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-start justify-between gap-2">
                                             <div class="min-w-0">
-                                                <p class="text-[13.5px] font-semibold text-slate-800">{{ $item->judul_notifikasi }}</p>
-                                                <p class="mt-1 text-[12.5px] leading-6 text-slate-500">{{ $item->pesan_notifikasi }}</p>
-                                                <p class="mt-1.5 text-[11px] text-slate-400">{{ $item->dibuat_pada?->translatedFormat('j F Y H:i') }} · {{ $item->dibuat_pada?->diffForHumans() }}</p>
+                                                <p class="text-[13.5px] font-semibold text-slate-900">{{ $item->judul_notifikasi }}</p>
+                                                <p class="mt-1 text-[12.5px] leading-6 text-slate-700">{{ $item->pesan_notifikasi }}</p>
+                                                <p class="mt-1.5 text-xs text-slate-600 tabular-nums">{{ $item->dibuat_pada?->translatedFormat('j F Y H:i') }} · {{ $item->dibuat_pada?->diffForHumans() }}</p>
                                             </div>
                                             @if ($item->dibaca_pada === null)
                                                 <span class="notif-unread-dot mt-1.5 size-2 shrink-0 rounded-full bg-teal-500" data-notif-card-dot title="Belum dibaca"></span>
@@ -87,7 +87,7 @@
                                                     </button>
                                                 </form>
                                             @else
-                                                <span class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-slate-400">
+                                                <span class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-slate-600">
                                                     <i data-lucide="check" class="size-3.5"></i>Sudah dibaca
                                                 </span>
                                             @endif

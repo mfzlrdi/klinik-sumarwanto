@@ -270,7 +270,7 @@ function sinkronDaftarDropdownInPlace(notifDaftar, { tipe, idNotifikasi }) {
         const avatar = item.querySelector('[data-notifikasi-avatar]');
         if (avatar) {
             avatar.classList.remove('bg-teal-solid', 'text-white');
-            avatar.classList.add('bg-slate-100', 'text-slate-400');
+            avatar.classList.add('bg-slate-100', 'text-slate-600');
         }
 
         const titik = item.querySelector('[data-notifikasi-titik-unread]');

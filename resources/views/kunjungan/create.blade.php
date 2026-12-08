@@ -60,7 +60,7 @@
                         data-ringkasan-url="{{ route('kunjungan.pendaftaran.ringkasan-tanggal') }}"
                         data-tambah-url="{{ route('pasien.create') }}"
                         class="relative mt-4">
-                        <span data-search-ikon aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 flex -translate-y-1/2 items-center text-slate-400">
+                        <span data-search-ikon aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 flex -translate-y-1/2 items-center text-slate-500">
                             <i data-lucide="search" class="size-4"></i>
                         </span>
                         <span data-search-loading aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 hidden -translate-y-1/2 items-center text-teal-600">
@@ -74,7 +74,7 @@
                             spellcheck="false"
                             placeholder="Nama, no. rekam medis, telepon, atau NIK…"
                             aria-label="Cari pasien terdaftar"
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-12 text-[13px] text-slate-800 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/15">
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-12 text-[13px] text-slate-800 placeholder:text-slate-500 transition-colors hover:border-slate-300 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/15">
 
                         <kbd data-search-kbd
                             aria-hidden="true"
@@ -83,7 +83,7 @@
                         <button type="button"
                             data-pasien-search-clear
                             aria-label="Hapus pencarian"
-                            class="hidden absolute right-2.5 top-1/2 size-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-teal-600">
+                            class="hidden absolute right-2.5 top-1/2 size-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-teal-600">
                             <i data-lucide="x" class="size-3.5"></i>
                         </button>
                     </div>
@@ -135,13 +135,13 @@
                                         <i data-lucide="check" class="size-3"></i>
                                     </span>
                                 @else
-                                    <i data-lucide="chevron-right" class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-700"></i>
+                                    <i data-lucide="chevron-right" class="size-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-700"></i>
                                 @endif
                             </span>
                         </button>
                     @empty
                         <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
-                            <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                            <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
                                 <i data-lucide="users" class="size-6"></i>
                             </span>
                             <p class="mt-3.5 text-[13.5px] font-semibold text-slate-700">Belum ada pasien terdaftar</p>
@@ -330,10 +330,10 @@
                             maxlength="1000"
                             data-keluhan-input
                             placeholder="Catat keluhan awal pasien (administratif)…"
-                            class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiKeluhanAwal }}</textarea>
+                            class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiKeluhanAwal }}</textarea>
                         <div class="mt-1 flex items-center justify-between gap-2">
                             <span data-validasi-pesan="keluhan_awal" role="alert" class="text-[11px] text-rose-600 @unless ($errors->has('keluhan_awal')) hidden @endunless">{{ $errors->first('keluhan_awal') }}</span>
-                            <span data-keluhan-counter class="text-[11px] font-medium text-slate-400 tabular-nums">{{ number_format($panjangKeluhanAwal, 0, ',', '.') }} / 1.000</span>
+                            <span data-keluhan-counter class="text-[11px] font-medium text-slate-600 tabular-nums">{{ number_format($panjangKeluhanAwal, 0, ',', '.') }} / 1.000</span>
                         </div>
                     </div>
 

@@ -31,7 +31,7 @@
                     @endif
                     @if (in_array($pemenuhanResep->status_pemenuhan?->value, ['menunggu', 'sedang_diproses', 'siap_diserahkan'], true))
                         <form method="POST" action="{{ route('pemenuhan.status', $pemenuhanResep) }}">@csrf<input type="hidden" name="status_pemenuhan" value="dirujuk_ke_apotek_luar"><button class="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-[11.5px] font-semibold text-violet-700 hover:bg-violet-100"><i data-lucide="truck" class="size-3.5"></i>Rujuk Apotek Luar</button></form>
-                        <form method="POST" action="{{ route('pemenuhan.status', $pemenuhanResep) }}">@csrf<input type="hidden" name="status_pemenuhan" value="terhambat"><button class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11.5px] font-semibold text-rose-700 hover:bg-rose-100"><i data-lucide="triangle-alert" class="size-3.5"></i>Terhambat</button></form>
+                        <form method="POST" action="{{ route('pemenuhan.status', $pemenuhanResep) }}">@csrf<input type="hidden" name="status_pemenuhan" value="terhambat"><button class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11.5px] font-semibold text-rose-800 hover:bg-rose-100"><i data-lucide="triangle-alert" class="size-3.5"></i>Terhambat</button></form>
                     @endif
                     @if ($pemenuhanResep->status_pemenuhan?->value === 'terhambat')
                         <form method="POST" action="{{ route('pemenuhan.status', $pemenuhanResep) }}">@csrf<input type="hidden" name="status_pemenuhan" value="menunggu"><button class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-3 py-2 text-[11.5px] font-semibold text-white hover:bg-teal-deep"><i data-lucide="refresh-cw" class="size-3.5"></i>Buka Kembali</button></form>
@@ -40,9 +40,9 @@
             @endcan
 
             <dl class="mt-5 space-y-3 border-t border-slate-100 pt-4 text-[12.5px]">
-                <div class="flex justify-between"><dt class="text-slate-400">Pasien</dt><dd class="font-semibold text-slate-700">{{ $pemenuhanResep->resep->kunjungan->pasien->nama_lengkap }}</dd></div>
-                <div class="flex justify-between"><dt class="text-slate-400">Antrean</dt><dd class="font-semibold text-slate-700">{{ $pemenuhanResep->resep->kunjungan->kodeAntrean() }}</dd></div>
-                <div class="flex justify-between"><dt class="text-slate-400">Penanggung jawab</dt><dd class="font-semibold text-slate-700">{{ $pemenuhanResep->penanggungJawab?->nama_lengkap ?? '-' }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-600">Pasien</dt><dd class="font-semibold text-slate-700">{{ $pemenuhanResep->resep->kunjungan->pasien->nama_lengkap }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-600">Antrean</dt><dd class="font-semibold text-slate-700">{{ $pemenuhanResep->resep->kunjungan->kodeAntrean() }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-600">Penanggung jawab</dt><dd class="font-semibold text-slate-700">{{ $pemenuhanResep->penanggungJawab?->nama_lengkap ?? '-' }}</dd></div>
             </dl>
         </section>
 
@@ -50,7 +50,7 @@
             <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Rincian obat</h2>
-                    <span class="text-[11px] font-medium text-slate-400">{{ $pemenuhanResep->resep->rincianResep->count() }} item diresepkan</span>
+                    <span class="text-[11px] font-medium text-slate-600">{{ $pemenuhanResep->resep->rincianResep->count() }} item diresepkan</span>
                 </div>
 
                 @if ($errors->any())
@@ -138,13 +138,13 @@
 
                                     if ($obat === null) {
                                         $badgeLabel = 'Tidak Ada di Katalog';
-                                        $badgeKelas = 'bg-rose-50 text-rose-700 ring-rose-200/80';
+                                        $badgeKelas = 'bg-rose-50 text-rose-800 ring-rose-200/80';
                                     } elseif ($stokTersedia <= 0 && $sisa > 0) {
                                         $badgeLabel = 'Habis';
-                                        $badgeKelas = 'bg-rose-50 text-rose-700 ring-rose-200/80';
+                                        $badgeKelas = 'bg-rose-50 text-rose-800 ring-rose-200/80';
                                     } elseif ($kurangItem) {
                                         $badgeLabel = 'Stok Tidak Cukup';
-                                        $badgeKelas = 'bg-rose-50 text-rose-700 ring-rose-200/80';
+                                        $badgeKelas = 'bg-rose-50 text-rose-800 ring-rose-200/80';
                                     } else {
                                         $badgeLabel = $obat->labelStatusStok();
                                         $badgeKelas = $obat->kelasBadgeStok();
@@ -157,7 +157,7 @@
                                                 <p class="truncate text-[12.5px] font-semibold text-slate-700">{{ $rincian->nama_obat_saat_diresepkan }}</p>
                                                 <span data-penyerahan-badge
                                                     data-default-label="{{ $obat?->labelStatusStok() ?? 'Tidak Ada di Katalog' }}"
-                                                    data-default-class="{{ $obat?->kelasBadgeStok() ?? 'bg-rose-50 text-rose-700 ring-rose-200/80' }}"
+                                                    data-default-class="{{ $obat?->kelasBadgeStok() ?? 'bg-rose-50 text-rose-800 ring-rose-200/80' }}"
                                                     class="inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $badgeKelas }}">
                                                     {{ $badgeLabel }}
                                                 </span>
@@ -165,7 +165,7 @@
                                             <p class="mt-0.5 text-[11px] text-slate-500">
                                                 {{ $rincian->dosis ?? '-' }}
                                                 · Diminta: <span class="font-semibold text-slate-700 tabular-nums">{{ $sisa }} {{ $satuan }}</span>
-                                                <span class="text-slate-400">(terserahkan {{ $terserahkan }}/{{ $rincian->jumlah_diresepkan }})</span>
+                                                <span class="text-slate-600">(terserahkan {{ $terserahkan }}/{{ $rincian->jumlah_diresepkan }})</span>
                                                 · Stok tersedia:
                                                 <span class="font-semibold tabular-nums {{ $obat === null || $kurangItem || $stokTersedia <= 0 ? 'text-rose-600' : ($obat->statusStok() === 'menipis' ? 'text-amber-700' : 'text-emerald-700') }}">
                                                     {{ $obat ? $stokTersedia.' '.$obat->satuan_obat : 'Tidak ditemukan' }}
@@ -189,7 +189,7 @@
                                                 @disabled($sisa === 0)
                                                 class="w-20 rounded-lg border {{ $errItem || $kurangItem ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3 py-2 text-[12.5px] font-medium text-slate-700 tabular-nums focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                                                 aria-label="Jumlah diserahkan {{ $rincian->nama_obat_saat_diresepkan }}">
-                                            <span class="text-[11px] text-slate-400">{{ $satuan }}</span>
+                                            <span class="text-[11px] text-slate-600">{{ $satuan }}</span>
                                         </div>
                                     </div>
                                     <p data-penyerahan-item-error role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errItem || $kurangItem) hidden @endunless">
@@ -207,7 +207,7 @@
                             @endforeach
                         </ul>
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4">
-                            <input type="text" name="catatan_penyerahan" value="{{ old('catatan_penyerahan') }}" placeholder="Catatan penyerahan (opsional)" class="min-w-[200px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                            <input type="text" name="catatan_penyerahan" value="{{ old('catatan_penyerahan') }}" placeholder="Catatan penyerahan (opsional)" class="min-w-[200px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] text-slate-700 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             <button type="submit"
                                 data-penyerahan-submit
                                 @disabled($kekuranganAwal !== [])
@@ -232,10 +232,10 @@
 
                                 if ($obat === null) {
                                     $badgeLabel = 'Tidak Ada di Katalog';
-                                    $badgeKelas = 'bg-rose-50 text-rose-700 ring-rose-200/80';
+                                    $badgeKelas = 'bg-rose-50 text-rose-800 ring-rose-200/80';
                                 } elseif ($kurangTampil) {
                                     $badgeLabel = $obat->stok <= 0 ? 'Habis' : 'Stok Tidak Cukup';
-                                    $badgeKelas = 'bg-rose-50 text-rose-700 ring-rose-200/80';
+                                    $badgeKelas = 'bg-rose-50 text-rose-800 ring-rose-200/80';
                                 } else {
                                     $badgeLabel = $obat->labelStatusStok();
                                     $badgeKelas = $obat->kelasBadgeStok();
@@ -276,7 +276,7 @@
                                 <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><i data-lucide="check" class="size-4"></i></span>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[12.5px] font-semibold text-slate-700">{{ $serah->rincianResep->nama_obat_saat_diresepkan }} - {{ $serah->jumlah_diserahkan }} {{ $serah->rincianResep->satuan_jumlah }}</p>
-                                    <p class="mt-0.5 text-[11px] text-slate-400">{{ $serah->penyerah?->nama_lengkap ?? '-' }} · {{ $serah->diserahkan_pada?->translatedFormat('j F Y H:i') }}</p>
+                                    <p class="mt-0.5 text-[11px] text-slate-600">{{ $serah->penyerah?->nama_lengkap ?? '-' }} · {{ $serah->diserahkan_pada?->translatedFormat('j F Y H:i') }}</p>
                                 </div>
                             </li>
                         @endforeach
@@ -366,10 +366,10 @@
                     if (badgeEl) {
                         if (jumlah > 0 && stokAda && totalDimintaObat > stok) {
                             badgeEl.textContent = stok <= 0 ? 'Habis' : 'Stok Tidak Cukup';
-                            badgeEl.className = 'inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset bg-rose-50 text-rose-700 ring-rose-200/80';
+                            badgeEl.className = 'inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset bg-rose-50 text-rose-800 ring-rose-200/80';
                         } else {
                             badgeEl.textContent = badgeEl.dataset.defaultLabel || 'Tersedia';
-                            badgeEl.className = `inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset ${badgeEl.dataset.defaultClass || 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'}`;
+                            badgeEl.className = `inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset ${badgeEl.dataset.defaultClass || 'bg-emerald-50 text-emerald-800 ring-emerald-200/80'}`;
                         }
                     }
                 });

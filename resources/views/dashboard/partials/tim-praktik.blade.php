@@ -17,7 +17,7 @@
                     Live
                 </span>
             </div>
-            <p class="mt-1 text-[11px] leading-4 text-slate-400" data-tim-ringkas aria-live="polite">{{ $ringkasan }}</p>
+            <p class="mt-1 text-[11px] leading-4 text-slate-600" data-tim-ringkas aria-live="polite">{{ $ringkasan }}</p>
         </div>
         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-600">
             <i data-lucide="users" class="size-5"></i>

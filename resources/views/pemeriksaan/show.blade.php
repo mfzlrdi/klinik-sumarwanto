@@ -55,7 +55,7 @@
                         <span class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-500">{{ $kunjungan->pasien->nomor_rekam_medis }}</span>
                     </div>
                     <a href="{{ route('pasien.show', $kunjungan->pasien) }}" class="mt-1 block truncate text-[17px] font-semibold text-slate-800 hover:text-teal-700 hover:underline">{{ $kunjungan->pasien->nama_lengkap }}</a>
-                    <p class="mt-0.5 text-[11.5px] text-slate-400">
+                    <p class="mt-0.5 text-[11.5px] text-slate-600">
                         {{ $kunjungan->pasien->jenis_kelamin?->label() ?? '-' }}
                         @if ($kunjungan->pasien->usia() !== null) · {{ $kunjungan->pasien->usia() }} th @endif
                         @if ($kunjungan->pasien->nomor_telepon) · {{ $kunjungan->pasien->nomor_telepon }} @endif
@@ -65,15 +65,15 @@
 
             <div class="grid grid-cols-3 gap-4 border-t border-slate-100 pt-3 text-left sm:border-0 sm:pt-0 lg:min-w-[320px] lg:text-right">
                 <div>
-                    <p class="text-[10px] text-slate-400">Dipanggil</p>
+                    <p class="text-[10px] text-slate-600">Dipanggil</p>
                     <p class="mt-0.5 text-[12px] font-semibold text-slate-700">{{ $kunjungan->dipanggil_pada?->format('H:i') ?? '-' }}</p>
                 </div>
                 <div>
-                    <p class="text-[10px] text-slate-400">Mulai</p>
+                    <p class="text-[10px] text-slate-600">Mulai</p>
                     <p class="mt-0.5 text-[12px] font-semibold text-slate-700">{{ $kunjungan->mulai_konsultasi_pada?->format('H:i') ?? '-' }}</p>
                 </div>
                 <div>
-                    <p class="text-[10px] text-slate-400">Dokter</p>
+                    <p class="text-[10px] text-slate-600">Dokter</p>
                     <p class="mt-0.5 text-[12px] font-semibold text-slate-700">{{ $dokterNama }}</p>
                 </div>
             </div>
@@ -116,7 +116,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Riwayat pemeriksaan sebelumnya</h2>
-                    <p class="mt-0.5 text-[11px] text-slate-400">Rekam medis dari kunjungan sebelumnya untuk pasien ini.</p>
+                    <p class="mt-0.5 text-[11px] text-slate-600">Rekam medis dari kunjungan sebelumnya untuk pasien ini.</p>
                 </div>
                 <a href="{{ route('pasien.riwayat-medis', $kunjungan->pasien) }}" class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-teal-700 hover:underline">Lihat semua <i data-lucide="arrow-right" class="size-3.5"></i></a>
             </div>
@@ -131,7 +131,7 @@
                             <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[11px] font-bold text-teal-700">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('d/m') }}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-[13px] font-semibold text-slate-800">{{ $diagnosaUtama?->nama_diagnosa ?? 'Tanpa diagnosa tercatat' }}</span>
-                                <span class="mt-0.5 block text-[11px] text-slate-400">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }} · {{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }}</span>
+                                <span class="mt-0.5 block text-[11px] text-slate-600">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }} · {{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }}</span>
                             </span>
                             <x-status-resep :status="$item->status_rekam_medis" />
                             <a href="{{ route('rekam-medis.show', $item) }}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-[11.5px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700"><i data-lucide="eye" class="size-3.5"></i>Lihat</a>
@@ -152,13 +152,13 @@
                     <span class="flex size-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600"><i data-lucide="heart-pulse" class="size-4"></i></span>
                     <div>
                         <h2 class="text-[13.5px] font-semibold text-slate-800">Catatan rekam medis</h2>
-                        <p class="text-[11px] text-slate-400">Belum ada catatan. Isi data pemeriksaan pasien.</p>
+                        <p class="text-[11px] text-slate-600">Belum ada catatan. Isi data pemeriksaan pasien.</p>
                     </div>
                 </div>
                 @include('rekam-medis._form', ['rekamMedis' => null])
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-                    <p class="flex items-center gap-1.5 text-[11.5px] text-slate-400">
-                        <i data-lucide="info" class="size-3.5 shrink-0 text-slate-400"></i>
+                    <p class="flex items-center gap-1.5 text-[11.5px] text-slate-600">
+                        <i data-lucide="info" class="size-3.5 shrink-0 text-slate-500"></i>
                         <span>Draf lokal otomatis tersimpan di browser. Tekan <strong class="font-medium text-slate-600">Simpan Draf Pemeriksaan</strong> untuk menyimpan ke server.</span>
                     </p>
                     <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep"><i data-lucide="save" class="size-4"></i>Simpan Draf Pemeriksaan</button>
@@ -174,14 +174,14 @@
                         <span class="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i data-lucide="heart-pulse" class="size-4"></i></span>
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Catatan rekam medis (draf)</h2>
-                            <p class="text-[11px] text-slate-400">Perbarui lalu finalisasi setelah pemeriksaan selesai.</p>
+                            <p class="text-[11px] text-slate-600">Perbarui lalu finalisasi setelah pemeriksaan selesai.</p>
                         </div>
                     </div>
                     <x-status-resep :status="$rm->status_rekam_medis" />
                 </div>
                 @include('rekam-medis._form', ['rekamMedis' => $rm])
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-5">
-                    <button type="button" onclick="document.getElementById('form-finalisasi-rme').requestSubmit()" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-semibold text-emerald-700 hover:bg-emerald-100"><i data-lucide="badge-check" class="size-4"></i>Finalisasi Catatan</button>
+                    <button type="button" onclick="document.getElementById('form-finalisasi-rme').requestSubmit()" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-semibold text-emerald-800 hover:bg-emerald-100"><i data-lucide="badge-check" class="size-4"></i>Finalisasi Catatan</button>
                     <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep"><i data-lucide="save" class="size-4"></i>Simpan Perubahan</button>
                 </div>
             </form>
@@ -210,27 +210,27 @@
                         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                             @foreach ($daftarTandaVital as $kunci => [$label, $satuan])
                                 <div class="rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5">
-                                    <p class="text-[10.5px] font-medium text-slate-400">{{ $label }}</p>
-                                    <p class="mt-0.5 text-[13px] font-semibold text-slate-800 tabular-nums">{{ $rm->tanda_vital[$kunci] }} <span class="text-[11px] font-normal text-slate-400">{{ $satuan }}</span></p>
+                                    <p class="text-[10.5px] font-medium text-slate-600">{{ $label }}</p>
+                                    <p class="mt-0.5 text-[13px] font-semibold text-slate-800 tabular-nums">{{ $rm->tanda_vital[$kunci] }} <span class="text-[11px] font-normal text-slate-600">{{ $satuan }}</span></p>
                                 </div>
                             @endforeach
                         </div>
                     @endif
                     <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-[.06em] text-slate-400">Hasil pemeriksaan</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-[.06em] text-slate-600">Hasil pemeriksaan</p>
                         <p class="mt-1 whitespace-pre-line text-[13px] leading-6 text-slate-600">{{ $rm->hasil_pemeriksaan ?? '-' }}</p>
                     </div>
                     <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-[.06em] text-slate-400">Diagnosa</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-[.06em] text-slate-600">Diagnosa</p>
                         @forelse ($rm->diagnosa as $d)
-                            <p class="mt-1 text-[13px] text-slate-700">{{ $d->nama_diagnosa }} @if ($d->kode_diagnosa)<span class="font-mono text-[11px] text-slate-400">({{ $d->kode_diagnosa }})</span>@endif</p>
+                            <p class="mt-1 text-[13px] text-slate-700">{{ $d->nama_diagnosa }} @if ($d->kode_diagnosa)<span class="font-mono text-[11px] text-slate-600">({{ $d->kode_diagnosa }})</span>@endif</p>
                         @empty
-                            <p class="mt-1 text-[12.5px] text-slate-400">Tidak ada diagnosa.</p>
+                            <p class="mt-1 text-[12.5px] text-slate-600">Tidak ada diagnosa.</p>
                         @endforelse
                     </div>
                     @if ($rm->tindakanMedis->isNotEmpty())
                         <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-[.06em] text-slate-400">Tindakan</p>
+                            <p class="text-[11px] font-semibold uppercase tracking-[.06em] text-slate-600">Tindakan</p>
                             @foreach ($rm->tindakanMedis as $t)
                                 <p class="mt-1 text-[13px] text-slate-700">{{ $t->nama_tindakan }}</p>
                             @endforeach
@@ -252,13 +252,13 @@
                     <span class="flex size-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><i data-lucide="pill" class="size-4"></i></span>
                     <div>
                         <h2 class="text-[13.5px] font-semibold text-slate-800">Resep obat</h2>
-                        <p class="text-[11px] text-slate-400">Tambahkan 1 atau beberapa obat dalam satu resep.</p>
+                        <p class="text-[11px] text-slate-600">Tambahkan 1 atau beberapa obat dalam satu resep.</p>
                     </div>
                 </div>
                 @include('resep._form', ['resep' => null, 'obat' => $obat])
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-                    <p class="flex items-center gap-1.5 text-[11.5px] text-slate-400">
-                        <i data-lucide="info" class="size-3.5 shrink-0 text-slate-400"></i>
+                    <p class="flex items-center gap-1.5 text-[11.5px] text-slate-600">
+                        <i data-lucide="info" class="size-3.5 shrink-0 text-slate-500"></i>
                         <span>Tambahkan minimal 1 obat valid dan lengkapi dosis/aturan pakai sebelum menyimpan resep ke server.</span>
                     </p>
                     <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-violet-700"><i data-lucide="save" class="size-4"></i>Simpan Draf Resep</button>
@@ -274,14 +274,14 @@
                         <span class="flex size-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><i data-lucide="pill" class="size-4"></i></span>
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Resep {{ $resep->nomor_resep }} (draf)</h2>
-                            <p class="text-[11px] text-slate-400">Perbarui item lalu finalisasi untuk memicu tindak lanjut.</p>
+                            <p class="text-[11px] text-slate-600">Perbarui item lalu finalisasi untuk memicu tindak lanjut.</p>
                         </div>
                     </div>
                     <x-status-resep :status="$resep->status_resep" />
                 </div>
                 @include('resep._form', ['resep' => $resep, 'obat' => $obat])
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-5">
-                    <button type="button" onclick="document.getElementById('form-finalisasi-resep').requestSubmit()" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-semibold text-emerald-700 hover:bg-emerald-100"><i data-lucide="check-circle-2" class="size-4"></i>Finalisasi Resep</button>
+                    <button type="button" onclick="document.getElementById('form-finalisasi-resep').requestSubmit()" class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-semibold text-emerald-800 hover:bg-emerald-100"><i data-lucide="check-circle-2" class="size-4"></i>Finalisasi Resep</button>
                     <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-violet-700"><i data-lucide="save" class="size-4"></i>Simpan Perubahan</button>
                 </div>
             </form>
@@ -295,7 +295,7 @@
                         <span class="flex size-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><i data-lucide="pill" class="size-4"></i></span>
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Resep {{ $resep->nomor_resep }}</h2>
-                            <p class="text-[11px] text-slate-400">{{ $resep->rincianResep->count() }} item obat</p>
+                            <p class="text-[11px] text-slate-600">{{ $resep->rincianResep->count() }} item obat</p>
                         </div>
                     </div>
                     <x-status-resep :status="$resep->status_resep" />
@@ -307,7 +307,7 @@
                             <span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><i data-lucide="pill" class="size-4"></i></span>
                             <span class="min-w-0 flex-1">
                                 <span class="block text-[12.5px] font-semibold text-slate-700">{{ $r->nama_obat_saat_diresepkan }}</span>
-                                <span class="mt-0.5 block text-[11px] text-slate-400">{{ collect([$r->dosis, $r->frekuensi_pemberian, $r->cara_pemberian])->filter()->implode(' · ') ?: '-' }}</span>
+                                <span class="mt-0.5 block text-[11px] text-slate-600">{{ collect([$r->dosis, $r->frekuensi_pemberian, $r->cara_pemberian])->filter()->implode(' · ') ?: '-' }}</span>
                             </span>
                             <span class="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">{{ $r->jumlah_diresepkan }} {{ $r->satuan_jumlah }}</span>
                         </li>
@@ -337,7 +337,7 @@
                     <span class="flex size-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600"><i data-lucide="file-text" class="size-4"></i></span>
                     <div>
                         <h2 class="text-[13.5px] font-semibold text-slate-800">Buat surat keterangan sakit</h2>
-                        <p class="text-[11px] text-slate-400">Surat resmi untuk keperluan izin pasien.</p>
+                        <p class="text-[11px] text-slate-600">Surat resmi untuk keperluan izin pasien.</p>
                     </div>
                 </div>
 
@@ -394,7 +394,7 @@
                                 data-dp-start="#tanggal_mulai"
                                 data-dp-end="#tanggal_selesai"
                                 aria-pressed="{{ $presetAktif ? 'true' : 'false' }}"
-                                class="rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums ring-1 ring-inset transition-colors active:scale-95 {{ $presetAktif ? 'bg-sky-600 text-white shadow-xs ring-sky-600' : 'bg-white text-slate-600 ring-slate-200 hover:bg-sky-50 hover:text-sky-700' }}">
+                                class="rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums ring-1 ring-inset transition-colors active:scale-95 {{ $presetAktif ? 'bg-sky-600 text-white shadow-xs ring-sky-600' : 'bg-white text-slate-600 ring-slate-200 hover:bg-sky-50 hover:text-sky-800' }}">
                                 {{ $hariPreset }} hari
                             </button>
                         @endforeach
@@ -403,13 +403,13 @@
 
                 <div class="mt-4">
                     <label for="diagnosa_ringkas" class="mb-1.5 block text-[12px] font-semibold text-slate-700">Diagnosa ringkas</label>
-                    <input id="diagnosa_ringkas" name="diagnosa_ringkas" type="text" value="{{ old('diagnosa_ringkas', $rm?->diagnosa->first()?->nama_diagnosa) }}" placeholder="Contoh: Demam akut" class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                    <input id="diagnosa_ringkas" name="diagnosa_ringkas" type="text" value="{{ old('diagnosa_ringkas', $rm?->diagnosa->first()?->nama_diagnosa) }}" placeholder="Contoh: Demam akut" class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                     @error('diagnosa_ringkas')<p class="mt-1.5 text-[11px] text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="mt-4">
                     <label for="keterangan" class="mb-1.5 block text-[12px] font-semibold text-slate-700">Keterangan</label>
-                    <textarea id="keterangan" name="keterangan" rows="3" placeholder="Keterangan tambahan (opsional)" class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ old('keterangan') }}</textarea>
+                    <textarea id="keterangan" name="keterangan" rows="3" placeholder="Keterangan tambahan (opsional)" class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ old('keterangan') }}</textarea>
                     @error('keterangan')<p class="mt-1.5 text-[11px] text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
@@ -421,7 +421,7 @@
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div class="border-b border-slate-100 px-5 py-4">
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Surat terbit</h2>
-                    <p class="mt-0.5 text-[11px] text-slate-400">{{ $kunjungan->suratKeteranganSakit->count() }} surat untuk kunjungan ini.</p>
+                    <p class="mt-0.5 text-[11px] text-slate-600">{{ $kunjungan->suratKeteranganSakit->count() }} surat untuk kunjungan ini.</p>
                 </div>
                 @if ($kunjungan->suratKeteranganSakit->isEmpty())
                     <x-empty-state icon="file-text" title="Belum ada surat" description="Surat keterangan sakit yang dibuat akan tampil di sini." />
@@ -432,7 +432,7 @@
                                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600"><i data-lucide="file-text" class="size-4"></i></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-mono text-[12px] font-semibold text-slate-700">{{ $surat->nomor_surat }}</span>
-                                    <span class="mt-0.5 block text-[11px] text-slate-400">{{ $surat->tanggal_mulai->translatedFormat('j M') }} - {{ $surat->tanggal_selesai->translatedFormat('j M Y') }} · {{ $surat->jumlahHari() }} hari</span>
+                                    <span class="mt-0.5 block text-[11px] text-slate-600">{{ $surat->tanggal_mulai->translatedFormat('j M') }} - {{ $surat->tanggal_selesai->translatedFormat('j M Y') }} · {{ $surat->jumlahHari() }} hari</span>
                                 </span>
                                 <x-aksi-tombol :href="route('surat-sakit.cetak', ['suratKeteranganSakit' => $surat, 'konteks' => 'pemeriksaan'])" ikon="printer" warna="violet" judul="Cetak" />
                                 <form method="POST" action="{{ route('surat-sakit.destroy', $surat) }}" data-confirm data-confirm-title="Hapus surat" data-confirm-message="Surat {{ $surat->nomor_surat }} akan dihapus." data-confirm-label="Ya, hapus">

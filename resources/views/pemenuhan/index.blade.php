@@ -14,7 +14,7 @@
 
             <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                 <div class="w-full sm:max-w-xs sm:flex-1">
-                    <label for="cari-pemenuhan" class="mb-1.5 block text-[11px] font-semibold text-slate-500">Cari tindak lanjut</label>
+                    <label for="cari-pemenuhan" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Cari tindak lanjut</label>
                     <x-filter-search
                         id="cari-pemenuhan"
                         name="cari"
@@ -24,7 +24,7 @@
                         aria-label="Cari tindak lanjut obat" />
                 </div>
                 <div class="w-full sm:w-52">
-                    <label for="status" class="mb-1.5 block text-[11px] font-semibold text-slate-500">Status</label>
+                    <label for="status" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Status</label>
                     <select id="status" name="status"
                         class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <option value="">Semua status</option>
@@ -86,7 +86,7 @@
 
                                 <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
                                     <p class="text-[12px] text-slate-500">
-                                        <span class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Item</span>
+                                        <span class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Item</span>
                                         <span class="ml-1 font-semibold text-slate-700 tabular-nums">{{ $item->resep->rincianResep->count() }} obat</span>
                                     </p>
                                     <div class="w-32 shrink-0">
@@ -101,7 +101,7 @@
                         <table class="w-full min-w-[760px] text-left">
                             <thead>
                                 <tr
-                                    class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                    class="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                     <th class="px-5 py-3">Resep</th>
                                     <th class="px-5 py-3">Pasien</th>
                                     <th class="px-5 py-3">Item</th>

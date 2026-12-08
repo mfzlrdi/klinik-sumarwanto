@@ -26,9 +26,25 @@ let janjiChart = null;
  */
 async function muatChart() {
     janjiChart ??= import('chart.js/auto').then((modul) => {
-        window.Chart = modul.default;
+        const Chart = modul.default;
+        const family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
-        return modul.default;
+        Chart.defaults.font.family = family;
+        Chart.defaults.font.size = 11.5;
+        Chart.defaults.font.weight = 500;
+        Chart.defaults.color = '#475569';
+
+        if (Chart.defaults.plugins?.tooltip) {
+            Chart.defaults.plugins.tooltip.backgroundColor = '#0f172a';
+            Chart.defaults.plugins.tooltip.titleColor = '#ffffff';
+            Chart.defaults.plugins.tooltip.bodyColor = '#f1f5f9';
+            Chart.defaults.plugins.tooltip.titleFont = { family, size: 12, weight: 600 };
+            Chart.defaults.plugins.tooltip.bodyFont = { family, size: 12, weight: 500 };
+        }
+
+        window.Chart = Chart;
+
+        return Chart;
     });
 
     return janjiChart;
@@ -116,14 +132,10 @@ function pastikanFontInterDashboard() {
  * }}
  */
 function fontGrafikDashboard(kanvas) {
-    if (!kanvas?.closest('.dashboard-inter')) {
-        return { pakaiInter: false };
-    }
-
-    const family = "'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif";
+    const family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
     return {
-        pakaiInter: true,
+        pakaiInter: Boolean(kanvas),
         tickFont: { family, size: 11.5, weight: 500 },
         tickColor: '#475569',
         tooltipTitleFont: { family, size: 12, weight: 600 },
@@ -397,9 +409,9 @@ export function muatHalaman() {
                         const aktif = Number(tombolPeriode.dataset.barPeriode) === nilai;
                         tombolPeriode.setAttribute('aria-pressed', String(aktif));
                         tombolPeriode.classList.toggle('bg-white', aktif);
-                        tombolPeriode.classList.toggle('text-slate-800', aktif);
+                        tombolPeriode.classList.toggle('text-slate-900', aktif);
                         tombolPeriode.classList.toggle('shadow-sm', aktif);
-                        tombolPeriode.classList.toggle('text-slate-500', !aktif);
+                        tombolPeriode.classList.toggle('text-slate-600', !aktif);
                     });
                 };
 
@@ -536,9 +548,9 @@ export function muatHalaman() {
                         const aktif = Number(tombolPeriode.dataset.areaPeriode) === nilai;
                         tombolPeriode.setAttribute('aria-pressed', String(aktif));
                         tombolPeriode.classList.toggle('bg-white', aktif);
-                        tombolPeriode.classList.toggle('text-slate-800', aktif);
+                        tombolPeriode.classList.toggle('text-slate-900', aktif);
                         tombolPeriode.classList.toggle('shadow-sm', aktif);
-                        tombolPeriode.classList.toggle('text-slate-500', !aktif);
+                        tombolPeriode.classList.toggle('text-slate-600', !aktif);
                     });
                 };
 
@@ -560,7 +572,7 @@ export function muatHalaman() {
                     }
                     if (persen) {
                         const naik = Boolean(paket.naik);
-                        persen.className = `flex items-center gap-1 text-[11.5px] font-semibold ${naik ? 'text-emerald-600' : 'text-rose-600'}`;
+                        persen.className = `flex items-center gap-1 text-xs font-semibold tabular-nums ${naik ? 'text-emerald-700' : 'text-rose-700'}`;
                         persen.innerHTML = `<i data-lucide="${naik ? 'trending-up' : 'trending-down'}" class="size-3.5"></i><span>${naik ? '+' : ''}${paket.persen ?? 0}%</span>`;
                         window.renderLucide(persen);
                     }
@@ -584,9 +596,10 @@ export function muatHalaman() {
         (async () => {
             try {
                 const Chart = await muatChart();
-                const abu = '#94a3b8';
-                const abuTua = '#64748b';
-                const kisi = 'rgba(148, 163, 184, .15)';
+                const family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+                const abu = '#475569';
+                const abuTua = '#334155';
+                const kisi = 'rgba(148, 163, 184, .18)';
                 const opsiDasar = { responsive: true, maintainAspectRatio: false, animation: { duration: 650 } };
 
                 for (const kanvas of grafikLaporan) {
@@ -610,11 +623,11 @@ export function muatHalaman() {
                             options: {
                                 ...opsiDasar,
                                 scales: {
-                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { size: 10 }, autoSkip: true, maxRotation: 0 } },
-                                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: abu, font: { size: 10 } }, grid: { color: kisi } },
+                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { family, size: 11, weight: 500 }, autoSkip: true, maxRotation: 0 } },
+                                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: abu, font: { family, size: 11, weight: 500 } }, grid: { color: kisi } },
                                 },
                                 plugins: {
-                                    legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: abuTua, font: { size: 10 } } },
+                                    legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: abuTua, font: { family, size: 11.5, weight: 500 } } },
                                 },
                             },
                         });
@@ -631,7 +644,7 @@ export function muatHalaman() {
                                 ...opsiDasar,
                                 cutout: '66%',
                                 plugins: {
-                                    legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: abuTua, font: { size: 10 } } },
+                                    legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: abuTua, font: { family, size: 11.5, weight: 500 } } },
                                 },
                             },
                         });
@@ -648,12 +661,12 @@ export function muatHalaman() {
                                 ...opsiDasar,
                                 indexAxis: 'y',
                                 scales: {
-                                    x: { beginAtZero: true, ticks: { precision: 0, color: abu, font: { size: 10 } }, grid: { color: kisi } },
+                                    x: { beginAtZero: true, ticks: { precision: 0, color: abu, font: { family, size: 11, weight: 500 } }, grid: { color: kisi } },
                                     y: {
                                         grid: { display: false },
                                         ticks: {
                                             color: abuTua,
-                                            font: { size: 10 },
+                                            font: { family, size: 11.5, weight: 500 },
                                             callback: function (value) {
                                                 const label = this.getLabelForValue(value) ?? '';
                                                 const batas = window.innerWidth < 640 ? 16 : 28;
@@ -686,11 +699,12 @@ export function muatHalaman() {
         (async () => {
             try {
                 const Chart = await muatChart();
-                const abu = '#94a3b8';
-                const abuTua = '#64748b';
-                const kisi = 'rgba(148, 163, 184, .15)';
+                const family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+                const abu = '#475569';
+                const abuTua = '#334155';
+                const kisi = 'rgba(148, 163, 184, .18)';
                 const dasar = { responsive: true, maintainAspectRatio: false, animation: { duration: 650 } };
-                const legenda = { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: abuTua, font: { size: 10 } } };
+                const legenda = { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, usePointStyle: true, color: abuTua, font: { family, size: 11.5, weight: 500 } } };
 
                 for (const kanvas of grafikAnalitik) {
                     // Halaman bisa sudah berganti saat Chart.js selesai dimuat.
@@ -713,8 +727,8 @@ export function muatHalaman() {
                             options: {
                                 ...dasar,
                                 scales: {
-                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { size: 10 }, autoSkip: true, maxRotation: 0 } },
-                                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: abu, font: { size: 10 } }, grid: { color: kisi } },
+                                    x: { stacked: true, grid: { display: false }, ticks: { color: abu, font: { family, size: 11, weight: 500 }, autoSkip: true, maxRotation: 0 } },
+                                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: abu, font: { family, size: 11, weight: 500 } }, grid: { color: kisi } },
                                 },
                                 plugins: { legend: legenda },
                             },
@@ -742,8 +756,8 @@ export function muatHalaman() {
                             options: {
                                 ...dasar,
                                 scales: {
-                                    x: { grid: { display: false }, ticks: { color: abu, font: { size: 8 } } },
-                                    y: { beginAtZero: true, ticks: { precision: 0, color: abu, font: { size: 9 } }, grid: { color: kisi } },
+                                    x: { grid: { display: false }, ticks: { color: abu, font: { family, size: 10.5, weight: 500 } } },
+                                    y: { beginAtZero: true, ticks: { precision: 0, color: abu, font: { family, size: 11, weight: 500 } }, grid: { color: kisi } },
                                 },
                                 plugins: { legend: { display: false } },
                             },
@@ -763,8 +777,8 @@ export function muatHalaman() {
                             options: {
                                 ...dasar,
                                 scales: {
-                                    x: { grid: { display: false }, ticks: { color: abu, font: { size: jenis === 'jam' ? 8 : 9 }, maxRotation: 0, autoSkip: true, maxTicksLimit: jenis === 'jam' ? 8 : 7 } },
-                                    y: { beginAtZero: true, ticks: { precision: 1, color: abu, font: { size: 9 } }, grid: { color: kisi } },
+                                    x: { grid: { display: false }, ticks: { color: abu, font: { family, size: 10.5, weight: 500 }, maxRotation: 0, autoSkip: true, maxTicksLimit: jenis === 'jam' ? 8 : 7 } },
+                                    y: { beginAtZero: true, ticks: { precision: 1, color: abu, font: { family, size: 11, weight: 500 } }, grid: { color: kisi } },
                                 },
                                 plugins: { legend: { display: false } },
                             },
@@ -784,8 +798,8 @@ export function muatHalaman() {
                             options: {
                                 ...dasar,
                                 scales: {
-                                    x: { grid: { display: false }, ticks: { color: abu, font: { size: 10 }, autoSkip: true, maxRotation: 0 } },
-                                    y: { beginAtZero: true, ticks: { color: abu, font: { size: 10 } }, grid: { color: kisi } },
+                                    x: { grid: { display: false }, ticks: { color: abu, font: { family, size: 11, weight: 500 }, autoSkip: true, maxRotation: 0 } },
+                                    y: { beginAtZero: true, ticks: { color: abu, font: { family, size: 11, weight: 500 } }, grid: { color: kisi } },
                                 },
                                 plugins: { legend: legenda },
                             },
@@ -803,12 +817,12 @@ export function muatHalaman() {
                                 ...dasar,
                                 indexAxis: 'y',
                                 scales: {
-                                    x: { beginAtZero: true, ticks: { precision: 0, color: abu, font: { size: 9 } }, grid: { color: kisi } },
+                                    x: { beginAtZero: true, ticks: { precision: 0, color: abu, font: { family, size: 11, weight: 500 } }, grid: { color: kisi } },
                                     y: {
                                         grid: { display: false },
                                         ticks: {
                                             color: abuTua,
-                                            font: { size: 9 },
+                                            font: { family, size: 11, weight: 500 },
                                             callback: function (value) {
                                                 const label = this.getLabelForValue(value) ?? '';
                                                 const batas = window.innerWidth < 640 ? 16 : 26;
@@ -1178,10 +1192,10 @@ export function muatHalaman() {
         const petaJumlah = { menunggu: 'menunggu', dipanggil: 'dipanggil', konsultasi: 'sedang_konsultasi', selesai: 'selesai' };
         const petaDaftar = { menunggu: 'menunggu', dipanggil: 'dipanggil', konsultasi: 'sedang_konsultasi', selesai: 'selesai' };
         const warnaBadge = {
-            menunggu: 'bg-amber-50 text-amber-800 ring-amber-200/80',
-            dipanggil: 'bg-blue-50 text-blue-700 ring-blue-200/80',
-            sedang_konsultasi: 'bg-emerald-50 text-emerald-700 ring-emerald-200/80',
-            selesai: 'bg-slate-100 text-slate-600 ring-slate-200/90',
+            menunggu: 'bg-amber-50 text-amber-900 ring-amber-200/90',
+            dipanggil: 'bg-blue-50 text-blue-800 ring-blue-200/90',
+            sedang_konsultasi: 'bg-emerald-50 text-emerald-800 ring-emerald-200/80',
+            selesai: 'bg-slate-100 text-slate-700 ring-slate-200/90',
         };
         const warnaNomor = {
             menunggu: 'bg-amber-50 text-amber-800 ring-amber-200/90',
@@ -1205,22 +1219,22 @@ export function muatHalaman() {
             if (!daftar || !daftar.length) {
                 wadah.innerHTML = `
                     <div class="flex flex-1 flex-col items-center justify-center gap-2 px-3 py-6 text-center">
-                        <span class="flex size-10 items-center justify-center rounded-xl bg-slate-100/90 text-slate-400" aria-hidden="true">
+                        <span class="flex size-10 items-center justify-center rounded-xl bg-slate-100/90 text-slate-500" aria-hidden="true">
                             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
                         </span>
-                        <p class="text-sm font-medium text-slate-400">Belum ada antrean</p>
+                        <p class="text-sm font-medium text-slate-600">Belum ada antrean</p>
                     </div>`;
                 return;
             }
 
             wadah.innerHTML = daftar.map((item) => `
                 <div data-monitor-item class="flex shrink-0 items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-2.5 xl:px-3.5 xl:py-3">
-                    <span class="flex h-11 min-w-[48px] shrink-0 items-center justify-center rounded-xl px-2 font-heading text-base font-extrabold tracking-tight tabular-nums ring-1 ring-inset xl:h-12 xl:min-w-[54px] xl:text-lg ${warnaNomor[item.status] ?? 'bg-white text-teal-700 ring-slate-200'}">${escapeHtml(item.kode.replace('A-', ''))}</span>
+                    <span class="flex h-11 min-w-[48px] shrink-0 items-center justify-center rounded-xl px-2 font-heading text-base font-extrabold tracking-tight tabular-nums ring-1 ring-inset xl:h-12 xl:min-w-[54px] xl:text-lg ${warnaNomor[item.status] ?? 'bg-white text-[#0f5c52] ring-slate-200'}">${escapeHtml(item.kode.replace('A-', ''))}</span>
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate text-[15px] font-bold leading-snug text-slate-800 xl:text-[17px]">${escapeHtml(item.nama)}</span>
-                        <span class="mt-0.5 block font-mono text-xs font-semibold tracking-wide text-slate-500 tabular-nums xl:text-[13px]">${escapeHtml(item.kode)}</span>
+                        <span class="block truncate text-[15px] font-bold leading-snug text-slate-900 xl:text-[17px]">${escapeHtml(item.nama)}</span>
+                        <span class="mt-0.5 block font-mono text-xs font-semibold tracking-wide text-slate-600 tabular-nums xl:text-[13px]">${escapeHtml(item.kode)}</span>
                     </span>
-                    <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset xl:text-xs ${warnaBadge[item.status] ?? 'bg-slate-100 text-slate-600 ring-slate-200'}">${escapeHtml(item.status_label ?? '')}</span>
+                    <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${warnaBadge[item.status] ?? 'bg-slate-100 text-slate-700 ring-slate-200'}">${escapeHtml(item.status_label ?? '')}</span>
                 </div>`).join('');
         }
 
@@ -1750,37 +1764,37 @@ export function muatHalaman() {
 
                 const wadahTarget = drawer.querySelector('[data-drawer-target]');
                 if (wadahTarget) {
-                    const kodeId = Number(info.id_data) > 0 ? `<span class="font-mono text-[11px] text-slate-400">#${Number(info.id_data)}</span>` : '';
+                    const kodeId = Number(info.id_data) > 0 ? `<span class="font-mono text-xs font-medium text-slate-600 tabular-nums">#${Number(info.id_data)}</span>` : '';
                     if (info.tautan) {
                         wadahTarget.innerHTML = `
                             <div class="flex items-center justify-between gap-3">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="truncate text-[13px] font-semibold text-slate-800">${escapeHtml(info.judul_data ?? '-')}</span>
+                                        <span class="truncate text-[13px] font-semibold text-slate-900">${escapeHtml(info.judul_data ?? '-')}</span>
                                         ${kodeId}
                                     </div>
-                                    <p class="mt-0.5 text-[11px] text-slate-500">Data aktif dan dapat ditinjau langsung.</p>
+                                    <p class="mt-0.5 text-xs text-slate-600">Data aktif dan dapat ditinjau langsung.</p>
                                 </div>
-                                <a href="${escapeHtml(info.tautan)}" data-drawer-navigasi class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-solid px-3 py-2 text-[11.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0a4a45]">
+                                <a href="${escapeHtml(info.tautan)}" data-drawer-navigasi class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-teal-solid px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0a4a45]">
                                     <span>Buka Data</span>
                                     <i data-lucide="arrow-up-right" class="size-3.5"></i>
                                 </a>
                             </div>`;
                     } else if (info.terhapus) {
                         wadahTarget.innerHTML = `
-                            <div class="flex items-center gap-2.5 text-slate-600">
-                                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
+                            <div class="flex items-center gap-2.5 text-slate-700">
+                                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
                                     <i data-lucide="trash-2" class="size-4"></i>
                                 </span>
                                 <div class="min-w-0">
-                                    <p class="truncate text-[12.5px] font-semibold text-slate-700">${escapeHtml(info.judul_data ?? '-')}</p>
-                                    <p class="text-[11px] text-slate-400">Entitas ini sudah dihapus sehingga halaman detailnya tidak lagi tersedia.</p>
+                                    <p class="truncate text-[12.5px] font-semibold text-slate-900">${escapeHtml(info.judul_data ?? '-')}</p>
+                                    <p class="text-xs text-slate-600">Entitas ini sudah dihapus sehingga halaman detailnya tidak lagi tersedia.</p>
                                 </div>
                             </div>`;
                     } else {
                         wadahTarget.innerHTML = `
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[12.5px] font-semibold text-slate-700">${escapeHtml(info.judul_data ?? '-')}</span>
+                                <span class="text-[12.5px] font-semibold text-slate-900">${escapeHtml(info.judul_data ?? '-')}</span>
                                 ${kodeId}
                             </div>`;
                     }
@@ -1796,9 +1810,9 @@ export function muatHalaman() {
                     if (diffList.length > 0) {
                         wadahDiff.innerHTML = `
                             <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                                <table class="w-full text-left text-[12px]">
+                                <table class="w-full text-left text-xs">
                                     <thead>
-                                        <tr class="border-b border-slate-100 bg-slate-50/80 text-[10px] font-bold uppercase tracking-[.05em] text-slate-400">
+                                        <tr class="border-b border-slate-100 bg-slate-50/80 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                             <th class="w-[32%] px-3.5 py-2.5">Atribut</th>
                                             <th class="w-[34%] px-3.5 py-2.5">Sebelum</th>
                                             <th class="w-[34%] px-3.5 py-2.5">Sesudah</th>
@@ -1807,12 +1821,12 @@ export function muatHalaman() {
                                     <tbody class="divide-y divide-slate-100">
                                         ${diffList.map((baris) => `
                                             <tr>
-                                                <td class="px-3.5 py-2.5 align-top font-semibold text-slate-700">${escapeHtml(baris.label ?? '-')}</td>
+                                                <td class="px-3.5 py-2.5 align-top font-semibold text-slate-800">${escapeHtml(baris.label ?? '-')}</td>
                                                 <td class="px-3.5 py-2.5 align-top">
-                                                    <span class="inline-block break-words rounded-md bg-rose-50/90 px-2 py-0.5 text-[11.5px] font-medium text-rose-800 ring-1 ring-inset ring-rose-200/70">${escapeHtml(baris.sebelum ?? '-')}</span>
+                                                    <span class="inline-block break-words rounded-md bg-rose-50/90 px-2 py-0.5 text-xs font-medium text-rose-800 ring-1 ring-inset ring-rose-200/80">${escapeHtml(baris.sebelum ?? '-')}</span>
                                                 </td>
                                                 <td class="px-3.5 py-2.5 align-top">
-                                                    <span class="inline-block break-words rounded-md bg-emerald-50/90 px-2 py-0.5 text-[11.5px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200/70">${escapeHtml(baris.sesudah ?? '-')}</span>
+                                                    <span class="inline-block break-words rounded-md bg-emerald-50/90 px-2 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200/80">${escapeHtml(baris.sesudah ?? '-')}</span>
                                                 </td>
                                             </tr>`).join('')}
                                     </tbody>
@@ -1820,7 +1834,7 @@ export function muatHalaman() {
                             </div>`;
                     } else {
                         wadahDiff.innerHTML = `
-                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3.5 text-[12px] text-slate-500">
+                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3.5 text-xs text-slate-600">
                                 Aktivitas ini merupakan pencatatan peristiwa tanpa perubahan nilai atribut sebelum/sesudah.
                             </div>`;
                     }
@@ -1832,9 +1846,9 @@ export function muatHalaman() {
                 if (wrapMeta && wadahMeta) {
                     if (metaList.length > 0) {
                         wadahMeta.innerHTML = metaList.map((m) => `
-                            <div class="flex items-start justify-between gap-4 py-2.5 text-[12px]">
-                                <dt class="shrink-0 text-slate-500">${escapeHtml(m.label ?? '-')}</dt>
-                                <dd class="min-w-0 text-right font-medium text-slate-700 break-words">${escapeHtml(m.nilai ?? '-')}</dd>
+                            <div class="flex items-start justify-between gap-4 py-2.5 text-xs">
+                                <dt class="shrink-0 font-medium text-slate-600">${escapeHtml(m.label ?? '-')}</dt>
+                                <dd class="min-w-0 text-right font-semibold text-slate-800 break-words">${escapeHtml(m.nilai ?? '-')}</dd>
                             </div>`).join('');
                         wrapMeta.classList.remove('hidden');
                     } else {

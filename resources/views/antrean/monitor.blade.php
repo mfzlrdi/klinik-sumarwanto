@@ -51,10 +51,15 @@
     <meta name="theme-color" content="#0d5c56">
     <title>Monitor Antrean · {{ $logoNama }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
-            font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-optical-sizing: auto;
+            font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
         }
 
         body {
@@ -279,7 +284,7 @@
                         </div>
 
                         <p
-                            class="relative z-10 mt-3 text-[11px] font-semibold uppercase tracking-[.28em] text-teal-200/90 xl:text-xs">
+                            class="relative z-10 mt-3 text-xs font-semibold uppercase tracking-[.22em] text-[#bfe3dc] xl:text-xs">
                             Nomor Antrean
                         </p>
                         <p data-monitor-kode
@@ -350,10 +355,10 @@
                             class="dashboard-scrollbar flex flex-1 flex-col gap-2.5 overflow-y-auto p-3 lg:min-h-0 xl:p-3.5">
                             <div class="flex flex-1 flex-col items-center justify-center gap-2 px-3 py-6 text-center">
                                 <span
-                                    class="flex size-10 items-center justify-center rounded-xl bg-slate-100/90 text-slate-400">
+                                    class="flex size-10 items-center justify-center rounded-xl bg-slate-100/90 text-slate-500">
                                     <i data-lucide="inbox" class="size-5"></i>
                                 </span>
-                                <p class="text-sm font-medium text-slate-400">Belum ada antrean</p>
+                                <p class="text-sm font-medium text-slate-600">Belum ada antrean</p>
                             </div>
                         </div>
                     </div>

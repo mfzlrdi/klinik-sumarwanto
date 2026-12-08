@@ -166,7 +166,7 @@
                 <div class="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1">
                     <span class="kpi-card-value text-[30px] font-semibold leading-none tracking-[-.04em] tabular-nums">{{ $value }}</span>
                     @if ($nilaiDelta !== null)
-                        <span class="kpi-card-delta mb-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {{ $deltaClass }}">
+                        <span class="kpi-card-delta mb-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums {{ $deltaClass }}">
                             <i data-lucide="{{ $deltaIkon }}" class="size-3 shrink-0" aria-hidden="true"></i>
                             {{ $nilaiDelta > 0 ? '+' : '' }}{{ number_format($nilaiDelta, 1, ',', '.') }}%
                         </span>
@@ -200,10 +200,10 @@
         {{-- Footer kartu + progress bar rata bawah --}}
         <div class="mt-auto pt-3">
             <div class="flex items-center justify-between gap-2">
-                <span class="kpi-card-subtitle min-w-0 flex-1 truncate text-[10.5px] leading-4">{{ $subteks }}</span>
+                <span class="kpi-card-subtitle min-w-0 flex-1 truncate text-xs leading-4">{{ $subteks }}</span>
                 <div class="flex shrink-0 items-center gap-1.5">
                     @if ($nilaiDelta !== null)
-                        <span class="kpi-card-comparison text-[9.5px] font-medium uppercase tracking-[.08em]">{{ $labelBanding }}</span>
+                        <span class="kpi-card-comparison text-[11px] font-semibold uppercase tracking-[.06em]">{{ $labelBanding }}</span>
                     @endif
                     @if ($href)
                         <i data-lucide="arrow-right" class="kpi-card-arrow size-3.5 shrink-0" aria-hidden="true"></i>

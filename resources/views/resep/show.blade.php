@@ -38,14 +38,14 @@
                 <x-status-resep :status="$resep->status_resep" />
             </div>
             <dl class="mt-4 space-y-3 text-[12.5px]">
-                <div class="flex justify-between"><dt class="text-slate-400">Pasien</dt><dd class="font-semibold text-slate-700">{{ $resep->kunjungan->pasien->nama_lengkap }}</dd></div>
-                <div class="flex justify-between"><dt class="text-slate-400">Antrean</dt><dd class="font-semibold text-slate-700">{{ $resep->kunjungan->kodeAntrean() }}</dd></div>
-                <div class="flex justify-between"><dt class="text-slate-400">Dokter</dt><dd class="font-semibold text-slate-700">{{ $resep->dokter?->pengguna?->nama_lengkap ?? '-' }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-600">Pasien</dt><dd class="font-semibold text-slate-700">{{ $resep->kunjungan->pasien->nama_lengkap }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-600">Antrean</dt><dd class="font-semibold text-slate-700">{{ $resep->kunjungan->kodeAntrean() }}</dd></div>
+                <div class="flex justify-between"><dt class="text-slate-600">Dokter</dt><dd class="font-semibold text-slate-700">{{ $resep->dokter?->pengguna?->nama_lengkap ?? '-' }}</dd></div>
                 @if ($resep->difinalisasi_pada)
-                    <div class="flex justify-between"><dt class="text-slate-400">Difinalisasi</dt><dd class="font-semibold text-slate-700">{{ $resep->difinalisasi_pada->translatedFormat('j F Y H:i') }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-600">Difinalisasi</dt><dd class="font-semibold text-slate-700">{{ $resep->difinalisasi_pada->translatedFormat('j F Y H:i') }}</dd></div>
                 @endif
                 @if ($resep->status_resep?->value === 'dibatalkan')
-                    <div class="flex justify-between"><dt class="text-slate-400">Alasan pembatalan</dt><dd class="font-semibold text-rose-600">{{ $resep->alasan_pembatalan ?? '-' }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-600">Alasan pembatalan</dt><dd class="font-semibold text-rose-600">{{ $resep->alasan_pembatalan ?? '-' }}</dd></div>
                 @endif
             </dl>
             @if ($resep->catatan_resep)
@@ -65,7 +65,7 @@
                                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><i data-lucide="pill" class="size-4"></i></span>
                                 <div>
                                     <p class="text-[13px] font-semibold text-slate-800">{{ $rincian->nama_obat_saat_diresepkan }}</p>
-                                    <p class="mt-0.5 text-[11.5px] text-slate-400">
+                                    <p class="mt-0.5 text-[11.5px] text-slate-600">
                                         {{ collect([$rincian->kekuatan_saat_diresepkan, $rincian->bentuk_sediaan_saat_diresepkan])->filter()->implode(' · ') ?: '-' }}
                                     </p>
                                 </div>
@@ -73,13 +73,13 @@
                             <span class="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">{{ $rincian->jumlah_diresepkan }} {{ $rincian->satuan_jumlah ?? '' }}</span>
                         </div>
                         <div class="mt-3 grid grid-cols-1 gap-2 text-[12px] sm:grid-cols-2">
-                            @if ($rincian->dosis)<div><span class="text-slate-400">Dosis:</span> <span class="font-medium text-slate-700">{{ $rincian->dosis }}</span></div>@endif
-                            @if ($rincian->frekuensi_pemberian)<div><span class="text-slate-400">Frekuensi:</span> <span class="font-medium text-slate-700">{{ $rincian->frekuensi_pemberian }}</span></div>@endif
-                            @if ($rincian->cara_pemberian)<div><span class="text-slate-400">Cara:</span> <span class="font-medium text-slate-700">{{ $rincian->cara_pemberian }}</span></div>@endif
-                            @if ($rincian->lama_penggunaan_hari)<div><span class="text-slate-400">Lama:</span> <span class="font-medium text-slate-700">{{ $rincian->lama_penggunaan_hari }} hari</span></div>@endif
+                            @if ($rincian->dosis)<div><span class="text-slate-600">Dosis:</span> <span class="font-medium text-slate-700">{{ $rincian->dosis }}</span></div>@endif
+                            @if ($rincian->frekuensi_pemberian)<div><span class="text-slate-600">Frekuensi:</span> <span class="font-medium text-slate-700">{{ $rincian->frekuensi_pemberian }}</span></div>@endif
+                            @if ($rincian->cara_pemberian)<div><span class="text-slate-600">Cara:</span> <span class="font-medium text-slate-700">{{ $rincian->cara_pemberian }}</span></div>@endif
+                            @if ($rincian->lama_penggunaan_hari)<div><span class="text-slate-600">Lama:</span> <span class="font-medium text-slate-700">{{ $rincian->lama_penggunaan_hari }} hari</span></div>@endif
                         </div>
                         @if ($rincian->petunjuk_penggunaan)
-                            <p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[11.5px] text-amber-700"><i data-lucide="info" class="mr-1 inline size-3.5"></i>{{ $rincian->petunjuk_penggunaan }}</p>
+                            <p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900"><i data-lucide="info" class="mr-1 inline size-3.5"></i>{{ $rincian->petunjuk_penggunaan }}</p>
                         @endif
                     </li>
                 @endforeach

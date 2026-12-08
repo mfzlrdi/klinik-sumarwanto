@@ -40,10 +40,10 @@
 
     $delta = $delta !== null ? (float) $delta : null;
     $deltaClass = match (true) {
-        $delta === null => 'bg-slate-100 text-slate-500',
-        $delta > 0 => 'bg-emerald-50 text-emerald-600',
-        $delta < 0 => 'bg-rose-50 text-rose-600',
-        default => 'bg-slate-100 text-slate-500',
+        $delta === null => 'bg-slate-100 text-slate-700',
+        $delta > 0 => 'bg-emerald-50 text-emerald-800',
+        $delta < 0 => 'bg-rose-50 text-rose-800',
+        default => 'bg-slate-100 text-slate-700',
     };
     $deltaIkon = match (true) {
         $delta === null, $delta == 0.0 => 'minus',
@@ -55,11 +55,11 @@
 <article {{ $attributes->merge(['class' => 'group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 transition-all sm:p-4 xl:p-4.5 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_12px_28px_rgba(15,40,35,.08)]']) }}>
     <div class="flex items-start justify-between gap-2.5">
         <div class="min-w-0 flex-1">
-            <span class="block text-[11.5px] font-medium leading-snug text-slate-500 sm:text-[12px]">{{ $label }}</span>
+            <span class="block text-xs font-medium leading-snug text-slate-600 sm:text-[12.5px]">{{ $label }}</span>
             <div class="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1">
-                <span class="text-[22px] font-semibold leading-none tracking-[-.03em] text-slate-800 tabular-nums sm:text-[26px] xl:text-[27px]">{{ $value }}</span>
+                <span class="text-[22px] font-semibold leading-none tracking-[-.03em] text-slate-900 tabular-nums sm:text-[26px] xl:text-[27px]">{{ $value }}</span>
                 @if ($delta !== null)
-                    <span class="mb-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {{ $deltaClass }}">
+                    <span class="mb-0.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums {{ $deltaClass }}">
                         <i data-lucide="{{ $deltaIkon }}" class="size-3"></i>
                         {{ $delta > 0 ? '+' : '' }}{{ number_format($delta, 1, ',', '.') }}%
                     </span>
@@ -80,9 +80,9 @@
 
     @if ($rincian || $keterangan || $delta !== null)
         <div class="mt-3 flex items-end justify-between gap-2">
-            <span class="min-w-0 flex-1 text-[10.5px] leading-4 text-slate-400">{{ $rincian ?? $keterangan }}</span>
+            <span class="min-w-0 flex-1 text-xs leading-4 text-slate-600">{{ $rincian ?? $keterangan }}</span>
             @if ($delta !== null)
-                <span class="shrink-0 text-[9.5px] font-medium uppercase tracking-[.08em] text-slate-400">{{ $deltaLabel }}</span>
+                <span class="shrink-0 text-[11px] font-semibold uppercase tracking-[.06em] text-slate-600">{{ $deltaLabel }}</span>
             @endif
         </div>
     @endif

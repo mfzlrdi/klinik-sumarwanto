@@ -22,7 +22,7 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                         <x-status-kunjungan :status="$kunjungan->status_kunjungan" />
                         @if ($kunjungan->lewatHariBelumSelesai())
-                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10.5px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10.5px] font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
                                 <i data-lucide="triangle-alert" class="size-3 shrink-0" aria-hidden="true"></i>
                                 Lewat Hari · Perlu Diselesaikan
                             </span>
@@ -102,7 +102,7 @@
                     <span class="flex size-11 items-center justify-center rounded-xl bg-teal-solid text-[13px] font-bold text-white">{{ collect(explode(' ', $kunjungan->pasien->nama_lengkap))->take(2)->map(fn ($b) => mb_strtoupper(mb_substr($b, 0, 1)))->implode('') }}</span>
                     <div class="min-w-0">
                         <a href="{{ route('pasien.show', $kunjungan->pasien) }}" class="block truncate text-[14px] font-semibold text-slate-800 hover:text-teal-700 hover:underline">{{ $kunjungan->pasien->nama_lengkap }}</a>
-                        <span class="mt-0.5 block text-[11.5px] text-slate-400">{{ $kunjungan->pasien->nomor_rekam_medis }} · {{ $kunjungan->pasien->jenis_kelamin?->label() ?? '-' }}</span>
+                        <span class="mt-0.5 block text-[11.5px] text-slate-600">{{ $kunjungan->pasien->nomor_rekam_medis }} · {{ $kunjungan->pasien->jenis_kelamin?->label() ?? '-' }}</span>
                     </div>
                 </div>
             </section>
@@ -110,7 +110,7 @@
             <section class="rounded-2xl border border-slate-200 bg-white p-5">
                 <h2 class="text-[13.5px] font-semibold text-slate-800">Keluhan awal</h2>
                 <p class="mt-2 text-[12.5px] leading-6 text-slate-600">{{ $kunjungan->keluhan_awal ?? 'Tidak ada keluhan yang dicatat.' }}</p>
-                <div class="mt-3 border-t border-slate-100 pt-3 text-[11px] text-slate-400">Didaftarkan oleh {{ $kunjungan->pendaftar?->nama_lengkap ?? '-' }} · {{ $kunjungan->dibuat_pada?->translatedFormat('j F Y H:i') }}</div>
+                <div class="mt-3 border-t border-slate-100 pt-3 text-[11px] text-slate-600">Didaftarkan oleh {{ $kunjungan->pendaftar?->nama_lengkap ?? '-' }} · {{ $kunjungan->dibuat_pada?->translatedFormat('j F Y H:i') }}</div>
             </section>
         </div>
 
@@ -120,10 +120,10 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Pemeriksaan medis</h2>
-                            <p class="mt-0.5 text-[11px] text-slate-400">Catatan klinis dokter untuk kunjungan ini.</p>
+                            <p class="mt-0.5 text-[11px] text-slate-600">Catatan klinis dokter untuk kunjungan ini.</p>
                         </div>
                         @if ($kunjungan->rekamMedis)
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200"><i data-lucide="check" class="size-3.5"></i>Tersedia</span>
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200"><i data-lucide="check" class="size-3.5"></i>Tersedia</span>
                         @endif
                     </div>
 
@@ -131,9 +131,9 @@
                         <a href="{{ route('rekam-medis.show', $kunjungan->rekamMedis) }}" class="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 transition-colors hover:border-teal-300 hover:bg-teal-50/40">
                             <span class="flex items-center gap-3">
                                 <span class="flex size-9 items-center justify-center rounded-lg bg-teal-solid text-white"><i data-lucide="heart-pulse" class="size-4"></i></span>
-                                <span><span class="block text-[12.5px] font-semibold text-slate-700">Lihat catatan medis</span><span class="mt-0.5 block text-[11px] text-slate-400">{{ $kunjungan->rekamMedis->status_rekam_medis?->label() ?? 'Draf' }}</span></span>
+                                <span><span class="block text-[12.5px] font-semibold text-slate-700">Lihat catatan medis</span><span class="mt-0.5 block text-[11px] text-slate-600">{{ $kunjungan->rekamMedis->status_rekam_medis?->label() ?? 'Draf' }}</span></span>
                             </span>
-                            <i data-lucide="arrow-right" class="size-4 text-slate-400"></i>
+                            <i data-lucide="arrow-right" class="size-4 text-slate-500"></i>
                         </a>
                     @else
                         <a href="{{ route('rekam-medis.create', $kunjungan) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12px] font-semibold text-white shadow-sm hover:bg-teal-deep">
@@ -146,7 +146,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Resep obat</h2>
-                            <p class="mt-0.5 text-[11px] text-slate-400">Resep yang terhubung dengan kunjungan ini.</p>
+                            <p class="mt-0.5 text-[11px] text-slate-600">Resep yang terhubung dengan kunjungan ini.</p>
                         </div>
                     </div>
 
@@ -154,9 +154,9 @@
                         <a href="{{ route('resep.show', $kunjungan->resep) }}" class="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 transition-colors hover:border-teal-300 hover:bg-teal-50/40">
                             <span class="flex items-center gap-3">
                                 <span class="flex size-9 items-center justify-center rounded-lg bg-violet-500 text-white"><i data-lucide="pill" class="size-4"></i></span>
-                                <span><span class="block text-[12.5px] font-semibold text-slate-700">{{ $kunjungan->resep->nomor_resep }}</span><span class="mt-0.5 block text-[11px] text-slate-400"><x-status-resep :status="$kunjungan->resep->status_resep" /></span></span>
+                                <span><span class="block text-[12.5px] font-semibold text-slate-700">{{ $kunjungan->resep->nomor_resep }}</span><span class="mt-0.5 block text-[11px] text-slate-600"><x-status-resep :status="$kunjungan->resep->status_resep" /></span></span>
                             </span>
-                            <i data-lucide="arrow-right" class="size-4 text-slate-400"></i>
+                            <i data-lucide="arrow-right" class="size-4 text-slate-500"></i>
                         </a>
                     @else
                         <a href="{{ route('resep.create', $kunjungan) }}" class="mt-4 inline-flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-4 py-2.5 text-[12px] font-semibold text-violet-700 hover:bg-violet-100">

@@ -52,9 +52,9 @@ const sinkronLabel = (selectEl) => {
     const placeholder = isPlaceholderOpsi(terpilih);
 
     labelEl.textContent = teks;
-    labelEl.classList.toggle('text-slate-400', placeholder);
+    labelEl.classList.toggle('text-slate-500', placeholder);
     labelEl.classList.toggle('font-normal', placeholder);
-    labelEl.classList.toggle('text-slate-700', !placeholder);
+    labelEl.classList.toggle('text-slate-900', !placeholder);
     labelEl.classList.toggle('font-medium', !placeholder);
 };
 
@@ -165,15 +165,15 @@ const renderOpsi = (kueriMentah = '') => {
         const terpilih = item.value === nilaiSaatIni;
         const duaBaris = item.meta !== '';
         const warnaTeks = item.placeholder
-            ? 'text-slate-400 italic'
-            : (terpilih ? 'text-teal-800' : 'text-slate-700');
+            ? 'text-slate-500 italic'
+            : (terpilih ? 'text-[#0f5c52]' : 'text-slate-900');
 
         return `<button type="button" role="option" data-combobox-nilai="${escapeHtml(item.value)}" aria-selected="${terpilih ? 'true' : 'false'}" class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-teal-50/80 ${terpilih ? 'bg-teal-50/60' : ''}">
             <span class="min-w-0 flex-1">
-                <span class="block truncate ${duaBaris ? 'text-[12px] font-semibold' : 'text-[12.5px] font-medium'} ${warnaTeks}">${escapeHtml(item.nama)}</span>
-                ${duaBaris ? `<span class="mt-0.5 block truncate text-[10.5px] text-slate-400">${escapeHtml(item.meta)}</span>` : ''}
+                <span class="block truncate ${duaBaris ? 'text-xs font-semibold' : 'text-[12.5px] font-medium'} ${warnaTeks}">${escapeHtml(item.nama)}</span>
+                ${duaBaris ? `<span class="mt-0.5 block truncate text-xs text-slate-600">${escapeHtml(item.meta)}</span>` : ''}
             </span>
-            ${terpilih ? '<i data-lucide="check" class="size-3.5 shrink-0 text-teal-600"></i>' : ''}
+            ${terpilih ? '<i data-lucide="check" class="size-3.5 shrink-0 text-[#0f5c52]"></i>' : ''}
         </button>`;
     }).join('');
 
@@ -239,15 +239,15 @@ const bukaPanel = (selectEl) => {
     panel.innerHTML = `
         <div class="border-b border-slate-100 bg-slate-50/70 p-2">
             <div class="relative">
-                <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400"></i>
-                <input type="search" data-combobox-cari autocomplete="off" placeholder="${escapeHtml(placeholderCari)}" class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
-                <button type="button" data-combobox-bersih class="hidden absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" title="Bersihkan pencarian" aria-label="Bersihkan pencarian">
+                <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-500"></i>
+                <input type="search" data-combobox-cari autocomplete="off" placeholder="${escapeHtml(placeholderCari)}" class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                <button type="button" data-combobox-bersih class="hidden absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800" title="Bersihkan pencarian" aria-label="Bersihkan pencarian">
                     <i data-lucide="x" class="size-3"></i>
                 </button>
             </div>
         </div>
         <div data-combobox-opsi role="listbox" class="dashboard-scrollbar max-h-[240px] overflow-y-auto py-1"></div>
-        <p data-combobox-kosong class="hidden px-3 py-5 text-center text-[11.5px] text-slate-400">Pilihan tidak ditemukan.</p>
+        <p data-combobox-kosong class="hidden px-3 py-5 text-center text-xs text-slate-600">Pilihan tidak ditemukan.</p>
     `;
 
     document.body.appendChild(panel);
@@ -411,7 +411,7 @@ const tingkatkanSelect = (selectEl) => {
 
     trigger.innerHTML = `
         <span data-combobox-label class="min-w-0 flex-1 truncate"></span>
-        <i data-lucide="chevron-down" data-combobox-ikon class="${isKompak ? 'size-3.5' : 'size-4'} shrink-0 text-slate-400 transition-transform duration-150"></i>
+        <i data-lucide="chevron-down" data-combobox-ikon class="${isKompak ? 'size-3.5' : 'size-4'} shrink-0 text-slate-500 transition-transform duration-150"></i>
     `;
 
     selectEl.dataset.comboboxSiap = '1';

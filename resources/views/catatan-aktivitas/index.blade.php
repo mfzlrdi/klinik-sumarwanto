@@ -26,7 +26,7 @@
             </div>
 
             <div class="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,40,35,.03)]">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-100">
                     <i data-lucide="activity" class="size-5"></i>
                 </span>
                 <div class="min-w-0 flex-1">
@@ -36,7 +36,7 @@
             </div>
 
             <div class="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,40,35,.03)]">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-100">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-800 ring-1 ring-inset ring-sky-100">
                     <i data-lucide="users" class="size-5"></i>
                 </span>
                 <div class="min-w-0 flex-1">
@@ -228,7 +228,7 @@
                                         <div class="flex items-start justify-between gap-3">
                                             <div class="flex min-w-0 items-center gap-2.5">
                                                 @if ($info['aktor_sistem'])
-                                                    <span class="flex size-9 aspect-square shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-inset ring-slate-200">
+                                                    <span class="flex size-9 aspect-square shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200">
                                                         <i data-lucide="settings" class="size-4" aria-hidden="true"></i>
                                                     </span>
                                                 @else
@@ -257,8 +257,8 @@
                                                 <i data-lucide="{{ $info['entitas_ikon'] }}" class="size-3.5 text-teal-600"></i>
                                                 <span data-highlight>{{ $info['entitas_label'] }}</span>
                                                 @if ($info['id_data'] > 0)
-                                                    <span class="text-slate-300">·</span>
-                                                    <span data-highlight class="font-mono text-[10.5px] text-slate-400">#{{ $info['id_data'] }}</span>
+                                                    <span class="text-slate-600">·</span>
+                                                    <span data-highlight class="font-mono text-[10.5px] text-slate-600">#{{ $info['id_data'] }}</span>
                                                 @endif
                                             </div>
                                             <p data-highlight class="mt-1 text-[12.5px] font-medium leading-snug text-slate-700">{{ $info['kalimat'] }}</p>
@@ -268,15 +268,15 @@
                                             <div class="mobile-card-accordion-inner">
                                                 <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-slate-50/80 p-3">
                                                     <div class="col-span-2 min-w-0">
-                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Waktu lengkap</dt>
+                                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Waktu lengkap</dt>
                                                         <dd class="mt-0.5 text-[12.5px] text-slate-700 tabular-nums">{{ $info['waktu_lengkap'] }}</dd>
                                                     </div>
                                                     <div class="col-span-2 min-w-0">
-                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Peran</dt>
+                                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Peran</dt>
                                                         <dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $info['aktor_peran'] }}</dd>
                                                     </div>
                                                     <div class="col-span-2 min-w-0">
-                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Data terkait</dt>
+                                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Data terkait</dt>
                                                         <dd class="mt-1">
                                                             @if ($info['tautan'])
                                                                 <a href="{{ $info['tautan'] }}" data-stop-drawer data-highlight
@@ -290,19 +290,19 @@
                                                         </dd>
                                                     </div>
                                                     <div class="col-span-2 min-w-0">
-                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Alasan</dt>
+                                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Alasan</dt>
                                                         <dd data-highlight class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $info['alasan'] ?: '-' }}</dd>
                                                     </div>
                                                     <div class="min-w-0">
-                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Perubahan</dt>
+                                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Perubahan</dt>
                                                         <dd class="mt-0.5 text-[12.5px] text-slate-700 tabular-nums">{{ count($info['diff']) > 0 ? count($info['diff']).' atribut' : '-' }}</dd>
                                                     </div>
                                                     <div class="min-w-0">
-                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Alamat IP</dt>
+                                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Alamat IP</dt>
                                                         <dd class="mt-0.5 break-all text-[12.5px] text-slate-700 tabular-nums">{{ $info['alamat_ip'] }}</dd>
                                                     </div>
                                                     <div class="col-span-2 min-w-0">
-                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Perangkat</dt>
+                                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Perangkat</dt>
                                                         <dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $info['perangkat'] ?: '-' }}</dd>
                                                     </div>
                                                 </dl>
@@ -328,7 +328,7 @@
                         <div class="hidden overflow-x-auto md:block">
                             <table class="w-full min-w-[880px] text-left">
                                 <thead>
-                                    <tr class="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                    <tr class="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                         <x-sortable-th kunci="dibuat_pada" label="Waktu" class="w-[185px]" />
                                         <th scope="col" class="w-[220px] px-5 py-3">Pengguna</th>
                                         <x-sortable-th kunci="jenis_aktivitas" label="Jenis" class="w-[155px]" />
@@ -348,14 +348,14 @@
                                                 {{-- Waktu --}}
                                                 <td class="px-5 py-3.5 align-top">
                                                     <span class="block text-[12.5px] font-semibold text-slate-700">{{ $info['waktu_relatif'] }}</span>
-                                                    <span class="mt-0.5 block text-[11px] text-slate-400 tabular-nums">{{ $info['waktu_lengkap'] }}</span>
+                                                    <span class="mt-0.5 block text-[11px] text-slate-600 tabular-nums">{{ $info['waktu_lengkap'] }}</span>
                                                 </td>
 
                                                 {{-- Pengguna --}}
                                                 <td class="px-5 py-3.5 align-top">
                                                     @if ($info['aktor_sistem'])
                                                         <div class="flex items-center gap-2.5">
-                                                            <span class="flex size-9 aspect-square shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-inset ring-slate-200">
+                                                            <span class="flex size-9 aspect-square shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200">
                                                                 <i data-lucide="settings" class="size-4" aria-hidden="true"></i>
                                                             </span>
                                                             <div class="min-w-0">
@@ -395,8 +395,8 @@
                                                         <i data-lucide="{{ $info['entitas_ikon'] }}" class="size-3.5 text-teal-600"></i>
                                                         <span data-highlight>{{ $info['entitas_label'] }}</span>
                                                         @if ($info['id_data'] > 0)
-                                                            <span class="text-slate-300">·</span>
-                                                            <span data-highlight class="font-mono text-[10.5px] text-slate-400">#{{ $info['id_data'] }}</span>
+                                                            <span class="text-slate-600">·</span>
+                                                            <span data-highlight class="font-mono text-[10.5px] text-slate-600">#{{ $info['id_data'] }}</span>
                                                         @endif
                                                     </div>
 
@@ -422,7 +422,7 @@
                                                             </a>
                                                         @elseif ($info['terhapus'])
                                                             <span class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11.5px] font-medium text-slate-500">
-                                                                <i data-lucide="trash-2" class="size-3 shrink-0 text-slate-400"></i>
+                                                                <i data-lucide="trash-2" class="size-3 shrink-0 text-slate-500"></i>
                                                                 <span data-highlight class="truncate">{{ $info['judul_data'] }}</span>
                                                             </span>
                                                         @elseif ($info['entitas_kode'] !== 'autentikasi')
@@ -432,7 +432,7 @@
                                                         @endif
 
                                                         @if (count($info['diff']) > 0)
-                                                            <span class="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200/70">
+                                                            <span class="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-800 ring-1 ring-inset ring-sky-200/70">
                                                                 {{ count($info['diff']) }} perubahan atribut
                                                             </span>
                                                         @endif
@@ -481,7 +481,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span data-drawer-jenis class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset"></span>
                                 <span data-drawer-modul class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-slate-500"></span>
-                                <span data-drawer-id class="font-mono text-[11px] text-slate-400"></span>
+                                <span data-drawer-id class="font-mono text-[11px] text-slate-600"></span>
                             </div>
                             <h2 id="judul-drawer-audit" class="mt-1.5 text-[15px] font-bold text-slate-800">Rincian Catatan Aktivitas</h2>
                         </div>
@@ -523,14 +523,14 @@
 
                         {{-- Data Terkait --}}
                         <div>
-                            <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-400">Data Terkait</h3>
+                            <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-600">Data Terkait</h3>
                             <div data-drawer-target class="mt-2 rounded-xl border border-slate-200 bg-white p-3.5"></div>
                         </div>
 
                         {{-- Rincian Perubahan (Sebelum -> Sesudah) --}}
                         <div>
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-400">Perbandingan Perubahan Data</h3>
+                                <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-600">Perbandingan Perubahan Data</h3>
                                 <span data-drawer-diff-count class="rounded-md bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600"></span>
                             </div>
                             <div data-drawer-diff class="mt-2"></div>
@@ -538,13 +538,13 @@
 
                         {{-- Informasi Kontekstual Tambahan --}}
                         <div data-drawer-meta-wrap class="hidden">
-                            <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-400">Keterangan Tambahan</h3>
+                            <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-600">Keterangan Tambahan</h3>
                             <dl data-drawer-meta class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white px-4 py-1"></dl>
                         </div>
 
                         {{-- Metadata Teknis --}}
                         <div>
-                            <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-400">Metadata Teknis & Keamanan</h3>
+                            <h3 class="text-[11px] font-bold uppercase tracking-[.06em] text-slate-600">Metadata Teknis & Keamanan</h3>
                             <dl class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-1 text-[12px]">
                                 <div class="flex items-center justify-between gap-4 py-2.5">
                                     <dt class="text-slate-500">ID Log Audit</dt>
@@ -558,7 +558,7 @@
                                     <dt class="shrink-0 text-slate-500">Perangkat / Peramban</dt>
                                     <dd class="min-w-0 text-right">
                                         <span data-drawer-perangkat class="block font-medium text-slate-700"></span>
-                                        <span data-drawer-ua class="mt-0.5 block break-all text-[10.5px] leading-snug text-slate-400"></span>
+                                        <span data-drawer-ua class="mt-0.5 block break-all text-[10.5px] leading-snug text-slate-600"></span>
                                     </dd>
                                 </div>
                             </dl>
@@ -567,7 +567,7 @@
 
                     {{-- Footer Drawer --}}
                     <div class="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 sm:px-6">
-                        <span class="text-[11px] text-slate-400">Tekan <kbd class="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600">Esc</kbd> untuk menutup</span>
+                        <span class="text-[11px] text-slate-600">Tekan <kbd class="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-600">Esc</kbd> untuk menutup</span>
                         <button
                             type="button"
                             data-audit-tutup

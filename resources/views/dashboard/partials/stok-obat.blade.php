@@ -7,7 +7,7 @@
     <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
             <h2 class="text-[13.5px] font-semibold text-slate-800">Stok obat perlu dipantau</h2>
-            <p class="mt-0.5 text-[11px] text-slate-400">
+            <p class="mt-0.5 text-[11px] text-slate-600">
                 @if ($totalObat > 0)
                     {{ $totalObat }} jenis perlu restock.
                 @else
@@ -26,7 +26,7 @@
                 <i data-lucide="circle-check" class="size-5"></i>
             </span>
             <p class="mt-3 text-[12.5px] font-semibold text-slate-700">Semua stok obat dalam kondisi aman</p>
-            <p class="mt-1 text-[11px] leading-5 text-slate-400">Tidak ada obat aktif yang habis atau berada pada batas minimum.</p>
+            <p class="mt-1 text-[11px] leading-5 text-slate-600">Tidak ada obat aktif yang habis atau berada pada batas minimum.</p>
         </div>
     @else
         <ul class="dashboard-scrollbar max-h-[300px] divide-y divide-slate-50 overflow-y-auto overscroll-contain">
@@ -49,10 +49,10 @@
                                     {{ $habis ? 'Habis' : 'Menipis' }}
                                 </span>
                             </div>
-                            <p class="mt-0.5 text-[10.5px] text-slate-400">
+                            <p class="mt-0.5 text-[10.5px] text-slate-600">
                                 Stok: <span class="font-semibold tabular-nums {{ $infoStok['kelas_angka'] }}">{{ $item->stok }} {{ $item->satuan_obat }}</span>
                                 · Min: <span class="font-medium text-slate-500 tabular-nums">{{ $item->batasStokMinimum() }}</span>
-                                <span class="text-slate-400 tabular-nums">({{ $persenMin }}%)</span>
+                                <span class="text-slate-600 tabular-nums">({{ $persenMin }}%)</span>
                             </p>
                             <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                                 <div class="stok-bar-tumbuh h-full rounded-full {{ $habis ? 'bg-rose-500' : 'bg-amber-500' }}" style="width: {{ $lebarBar }}%"></div>
@@ -73,7 +73,7 @@
             <div class="shrink-0 border-t border-slate-100 px-5 py-3">
                 <form method="POST" action="{{ route('stok.notifikasi') }}" data-confirm data-confirm-title="Beri tahu administrator?" data-confirm-message="Administrator akan menerima notifikasi tentang {{ $totalObat }} jenis obat yang perlu restock." data-confirm-label="Ya, kirim" data-confirm-ikon="bell-ring">
                     @csrf
-                    <button type="submit" class="inline-flex w-full items-center justify-between gap-2 rounded-lg bg-rose-50 px-3 py-2 text-[11.5px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">
+                    <button type="submit" class="inline-flex w-full items-center justify-between gap-2 rounded-lg bg-rose-50 px-3 py-2 text-[11.5px] font-semibold text-rose-800 ring-1 ring-inset ring-rose-200 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400">
                         <span class="inline-flex items-center gap-1.5"><i data-lucide="bell-ring" class="size-3.5"></i>Beri tahu administrator</span>
                         <i data-lucide="send" class="size-3.5"></i>
                     </button>

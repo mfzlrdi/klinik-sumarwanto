@@ -233,9 +233,9 @@ body {
 .login-hero-sub {
     max-width: 27rem;
     margin-top: .85rem;
-    font-size: .8125rem;
+    font-size: .875rem;
     line-height: 1.55;
-    color: rgba(255, 255, 255, .87);
+    color: #e6f4f1;
 }
 
 .login-hero-note {
@@ -376,7 +376,7 @@ body {
 }
 
 .field-input::placeholder {
-    color: color-mix(in oklab, var(--color-muted-foreground) 72%, transparent);
+    color: #64748b;
 }
 
 .field-input:hover {

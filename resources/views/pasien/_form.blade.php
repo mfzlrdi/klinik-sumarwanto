@@ -124,7 +124,7 @@
                             <label for="nama_lengkap" class="block text-[12px] font-semibold text-slate-700">
                                 Nama lengkap <span class="text-rose-500">*</span>
                             </label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Wajib · Min. 3 karakter</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Wajib · Min. 3 karakter</span>
                         </div>
                         <input id="nama_lengkap"
                             name="nama_lengkap"
@@ -135,7 +135,7 @@
                             placeholder="Contoh: Budi Santoso"
                             aria-describedby="hint-nama-pasien err-nama-pasien"
                             @if ($errors->has('nama_lengkap')) aria-invalid="true" @endif
-                            class="w-full rounded-xl border {{ $errors->has('nama_lengkap') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
+                            class="w-full rounded-xl border {{ $errors->has('nama_lengkap') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
                         <x-help-text id="hint-nama-pasien" text="Tuliskan nama lengkap sesuai KTP atau kartu identitas pasien." />
                         <p id="err-nama-pasien" data-validasi-pesan="nama_lengkap" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nama_lengkap')) hidden @endunless">{{ $errors->first('nama_lengkap') }}</p>
                     </div>
@@ -143,7 +143,7 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="nomor_identitas" class="block text-[12px] font-semibold text-slate-700">Nomor identitas (NIK)</label>
-                            <span data-nik-counter class="text-[10.5px] font-semibold tabular-nums {{ is_array($nikDuplikatAwal) ? 'text-rose-600' : ($panjangNikAwal === 16 ? 'text-teal-700' : 'text-slate-400') }}">
+                            <span data-nik-counter class="text-[10.5px] font-semibold tabular-nums {{ is_array($nikDuplikatAwal) ? 'text-rose-600' : ($panjangNikAwal === 16 ? 'text-teal-700' : 'text-slate-600') }}">
                                 {{ $panjangNikAwal > 0 ? $panjangNikAwal.'/16' : '0/16 · Opsional' }}
                             </span>
                         </div>
@@ -158,7 +158,7 @@
                                 placeholder="Contoh: 3374011205980004"
                                 aria-describedby="hint-nik err-nik banner-nik-duplikat"
                                 @if ($errors->has('nomor_identitas') || is_array($nikDuplikatAwal)) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ ($errors->has('nomor_identitas') || is_array($nikDuplikatAwal)) ? 'border-rose-500 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-3.5 pr-9 text-[13px] tracking-[0.02em] text-slate-700 placeholder:tracking-normal placeholder:text-slate-400 tabular-nums transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
+                                class="w-full rounded-xl border {{ ($errors->has('nomor_identitas') || is_array($nikDuplikatAwal)) ? 'border-rose-500 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-3.5 pr-9 text-[13px] tracking-[0.02em] text-slate-700 placeholder:tracking-normal placeholder:text-slate-500 tabular-nums transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
                             <span data-nik-spinner aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-3 hidden items-center text-teal-600">
                                 <i data-lucide="refresh-cw" class="size-3.5 animate-spin"></i>
                             </span>
@@ -231,7 +231,7 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="jenis_kelamin" class="block text-[12px] font-semibold text-slate-700">Jenis kelamin</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional</span>
                         </div>
                         <select id="jenis_kelamin"
                             name="jenis_kelamin"
@@ -264,10 +264,10 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="nomor_telepon" class="block text-[12px] font-semibold text-slate-700">Nomor telepon</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional · 08xx / +62</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional · 08xx / +62</span>
                         </div>
                         <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                 <i data-lucide="phone" class="size-4"></i>
                             </span>
                             <input id="nomor_telepon"
@@ -280,7 +280,7 @@
                                 placeholder="Contoh: 081234567890"
                                 aria-describedby="hint-telepon-pasien err-telepon-pasien banner-telepon-duplikat"
                                 @if ($errors->has('nomor_telepon')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('nomor_telepon') ? 'border-rose-400 ring-2 ring-rose-500/15' : (is_array($teleponDuplikatAwal) ? 'border-amber-400 ring-2 ring-amber-500/15' : 'border-slate-200') }} bg-white py-2.5 pl-10 pr-9 text-[13px] text-slate-700 placeholder:text-slate-400 tabular-nums transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
+                                class="w-full rounded-xl border {{ $errors->has('nomor_telepon') ? 'border-rose-400 ring-2 ring-rose-500/15' : (is_array($teleponDuplikatAwal) ? 'border-amber-400 ring-2 ring-amber-500/15' : 'border-slate-200') }} bg-white py-2.5 pl-10 pr-9 text-[13px] text-slate-700 placeholder:text-slate-500 tabular-nums transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
                             <span data-telepon-spinner aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-3 hidden items-center text-teal-600">
                                 <i data-lucide="refresh-cw" class="size-3.5 animate-spin"></i>
                             </span>
@@ -338,10 +338,10 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="alamat_email" class="block text-[12px] font-semibold text-slate-700">Alamat email</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional · Email valid</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional · Email valid</span>
                         </div>
                         <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                 <i data-lucide="mail" class="size-4"></i>
                             </span>
                             <input id="alamat_email"
@@ -353,7 +353,7 @@
                                 placeholder="Contoh: nama@email.com"
                                 aria-describedby="hint-email-pasien err-email-pasien"
                                 @if ($errors->has('alamat_email')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('alamat_email') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
+                                class="w-full rounded-xl border {{ $errors->has('alamat_email') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">
                         </div>
                         <x-help-text id="hint-email-pasien" text="Kosongkan bila pasien tidak memiliki alamat email aktif." />
                         <p id="err-email-pasien" data-validasi-pesan="alamat_email" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('alamat_email')) hidden @endunless">{{ $errors->first('alamat_email') }}</p>
@@ -362,10 +362,10 @@
                     <div class="sm:col-span-2">
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="alamat" class="block text-[12px] font-semibold text-slate-700">Alamat</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 255</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 255</span>
                         </div>
                         <div class="relative">
-                            <span class="pointer-events-none absolute left-3.5 top-3 text-slate-400">
+                            <span class="pointer-events-none absolute left-3.5 top-3 text-slate-600">
                                 <i data-lucide="map-pin" class="size-4"></i>
                             </span>
                             <textarea id="alamat"
@@ -375,7 +375,7 @@
                                 placeholder="Contoh: Jl. Kesehatan No. 10, RT 02/RW 04, Yogyakarta"
                                 aria-describedby="hint-alamat-pasien err-alamat-pasien"
                                 @if ($errors->has('alamat')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('alamat') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">{{ $nilaiAlamat }}</textarea>
+                                class="w-full rounded-xl border {{ $errors->has('alamat') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">{{ $nilaiAlamat }}</textarea>
                         </div>
                         <x-help-text id="hint-alamat-pasien" text="Alamat domisili saat ini untuk melengkapi data pendaftaran dan surat medis." />
                         <p id="err-alamat-pasien" data-validasi-pesan="alamat" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('alamat')) hidden @endunless">{{ $errors->first('alamat') }}</p>
@@ -398,7 +398,7 @@
                 <div>
                     <div class="mb-1.5 flex items-center justify-between gap-2">
                         <label for="catatan_administratif" class="block text-[12px] font-semibold text-slate-700">Catatan administratif</label>
-                        <span data-catatan-counter class="text-[10.5px] font-medium text-slate-400 tabular-nums">{{ mb_strlen($nilaiCatatan) }} karakter</span>
+                        <span data-catatan-counter class="text-[10.5px] font-medium text-slate-600 tabular-nums">{{ mb_strlen($nilaiCatatan) }} karakter</span>
                     </div>
                     <textarea id="catatan_administratif"
                         name="catatan_administratif"
@@ -406,7 +406,7 @@
                         placeholder="Catatan non-medis (mis. nama penanggung jawab / kontak darurat, opsional)"
                         aria-describedby="hint-catatan-admin err-catatan-admin"
                         @if ($errors->has('catatan_administratif')) aria-invalid="true" @endif
-                        class="w-full rounded-xl border {{ $errors->has('catatan_administratif') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">{{ $nilaiCatatan }}</textarea>
+                        class="w-full rounded-xl border {{ $errors->has('catatan_administratif') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/15">{{ $nilaiCatatan }}</textarea>
                     <x-help-text id="hint-catatan-admin" text="Khusus catatan administrasi (jangan masukkan diagnosa medis di kolom ini)." />
                     <p id="err-catatan-admin" data-validasi-pesan="catatan_administratif" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('catatan_administratif')) hidden @endunless">{{ $errors->first('catatan_administratif') }}</p>
                 </div>
@@ -477,7 +477,7 @@
                 <div class="mt-4 space-y-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
                     <div class="flex items-start justify-between gap-3 text-[12px]">
                         <span class="flex items-center gap-1.5 font-medium text-slate-500">
-                            <i data-lucide="id-card" class="size-3.5 text-slate-400"></i>
+                            <i data-lucide="id-card" class="size-3.5 text-slate-500"></i>
                             NIK
                         </span>
                         <span data-preview-nik class="truncate text-right font-semibold text-slate-700 tabular-nums">
@@ -487,7 +487,7 @@
                     <div class="border-t border-slate-200/60"></div>
                     <div class="flex items-start justify-between gap-3 text-[12px]">
                         <span class="flex items-center gap-1.5 font-medium text-slate-500">
-                            <i data-lucide="phone" class="size-3.5 text-slate-400"></i>
+                            <i data-lucide="phone" class="size-3.5 text-slate-500"></i>
                             Telepon
                         </span>
                         <span data-preview-telepon class="truncate text-right font-semibold text-slate-700 tabular-nums">
@@ -498,12 +498,12 @@
 
                 {{-- Checklist Kelengkapan Validasi --}}
                 <div class="mt-4 border-t border-slate-100 pt-3.5">
-                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">
+                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">
                         <i data-lucide="list-checks" class="size-3.5"></i>
                         Kelengkapan Validasi
                     </p>
                     <ul class="space-y-1.5 text-[11.5px]">
-                        <li data-cek-item="nama" class="flex items-center gap-2 {{ $namaValidAwal ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="nama" class="flex items-center gap-2 {{ $namaValidAwal ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $namaValidAwal ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Nama lengkap telah diisi (min. 3 karakter)</span>
                         </li>

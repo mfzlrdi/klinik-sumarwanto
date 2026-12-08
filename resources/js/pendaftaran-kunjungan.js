@@ -354,11 +354,11 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
             if (q !== '') {
                 daftarEl.innerHTML = `
                     <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
-                        <span class="flex size-12 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-400">
+                        <span class="flex size-12 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-500">
                             <i data-lucide="search-x" class="size-5"></i>
                         </span>
-                        <p class="mt-3.5 max-w-md break-words text-[13.5px] font-semibold leading-snug text-slate-800">Tidak ditemukan pasien untuk <span class="text-teal-800">“${escapeHtml(q)}”</span></p>
-                        <p class="mt-1.5 max-w-sm text-[12px] leading-5 text-slate-500">Periksa kembali ejaan nama, nomor rekam medis, telepon, atau NIK.</p>
+                        <p class="mt-3.5 max-w-md break-words text-[13.5px] font-semibold leading-snug text-slate-900">Tidak ditemukan pasien untuk <span class="text-[#0f5c52]">“${escapeHtml(q)}”</span></p>
+                        <p class="mt-1.5 max-w-sm text-xs leading-5 text-slate-600">Periksa kembali ejaan nama, nomor rekam medis, telepon, atau NIK.</p>
                         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
                             <button type="button" data-reset-cari class="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-[12px] font-medium text-slate-700 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50/40 hover:text-teal-900">
                                 <i data-lucide="x" class="size-3.5"></i>Reset pencarian
@@ -371,11 +371,11 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
             } else {
                 daftarEl.innerHTML = `
                     <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
-                        <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                        <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
                             <i data-lucide="users" class="size-6"></i>
                         </span>
-                        <p class="mt-3.5 text-[13.5px] font-semibold text-slate-700">Belum ada pasien terdaftar</p>
-                        <p class="mt-1 max-w-[32ch] text-[12px] leading-5 text-slate-500">Tambahkan data pasien baru terlebih dahulu sebelum mendaftarkan kunjungan.</p>
+                        <p class="mt-3.5 text-[13.5px] font-semibold text-slate-900">Belum ada pasien terdaftar</p>
+                        <p class="mt-1 max-w-[32ch] text-xs leading-5 text-slate-600">Tambahkan data pasien baru terlebih dahulu sebelum mendaftarkan kunjungan.</p>
                         <a href="${escapeHtml(urlTambahPasien)}" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-teal-solid px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-teal-deep">
                             <i data-lucide="user-plus" class="size-3.5"></i>Daftarkan pasien baru
                         </a>
@@ -407,20 +407,20 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
                         <span class="min-w-0">
                             <span class="flex flex-wrap items-center gap-1.5">
                                 <span class="truncate text-[13.5px] font-semibold text-slate-900">${sorotTeks(p.nama, q)}</span>
-                                ${aktif ? `<span class="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200/80">${escapeHtml(labelAktif)} · ${escapeHtml(aktif.kode_antrean)}</span>` : ''}
+                                ${aktif ? `<span class="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-inset ring-amber-200/90">${escapeHtml(labelAktif)} · ${escapeHtml(aktif.kode_antrean)}</span>` : ''}
                             </span>
-                            <span class="mt-0.5 block text-[11.5px] font-medium text-slate-500 tabular-nums">
+                            <span class="mt-0.5 block text-xs font-medium text-slate-600 tabular-nums">
                                 ${sorotTeks(p.nomor_rekam_medis, q)}
                             </span>
                         </span>
                     </span>
                     <span class="flex shrink-0 items-center gap-2.5">
-                        <span class="text-[12.5px] font-medium text-slate-600 tabular-nums">
+                        <span class="text-[12.5px] font-medium text-slate-700 tabular-nums">
                             ${p.nomor_telepon ? sorotTeks(p.nomor_telepon, q) : '-'}
                         </span>
                         ${dipilih
                             ? '<span class="flex size-5 items-center justify-center rounded-full bg-teal-solid text-white"><i data-lucide="check" class="size-3"></i></span>'
-                            : '<i data-lucide="chevron-right" class="size-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-700"></i>'}
+                            : '<i data-lucide="chevron-right" class="size-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0f5c52]"></i>'}
                     </span>
                 </button>`;
         }).join('');
@@ -589,9 +589,9 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
 
         const panjang = inputKeluhan.value.length;
         counterKeluhan.textContent = `${panjang.toLocaleString('id-ID')} / 1.000`;
-        counterKeluhan.classList.toggle('text-rose-600', panjang >= 1000);
-        counterKeluhan.classList.toggle('text-amber-600', panjang >= 900 && panjang < 1000);
-        counterKeluhan.classList.toggle('text-slate-400', panjang < 900);
+        counterKeluhan.classList.toggle('text-rose-700', panjang >= 1000);
+        counterKeluhan.classList.toggle('text-amber-800', panjang >= 900 && panjang < 1000);
+        counterKeluhan.classList.toggle('text-slate-600', panjang < 900);
     };
 
     daftarEl?.addEventListener('click', (event) => {

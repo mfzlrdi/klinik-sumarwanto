@@ -22,10 +22,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Surat Keterangan Sakit · {{ $surat->nomor_surat }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
     @vite(['resources/css/app.css'])
     <style>
         :root {
-            font-family: 'Instrument Sans', sans-serif;
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-optical-sizing: auto;
         }
 
         body {
@@ -125,20 +129,20 @@
                     <table class="mt-4 w-full text-[13px]">
                         <tbody>
                             <tr>
-                                <td class="w-44 py-1 align-top text-slate-400">Nama</td>
+                                <td class="w-44 py-1 align-top text-slate-600">Nama</td>
                                 <td class="py-1 font-semibold text-slate-800">: {{ $pasien->nama_lengkap }}</td>
                             </tr>
                             <tr>
-                                <td class="py-1 align-top text-slate-400">No. Rekam Medis</td>
+                                <td class="py-1 align-top text-slate-600">No. Rekam Medis</td>
                                 <td class="py-1 font-mono">: {{ $pasien->nomor_rekam_medis }}</td>
                             </tr>
                             <tr>
-                                <td class="py-1 align-top text-slate-400">Tanggal Lahir</td>
+                                <td class="py-1 align-top text-slate-600">Tanggal Lahir</td>
                                 <td class="py-1">:
                                     {{ $pasien->tanggal_lahir?->translatedFormat('j F Y') ?? '-' }}</td>
                             </tr>
                             <tr>
-                                <td class="py-1 align-top text-slate-400">Jenis Kelamin</td>
+                                <td class="py-1 align-top text-slate-600">Jenis Kelamin</td>
                                 <td class="py-1">: {{ $pasien->jenis_kelamin?->label() ?? '-' }}</td>
                             </tr>
                         </tbody>
@@ -169,11 +173,11 @@
                         <p class="mt-1 text-[12px] font-semibold text-slate-700">Dokter Pemeriksa</p>
                         <div class="mt-16 border-t border-slate-300 pt-1 text-[11px] font-semibold text-slate-700">
                             {{ $dokterNama }}</div>
-                        <p class="mt-0.5 text-[10px] text-slate-400">{{ $nomorSip ? 'SIP: '.$nomorSip : '' }}</p>
+                        <p class="mt-0.5 text-[10px] text-slate-600">{{ $nomorSip ? 'SIP: '.$nomorSip : '' }}</p>
                     </div>
                 </div>
 
-                <p class="mt-10 border-t border-slate-100 pt-4 text-[10.5px] leading-relaxed text-slate-400">Dicetak oleh
+                <p class="mt-10 border-t border-slate-100 pt-4 text-[10.5px] leading-relaxed text-slate-600">Dicetak oleh
                     {{ $dicetakOleh }} pada {{ now()->translatedFormat('j F Y, H:i') }} WIB. Dokumen internal praktik -
                     memuat data pribadi pasien; simpan dan musnahkan sesuai ketentuan kerahasiaan.</p>
             </div>

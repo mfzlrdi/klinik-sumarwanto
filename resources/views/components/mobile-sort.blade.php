@@ -28,7 +28,7 @@
         @endforeach
         <input type="hidden" name="direction" value="{{ $arahAktif }}">
 
-        <label for="{{ $idSelect }}" class="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.06em] text-slate-400">
+        <label for="{{ $idSelect }}" class="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
             <i data-lucide="arrow-up-down" class="size-3.5"></i>
             <span>Urutkan</span>
         </label>

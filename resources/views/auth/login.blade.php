@@ -53,7 +53,7 @@
                             </div>
                             <div class="min-w-0">
                                 <p class="truncate font-bold">{{ $logoNama }}</p>
-                                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-teal-100/80">
+                                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#bfe3dc]">
                                     {{ $logoSubjudul }}</p>
                             </div>
                         </header>

@@ -31,40 +31,40 @@
         <div class="border-t border-dashed border-slate-300"></div>
 
         <div class="px-6 py-5 text-center">
-            <p class="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">Nomor antrean</p>
-            <p class="mt-1 text-[52px] font-black leading-none tracking-tighter text-teal-700">{{ $kunjungan->kodeAntrean() }}</p>
-            <p class="mt-3 text-[13px] font-semibold text-slate-800">{{ $kunjungan->pasien->nama_lengkap }}</p>
-            <p class="mt-0.5 font-mono text-[10.5px] text-slate-400">{{ $kunjungan->pasien->nomor_rekam_medis }}</p>
+            <p class="text-[11px] font-semibold uppercase tracking-[.14em] text-slate-600">Nomor antrean</p>
+            <p class="mt-1 text-[52px] font-black leading-none tracking-tighter text-[#0f5c52] tabular-nums">{{ $kunjungan->kodeAntrean() }}</p>
+            <p class="mt-3 text-[13px] font-semibold text-slate-900">{{ $kunjungan->pasien->nama_lengkap }}</p>
+            <p class="mt-0.5 font-mono text-xs text-slate-600 tabular-nums">{{ $kunjungan->pasien->nomor_rekam_medis }}</p>
         </div>
 
         <div class="border-t border-dashed border-slate-300"></div>
 
         <div class="px-6 py-4">
-            <dl class="space-y-2 text-[11.5px]">
+            <dl class="space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="text-slate-400">Tanggal</dt>
-                    <dd class="font-semibold text-slate-700">{{ $kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }}</dd>
+                    <dt class="text-slate-600">Tanggal</dt>
+                    <dd class="font-semibold text-slate-900 tabular-nums">{{ $kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }}</dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="text-slate-400">Waktu daftar</dt>
-                    <dd class="font-semibold text-slate-700">{{ $kunjungan->dibuat_pada?->format('H:i') }} WIB</dd>
+                    <dt class="text-slate-600">Waktu daftar</dt>
+                    <dd class="font-semibold text-slate-900 tabular-nums">{{ $kunjungan->dibuat_pada?->format('H:i') }} WIB</dd>
                 </div>
                 <div class="flex items-center justify-between gap-3">
-                    <dt class="text-slate-400">Antrean di depan</dt>
-                    <dd class="font-semibold text-slate-700">{{ $antreanDiDepan }} pasien</dd>
+                    <dt class="text-slate-600">Antrean di depan</dt>
+                    <dd class="font-semibold text-slate-900 tabular-nums">{{ $antreanDiDepan }} pasien</dd>
                 </div>
             </dl>
         </div>
 
         <div class="border-t border-dashed border-slate-300"></div>
 
-        <div class="px-6 py-4 text-center text-[10.5px] leading-5 text-slate-500">
+        <div class="px-6 py-4 text-center text-xs leading-5 text-slate-700">
             Mohon menunggu hingga nomor Anda dipanggil. Simpan tiket ini selama berada di praktik.
         </div>
 
         <div class="border-t border-dashed border-slate-300"></div>
 
-        <div class="px-6 py-3 text-center text-[9.5px] text-slate-400">
+        <div class="px-6 py-3 text-center text-[11px] text-slate-600 tabular-nums">
             {{ now()->translatedFormat('j F Y H:i') }} · Sistem Informasi Praktik Dokter
         </div>
     </div>

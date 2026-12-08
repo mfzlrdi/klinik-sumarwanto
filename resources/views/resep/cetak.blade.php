@@ -22,9 +22,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Resep {{ $resep->nomor_resep }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
     @vite(['resources/css/app.css'])
     <style>
-        :root { font-family: 'Instrument Sans', sans-serif; }
+        :root {
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-optical-sizing: auto;
+        }
         body { background: #eef2f1; }
         .lembar { max-width: 760px; margin: 0 auto; }
         @media print {
@@ -123,13 +129,13 @@
                             </div>
                         </div>
                     @empty
-                        <p class="text-[12px] text-slate-400">Belum ada rincian obat.</p>
+                        <p class="text-[12px] text-slate-600">Belum ada rincian obat.</p>
                     @endforelse
                 </div>
 
                 @if ($resep->catatan_resep)
                     <div class="mt-4 rounded-xl bg-slate-50 px-4 py-3">
-                        <p class="text-[10px] font-semibold uppercase tracking-[.08em] text-slate-400">Catatan resep</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-[.08em] text-slate-600">Catatan resep</p>
                         <p class="mt-1 text-[12px] leading-5 text-slate-600">{{ $resep->catatan_resep }}</p>
                     </div>
                 @endif
@@ -144,11 +150,11 @@
                         @if ($nomorSip)
                             <p class="text-[10.5px] text-slate-500">SIP. {{ $nomorSip }}</p>
                         @endif
-                        <div class="mt-9 border-t border-slate-300 pt-1 text-[10px] text-slate-400">Tanda tangan</div>
+                        <div class="mt-9 border-t border-slate-300 pt-1 text-[10px] text-slate-600">Tanda tangan</div>
                     </div>
                 </div>
 
-                <p class="mt-8 border-t border-slate-100 pt-3 text-[10px] leading-4 text-slate-400">
+                <p class="mt-8 border-t border-slate-100 pt-3 text-[10px] leading-4 text-slate-600">
                     Dicetak oleh {{ $dicetakOleh }} pada {{ now()->translatedFormat('j F Y, H:i') }} WIB. Dokumen internal praktik - memuat data pribadi pasien; simpan dan musnahkan sesuai ketentuan kerahasiaan.
                 </p>
             </div>

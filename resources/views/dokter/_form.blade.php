@@ -73,11 +73,11 @@
                         <label for="id_pengguna" class="block text-[12px] font-semibold text-slate-700">
                             Pengguna (akun dokter) <span class="text-rose-500">*</span>
                         </label>
-                        <span class="text-[10.5px] font-medium text-slate-400">Wajib dipilih</span>
+                        <span class="text-[10.5px] font-medium text-slate-600">Wajib dipilih</span>
                     </div>
 
                     <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                        <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                             <i data-lucide="user-cog" class="size-4"></i>
                         </span>
                         <select id="id_pengguna"
@@ -131,10 +131,10 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="nomor_sip" class="block text-[12px] font-semibold text-slate-700">Nomor SIP</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 50</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 50</span>
                         </div>
                         <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                 <i data-lucide="file-text" class="size-4"></i>
                             </span>
                             <input id="nomor_sip"
@@ -145,7 +145,7 @@
                                 placeholder="Contoh: 503/0123/SIP-D/2026"
                                 aria-describedby="hint-nomor-sip err-nomor-sip"
                                 @if ($errors->has('nomor_sip')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('nomor_sip') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('nomor_sip') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         </div>
                         <x-help-text id="hint-nomor-sip" text="Nomor Surat Izin Praktik (tampil pada cetak resep & surat sakit)." />
                         <p id="err-nomor-sip" data-validasi-pesan="nomor_sip" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nomor_sip')) hidden @endunless">{{ $errors->first('nomor_sip') }}</p>
@@ -154,10 +154,10 @@
                     <div>
                         <div class="mb-1.5 flex items-center justify-between gap-2">
                             <label for="nomor_telepon_profesional" class="block text-[12px] font-semibold text-slate-700">Telepon profesional</label>
-                            <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 30</span>
+                            <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 30</span>
                         </div>
                         <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                 <i data-lucide="phone" class="size-4"></i>
                             </span>
                             <input id="nomor_telepon_profesional"
@@ -169,7 +169,7 @@
                                 placeholder="Contoh: 0812-3456-7890"
                                 aria-describedby="hint-telepon err-telepon"
                                 @if ($errors->has('nomor_telepon_profesional')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('nomor_telepon_profesional') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('nomor_telepon_profesional') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         </div>
                         <x-help-text id="hint-telepon" text="Nomor yang dapat dihubungi untuk keperluan profesi (angka, spasi, +, atau -)." />
                         <p id="err-telepon" data-validasi-pesan="nomor_telepon_profesional" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nomor_telepon_profesional')) hidden @endunless">{{ $errors->first('nomor_telepon_profesional') }}</p>
@@ -180,7 +180,7 @@
             {{-- SECTION 3: STATUS LAYANAN --}}
             <section class="pt-6">
                 <div class="mb-4 flex items-start gap-3">
-                    <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/70">
+                    <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200/70">
                         <i data-lucide="shield-check" class="size-4"></i>
                     </span>
                     <div>
@@ -197,7 +197,7 @@
                         <span class="flex flex-wrap items-center gap-2">
                             <span class="text-[13px] font-semibold text-slate-800">Tersedia untuk menerima pasien</span>
                             <span data-status-pill
-                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-slate-100 text-slate-500 ring-slate-200' }}">
+                                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-slate-100 text-slate-700 ring-slate-200' }}">
                                 {{ $aktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
                         </span>
@@ -241,7 +241,7 @@
                     Pratinjau Profil
                 </p>
                 <span data-preview-status-badge
-                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-slate-100 text-slate-500 ring-slate-200' }}">
+                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ring-1 ring-inset {{ $aktif ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-slate-100 text-slate-700 ring-slate-200' }}">
                     {{ $aktif ? 'Tersedia' : 'Nonaktif' }}
                 </span>
             </div>
@@ -265,7 +265,7 @@
                 <div class="mt-4 space-y-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
                     <div class="flex items-start justify-between gap-3 text-[12px]">
                         <span class="flex items-center gap-1.5 font-medium text-slate-500">
-                            <i data-lucide="file-text" class="size-3.5 text-slate-400"></i>
+                            <i data-lucide="file-text" class="size-3.5 text-slate-500"></i>
                             Nomor SIP
                         </span>
                         <span data-preview-sip class="truncate text-right font-semibold text-slate-700">
@@ -275,7 +275,7 @@
                     <div class="border-t border-slate-200/60"></div>
                     <div class="flex items-start justify-between gap-3 text-[12px]">
                         <span class="flex items-center gap-1.5 font-medium text-slate-500">
-                            <i data-lucide="phone" class="size-3.5 text-slate-400"></i>
+                            <i data-lucide="phone" class="size-3.5 text-slate-500"></i>
                             Telepon
                         </span>
                         <span data-preview-telepon class="truncate text-right font-semibold text-slate-700 tabular-nums">
@@ -286,12 +286,12 @@
 
                 {{-- Checklist Kesiapan Validasi --}}
                 <div class="mt-4 border-t border-slate-100 pt-3.5">
-                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">
+                    <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">
                         <i data-lucide="list-checks" class="size-3.5"></i>
                         Kelengkapan Validasi
                     </p>
                     <ul class="space-y-1.5 text-[11.5px]">
-                        <li data-cek-item="akun" class="flex items-center gap-2 {{ $penggunaTerpilih ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                        <li data-cek-item="akun" class="flex items-center gap-2 {{ $penggunaTerpilih ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                             <span data-cek-titik class="size-2 shrink-0 rounded-full {{ $penggunaTerpilih ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                             <span>Akun pengguna dokter dipilih</span>
                         </li>
@@ -370,7 +370,7 @@
                 const titik = baris.querySelector('[data-cek-titik]');
                 baris.className = valid
                     ? 'flex items-center gap-2 text-teal-700 font-medium'
-                    : 'flex items-center gap-2 text-slate-400';
+                    : 'flex items-center gap-2 text-slate-600';
                 if (titik) {
                     titik.className = valid
                         ? 'size-2 shrink-0 rounded-full bg-emerald-500'
@@ -417,8 +417,8 @@
                 }
 
                 const kelasStatus = aktif
-                    ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'
-                    : 'bg-slate-100 text-slate-500 ring-slate-200';
+                    ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80'
+                    : 'bg-slate-100 text-slate-700 ring-slate-200';
 
                 if (previewStatusBadge) {
                     previewStatusBadge.textContent = aktif ? 'Tersedia' : 'Nonaktif';

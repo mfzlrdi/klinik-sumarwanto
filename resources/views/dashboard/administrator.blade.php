@@ -7,11 +7,9 @@
     <div class="dashboard-inter" data-page="dashboard">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-teal-600">
-                    {{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
-                <h1 class="mt-1.5 text-[27px] font-semibold tracking-[-.03em] text-slate-800">{{ $sapaan }},
-                    {{ $pengguna->nama_lengkap }}</h1>
-                <p class="mt-1 text-[12.5px] text-slate-500">Ringkasan operasional dan aktivitas sistem praktik.</p>
+                <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-[#0f5c52]">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
+                <h1 class="mt-1.5 text-[27px] font-bold leading-tight tracking-[-0.025em] text-slate-900">{{ $sapaan }}, {{ $pengguna->nama_lengkap }}</h1>
+                <p class="mt-1 text-sm text-slate-600">Ringkasan operasional dan aktivitas sistem praktik.</p>
             </div>
             <x-peran-switcher :pengguna="$pengguna" :peran-aktif="$peranAktif" />
         </div>
@@ -41,7 +39,7 @@
                     <div class="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Aktivitas terbaru</h2>
-                            <p class="mt-0.5 text-[11px] text-slate-400">Jejak perubahan penting sistem.</p>
+                            <p class="mt-0.5 text-[11px] text-slate-600">Jejak perubahan penting sistem.</p>
                         </div>
                         <a href="{{ route('catatan-aktivitas.index') }}"
                             class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-teal-700 hover:underline">Semua</a>
@@ -66,7 +64,7 @@
                                             · <span
                                                 class="text-slate-500">{{ \App\Services\PenyelesaiCatatanAktivitas::labelEntitas($aktivitas->nama_entitas) }}</span></span>
                                         <span
-                                            class="mt-0.5 block text-[10.5px] text-slate-400">{{ $aktivitas->pengguna?->nama_lengkap ?? 'Sistem' }}
+                                            class="mt-0.5 block text-[10.5px] text-slate-600">{{ $aktivitas->pengguna?->nama_lengkap ?? 'Sistem' }}
                                             · {{ $aktivitas->dibuat_pada?->diffForHumans() }}</span>
                                     </span>
                                 </li>
@@ -82,7 +80,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h2 class="text-[13.5px] font-semibold text-slate-800">Kunjungan</h2>
-                            <p class="mt-0.5 text-[11px] text-slate-400" data-bar-deskripsi>Jumlah kunjungan selama 7 hari
+                            <p class="mt-0.5 text-[11px] text-slate-600" data-bar-deskripsi>Jumlah kunjungan selama 7 hari
                                 terakhir.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -107,7 +105,7 @@
                     <div class="mt-3 flex flex-wrap items-end gap-x-4 gap-y-1">
                         <p class="text-[26px] font-bold leading-none tracking-tight text-slate-800" data-bar-total>
                             {{ $grafikKunjungan['tujuh']['total'] }}</p>
-                        <p class="text-[11px] text-slate-400"><span class="font-semibold text-slate-600"
+                        <p class="text-[11px] text-slate-600"><span class="font-semibold text-slate-600"
                                 data-bar-rata>{{ $grafikKunjungan['tujuh']['rata'] }}</span> rata-rata/hari</p>
                     </div>
 

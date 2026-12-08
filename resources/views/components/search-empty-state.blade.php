@@ -16,20 +16,20 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center px-6 py-12 text-center']) }}>
-    <div class="flex size-12 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-400">
+    <div class="flex size-12 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-500">
         <i data-lucide="{{ $icon }}" class="size-5"></i>
     </div>
 
-    <p class="mt-3.5 max-w-md break-words text-[13.5px] font-semibold leading-snug text-slate-800">
+    <p class="mt-3.5 max-w-md break-words text-[13.5px] font-semibold leading-snug text-slate-900">
         @if ($sedangCari)
-            Tidak ditemukan {{ $entitas }} untuk <span class="text-teal-800">“{{ $kataKunciBersih }}”</span>
+            Tidak ditemukan {{ $entitas }} untuk <span class="text-[#0f5c52]">“{{ $kataKunciBersih }}”</span>
         @else
             Tidak ada {{ $entitas }} yang sesuai filter aktif.
         @endif
     </p>
 
     @if ($deskripsiTampil !== '')
-        <p class="mt-1.5 max-w-sm text-[12px] leading-5 text-slate-500">
+        <p class="mt-1.5 max-w-sm text-xs leading-5 text-slate-600">
             {{ $deskripsiTampil }}
         </p>
     @endif

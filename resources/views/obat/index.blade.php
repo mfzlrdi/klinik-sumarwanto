@@ -15,10 +15,10 @@
         $adaFilterAktif = $cari !== '' || $filterStok !== '' || $statusAktif !== '' || $urut !== 'nama_asc';
         $daftarTabStok = [
             ['nilai' => '', 'label' => 'Semua', 'jumlah' => $ringkasanStok['semua'], 'aktif' => 'bg-teal-solid text-white ring-teal-solid', 'pasif' => 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-slate-100 text-slate-600'],
-            ['nilai' => 'perlu_restock', 'label' => 'Perlu Restock', 'jumlah' => $ringkasanStok['perlu_restock'], 'aktif' => 'bg-rose-600 text-white ring-rose-600', 'pasif' => 'bg-rose-50/70 text-rose-700 ring-rose-200/80 hover:bg-rose-50', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-rose-100 text-rose-700'],
-            ['nilai' => 'habis', 'label' => 'Habis', 'jumlah' => $ringkasanStok['habis'], 'aktif' => 'bg-rose-600 text-white ring-rose-600', 'pasif' => 'bg-white text-rose-700 ring-rose-200/80 hover:bg-rose-50/60', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-rose-50 text-rose-700'],
+            ['nilai' => 'perlu_restock', 'label' => 'Perlu Restock', 'jumlah' => $ringkasanStok['perlu_restock'], 'aktif' => 'bg-rose-600 text-white ring-rose-600', 'pasif' => 'bg-rose-50/70 text-rose-800 ring-rose-200/80 hover:bg-rose-50', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-rose-100 text-rose-800'],
+            ['nilai' => 'habis', 'label' => 'Habis', 'jumlah' => $ringkasanStok['habis'], 'aktif' => 'bg-rose-600 text-white ring-rose-600', 'pasif' => 'bg-white text-rose-700 ring-rose-200/80 hover:bg-rose-50/60', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-rose-50 text-rose-800'],
             ['nilai' => 'menipis', 'label' => 'Stok Menipis', 'jumlah' => $ringkasanStok['menipis'], 'aktif' => 'bg-amber-600 text-white ring-amber-600', 'pasif' => 'bg-white text-amber-800 ring-amber-200/80 hover:bg-amber-50/60', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-amber-50 text-amber-800'],
-            ['nilai' => 'tersedia', 'label' => 'Tersedia', 'jumlah' => $ringkasanStok['tersedia'], 'aktif' => 'bg-emerald-600 text-white ring-emerald-600', 'pasif' => 'bg-white text-emerald-700 ring-emerald-200/80 hover:bg-emerald-50/60', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-emerald-50 text-emerald-700'],
+            ['nilai' => 'tersedia', 'label' => 'Tersedia', 'jumlah' => $ringkasanStok['tersedia'], 'aktif' => 'bg-emerald-600 text-white ring-emerald-600', 'pasif' => 'bg-white text-emerald-700 ring-emerald-200/80 hover:bg-emerald-50/60', 'badgeAktif' => 'bg-white/20 text-white', 'badgePasif' => 'bg-emerald-50 text-emerald-800'],
         ];
     @endphp
 
@@ -48,7 +48,7 @@
                         </a>
                     @endforeach
                 </div>
-                <span class="shrink-0 whitespace-nowrap text-[12px] font-medium text-slate-500 tabular-nums">
+                <span class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-600 tabular-nums">
                     Menampilkan {{ $obat->count() }} dari {{ $totalSemua }} obat
                 </span>
             </div>
@@ -61,7 +61,7 @@
 
             <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                 <div class="w-full sm:max-w-xs sm:flex-1">
-                    <label for="cari" class="mb-1 block text-[11px] font-semibold text-slate-500">Cari obat</label>
+                    <label for="cari" class="mb-1 block text-[11px] font-semibold text-slate-700">Cari obat</label>
                     <x-filter-search
                         id="cari"
                         name="cari"
@@ -71,7 +71,7 @@
                 </div>
 
                 <div class="w-full sm:w-44">
-                    <label for="status" class="mb-1 block text-[11px] font-semibold text-slate-500">Status katalog</label>
+                    <label for="status" class="mb-1 block text-[11px] font-semibold text-slate-700">Status katalog</label>
                     <select id="status" name="status" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <option value="" @selected($statusAktif === '')>Semua status</option>
                         <option value="aktif" @selected($statusAktif === 'aktif')>Aktif</option>
@@ -80,7 +80,7 @@
                 </div>
 
                 <div class="w-full sm:w-64">
-                    <label for="urut" class="mb-1 block text-[11px] font-semibold text-slate-500">Urutkan</label>
+                    <label for="urut" class="mb-1 block text-[11px] font-semibold text-slate-700">Urutkan</label>
                     <select id="urut" name="urut" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[12.5px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <option value="nama_asc" @selected($urut === 'nama_asc')>Nama obat (A–Z)</option>
                         <option value="nama_desc" @selected($urut === 'nama_desc')>Nama obat (Z–A)</option>
@@ -132,17 +132,17 @@
                                     <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-600"><i data-lucide="pill-bottle" class="size-4"></i></span>
                                     <div class="flex flex-wrap items-center justify-end gap-1.5">
                                         <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset {{ $infoStok['kelas_badge'] }}">{{ $infoStok['label'] }}</span>
-                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                     </div>
                                 </div>
-                                <h3 data-highlight class="mt-3 text-[13px] font-semibold text-slate-800">{{ $item->nama_obat }}</h3>
-                                <p data-highlight class="mt-0.5 text-[11.5px] text-slate-400">{{ collect([$item->kekuatan_obat, $item->bentuk_sediaan])->filter()->implode(' · ') ?: '-' }}</p>
+                                <h3 data-highlight class="mt-3 text-[13.5px] font-semibold text-slate-900">{{ $item->nama_obat }}</h3>
+                                <p data-highlight class="mt-0.5 text-xs text-slate-600">{{ collect([$item->kekuatan_obat, $item->bentuk_sediaan])->filter()->implode(' · ') ?: '-' }}</p>
                                 <div class="mt-3 flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2">
-                                    <span class="text-[11px] font-medium text-slate-500">Stok tersedia</span>
-                                    <span class="text-[12.5px] font-bold tabular-nums {{ $infoStok['kelas_angka'] }}">{{ $item->stok }} {{ $item->satuan_obat }}</span>
+                                    <span class="text-xs font-medium text-slate-600">Stok tersedia</span>
+                                    <span class="text-[13px] font-bold tabular-nums {{ $infoStok['kelas_angka'] }}">{{ $item->stok }} {{ $item->satuan_obat }}</span>
                                 </div>
                                 <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-                                    <span class="text-[11px] text-slate-400 tabular-nums">Satuan: {{ $item->satuan_obat }} · Min. {{ $item->batasStokMinimum() }}</span>
+                                    <span class="text-xs text-slate-600 tabular-nums">Satuan: {{ $item->satuan_obat }} · Min. {{ $item->batasStokMinimum() }}</span>
                                     @can('update', $item)
                                         <div class="flex items-center gap-1">
                                             <x-aksi-tombol :href="route('obat.edit', $item)" ikon="pencil" warna="amber" judul="Edit" />

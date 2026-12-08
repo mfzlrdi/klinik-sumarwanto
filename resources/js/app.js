@@ -592,9 +592,9 @@ window.tampilkanToast = function tampilkanToast({ jenis = 'sukses', judul = '', 
             <span class="mt-0.5 shrink-0 ${gaya.ikonWarna}"><i data-lucide="${gaya.icon}" class="size-5"></i></span>
             <div class="min-w-0 flex-1">
                 ${judul ? `<p class="text-[13px] font-semibold ${gaya.judulWarna}">${escapeHtml(judul)}</p>` : ''}
-                ${pesan ? `<p class="mt-0.5 text-[12px] leading-5 text-slate-500">${escapeHtml(pesan)}</p>` : ''}
+                ${pesan ? `<p class="mt-0.5 text-xs leading-5 text-slate-700">${escapeHtml(pesan)}</p>` : ''}
             </div>
-            <button type="button" data-toast-tutup class="shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" aria-label="Tutup pemberitahuan">
+            <button type="button" data-toast-tutup class="shrink-0 rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800" aria-label="Tutup pemberitahuan">
                 <i data-lucide="x" class="size-4"></i>
             </button>
         </div>
@@ -722,9 +722,9 @@ function renderNotifikasi(data) {
     if (!data.notifikasi.length) {
         notifDaftar.innerHTML = `
             <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
-                <span class="flex size-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-400"><i data-lucide="bell" class="size-5"></i></span>
-                <p class="mt-2.5 text-[12px] font-semibold text-slate-600">Belum ada notifikasi</p>
-                <p class="mt-1 text-[11px] text-slate-400">Pemberitahuan akan muncul di sini.</p>
+                <span class="flex size-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-500"><i data-lucide="bell" class="size-5"></i></span>
+                <p class="mt-2.5 text-xs font-semibold text-slate-800">Belum ada notifikasi</p>
+                <p class="mt-1 text-xs text-slate-600">Pemberitahuan akan muncul di sini.</p>
             </div>`;
         window.renderLucide(notifDaftar);
 
@@ -733,14 +733,14 @@ function renderNotifikasi(data) {
 
     notifDaftar.innerHTML = data.notifikasi.map((n) => `
         <button type="button" data-notifikasi-item="${n.id}" data-dibaca="${n.dibaca ? '1' : '0'}" data-tautan="${n.tautan ?? ''}" class="flex w-full items-start gap-3 border-b border-slate-50 px-4 py-3 text-left transition-colors duration-200 hover:bg-slate-50 ${n.dibaca ? '' : 'bg-teal-50/40'}">
-            <span data-notifikasi-avatar class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${n.dibaca ? 'bg-slate-100 text-slate-400' : 'bg-teal-solid text-white'}"><i data-lucide="${ikonNotifikasi(n.jenis)}" class="size-4"></i></span>
+            <span data-notifikasi-avatar class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${n.dibaca ? 'bg-slate-100 text-slate-600' : 'bg-teal-solid text-white'}"><i data-lucide="${ikonNotifikasi(n.jenis)}" class="size-4"></i></span>
             <span class="min-w-0 flex-1">
                 <span class="flex items-start justify-between gap-2">
-                    <span class="truncate text-[12px] font-semibold text-slate-700">${escapeHtml(n.judul)}</span>
+                    <span class="truncate text-xs font-semibold text-slate-900">${escapeHtml(n.judul)}</span>
                     ${n.dibaca ? '' : '<span data-notifikasi-titik-unread class="notif-unread-dot mt-1 size-2 shrink-0 rounded-full bg-teal-500"></span>'}
                 </span>
-                <span class="mt-0.5 block text-[11px] leading-5 text-slate-500">${escapeHtml(n.pesan)}</span>
-                <span class="mt-1 block text-[10px] text-slate-400">${escapeHtml(n.waktu ?? '')}</span>
+                <span class="mt-0.5 block text-xs leading-5 text-slate-700">${escapeHtml(n.pesan)}</span>
+                <span class="mt-1 block text-[11px] font-medium text-slate-600 tabular-nums">${escapeHtml(n.waktu ?? '')}</span>
             </span>
         </button>`).join('');
 

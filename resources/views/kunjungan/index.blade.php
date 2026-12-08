@@ -21,7 +21,7 @@
 
             <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
                 <div class="w-full sm:max-w-xs sm:flex-1">
-                    <label for="cari-kunjungan" class="mb-1.5 block text-[11px] font-semibold text-slate-500">Cari kunjungan</label>
+                    <label for="cari-kunjungan" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Cari kunjungan</label>
                     <x-filter-search
                         id="cari-kunjungan"
                         name="cari"
@@ -31,11 +31,11 @@
                         aria-label="Cari kunjungan" />
                 </div>
                 <div class="w-full sm:w-[190px]">
-                    <label for="tanggal" class="mb-1.5 block text-[11px] font-semibold text-slate-500">Tanggal</label>
+                    <label for="tanggal" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Tanggal</label>
                     <x-date-picker id="tanggal" name="tanggal" :value="$tanggal" format="pendek" class="w-full" />
                 </div>
                 <div class="w-full sm:w-[180px]">
-                    <label for="status" class="mb-1.5 block text-[11px] font-semibold text-slate-500">Status</label>
+                    <label for="status" class="mb-1.5 block text-[11px] font-semibold text-slate-700">Status</label>
                     <select id="status" name="status"
                         class="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] text-slate-700 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                         <option value="">Semua status</option>
@@ -60,9 +60,9 @@
                         @endif
                     </span>
                 @endfragment
-                <span class="text-[11px] text-slate-400">Diperbarui {{ now()->format('H:i') }} WIB</span>
+                <span class="text-[11px] text-slate-600">Diperbarui {{ now()->format('H:i') }} WIB</span>
                 <a href="{{ request()->fullUrl() }}" data-refresh
-                    class="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                    class="flex size-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-teal-50 hover:text-teal-700"
                     title="Muat ulang data" aria-label="Muat ulang data">
                     <i data-lucide="refresh-cw" class="size-4"></i>
                 </a>
@@ -109,21 +109,21 @@
 
                                 <dl class="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-slate-50/80 p-3">
                                     <div class="col-span-2 min-w-0">
-                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Keluhan</dt>
+                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Keluhan</dt>
                                         <dd data-highlight class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $item->keluhan_awal ? Str::limit($item->keluhan_awal, 90) : '-' }}</dd>
                                     </div>
                                     <div class="min-w-0">
-                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Waktu daftar</dt>
+                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Waktu daftar</dt>
                                         <dd class="mt-0.5 text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->dibuat_pada?->format('H:i') ?? '-' }}</dd>
                                     </div>
                                     <div class="min-w-0">
-                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Tanggal</dt>
+                                        <dt class="text-xs font-semibold uppercase tracking-[.05em] text-slate-600">Tanggal</dt>
                                         <dd class="mt-0.5 text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->tanggal_kunjungan?->translatedFormat('j M Y') ?? '-' }}</dd>
                                     </div>
                                 </dl>
 
                                 @if ($item->lewatHariBelumSelesai())
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
                                         <i data-lucide="triangle-alert" class="size-3 shrink-0" aria-hidden="true"></i>
                                         Lewat Hari · Perlu Diselesaikan
                                     </span>
@@ -158,7 +158,7 @@
                         <table class="w-full min-w-[880px] text-left">
                             <thead>
                                 <tr
-                                    class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                    class="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                     <x-sortable-th kunci="nomor_antrean" label="Antrean" />
                                     <th class="px-5 py-3">Pasien</th>
                                     <th class="px-5 py-3">Keluhan</th>
@@ -174,18 +174,18 @@
                                         <td class="px-5 py-3.5">
                                             <a href="{{ route('pasien.show', $item->pasien) }}"
                                                 data-highlight
-                                                class="font-semibold text-slate-700 hover:text-teal-700 hover:underline">{{ $item->pasien->nama_lengkap }}</a>
+                                                class="font-semibold text-slate-900 hover:text-[#0f5c52] hover:underline">{{ $item->pasien->nama_lengkap }}</a>
                                             <span
                                                 data-highlight
-                                                class="mt-0.5 block text-[10.5px] text-slate-400 tabular-nums">{{ $item->pasien->nomor_rekam_medis }}</span>
+                                                class="mt-0.5 block text-xs text-slate-600 tabular-nums">{{ $item->pasien->nomor_rekam_medis }}</span>
                                         </td>
-                                        <td class="max-w-[220px] px-5 py-3.5 text-[12px] text-slate-500" data-highlight>
+                                        <td class="max-w-[220px] px-5 py-3.5 text-[12px] text-slate-700" data-highlight>
                                             {{ $item->keluhan_awal ? Str::limit($item->keluhan_awal, 50) : '-' }}</td>
                                         <td class="px-5 py-3.5">
                                             <div class="flex flex-col items-start gap-1">
                                                 <x-status-kunjungan :status="$item->status_kunjungan" />
                                                 @if ($item->lewatHariBelumSelesai())
-                                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-inset ring-amber-200">
                                                         <i data-lucide="triangle-alert" class="size-3 shrink-0" aria-hidden="true"></i>
                                                         Lewat Hari · Perlu Diselesaikan
                                                     </span>
@@ -196,7 +196,7 @@
                                                 @endif
                                             </div>
                                         </td>
-                                        <td class="whitespace-nowrap px-5 py-3.5 text-[12px] text-slate-500 tabular-nums">Daftar {{ $item->dibuat_pada?->format('H:i') ?? '-' }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3.5 text-[12px] text-slate-700 tabular-nums">Daftar {{ $item->dibuat_pada?->format('H:i') ?? '-' }}</td>
                                         <td class="px-5 py-3.5">
                                             <div class="flex items-center justify-end gap-1.5">
                                                 <x-aksi-tombol :href="route('kunjungan.show', $item)" ikon="eye" warna="sky" judul="Detail" />

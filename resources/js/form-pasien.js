@@ -238,13 +238,13 @@ export function inisialisasiFormPasien(saatDibersihkan) {
         }
         const titik = baris.querySelector('[data-cek-titik]');
         if (valid) {
-            baris.className = 'flex items-center gap-2 text-teal-700 font-medium';
+            baris.className = 'flex items-center gap-2 text-[#0f5c52] font-medium';
             if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-emerald-500';
         } else if (gagal) {
-            baris.className = 'flex items-center gap-2 text-rose-600 font-medium';
+            baris.className = 'flex items-center gap-2 text-rose-700 font-medium';
             if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-rose-500';
         } else {
-            baris.className = 'flex items-center gap-2 text-slate-400';
+            baris.className = 'flex items-center gap-2 text-slate-600';
             if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-slate-300';
         }
     };
@@ -583,16 +583,16 @@ export function inisialisasiFormPasien(saatDibersihkan) {
         if (nikCounter) {
             if (nik === '') {
                 nikCounter.textContent = '0/16 · Opsional';
-                nikCounter.className = 'text-[10.5px] font-medium tabular-nums text-slate-400';
+                nikCounter.className = 'text-xs font-medium tabular-nums text-slate-600';
             } else {
                 const cocok = POLA_NIK.test(nik);
                 nikCounter.textContent = `${nik.length}/16`;
                 if (nikDuplikatAktif) {
-                    nikCounter.className = 'text-[10.5px] font-semibold tabular-nums text-rose-600';
+                    nikCounter.className = 'text-xs font-semibold tabular-nums text-rose-700';
                 } else if (cocok) {
-                    nikCounter.className = 'text-[10.5px] font-semibold tabular-nums text-teal-700';
+                    nikCounter.className = 'text-xs font-semibold tabular-nums text-[#0f5c52]';
                 } else {
-                    nikCounter.className = 'text-[10.5px] font-semibold tabular-nums text-slate-500';
+                    nikCounter.className = 'text-xs font-semibold tabular-nums text-slate-600';
                 }
             }
         }

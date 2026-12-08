@@ -7,10 +7,9 @@
 <div class="dashboard-inter" data-page="dashboard">
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-teal-600">
-                {{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
-            <h1 class="mt-1.5 text-[27px] font-semibold tracking-[-.03em] text-slate-800">{{ $sapaan }}, {{ $pengguna->nama_lengkap }}</h1>
-            <p class="mt-1 text-[12.5px] text-slate-500">Kelola pendaftaran pasien dan antrean hari ini.</p>
+            <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-[#0f5c52]">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
+            <h1 class="mt-1.5 text-[27px] font-bold leading-tight tracking-[-0.025em] text-slate-900">{{ $sapaan }}, {{ $pengguna->nama_lengkap }}</h1>
+            <p class="mt-1 text-sm text-slate-600">Kelola pendaftaran pasien dan antrean hari ini.</p>
         </div>
         <x-peran-switcher :pengguna="$pengguna" :peran-aktif="$peranAktif" />
     </div>
@@ -58,7 +57,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Antrean kunjungan hari ini</h2>
-                    <p class="mt-0.5 text-[11px] text-slate-400">Pasien yang telah terdaftar hari ini.</p>
+                    <p class="mt-0.5 text-[11px] text-slate-600">Pasien yang telah terdaftar hari ini.</p>
                 </div>
                 <a href="{{ route('kunjungan.index') }}"
                     class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-teal-700 hover:underline">Lihat
@@ -78,7 +77,7 @@
                                 <span
                                     class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $item->pasien->nama_lengkap }}</span>
                                 <span
-                                    class="mt-0.5 block truncate text-[11px] text-slate-400">{{ $item->pasien->nomor_rekam_medis }}</span>
+                                    class="mt-0.5 block truncate text-[11px] text-slate-600">{{ $item->pasien->nomor_rekam_medis }}</span>
                             </span>
                             <x-status-kunjungan :status="$item->status_kunjungan" />
                         </li>
@@ -91,7 +90,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="text-[13.5px] font-semibold text-slate-800">Tindak lanjut obat</h2>
-                    <p class="mt-0.5 text-[11px] text-slate-400">Tugas yang menunggu penanganan.</p>
+                    <p class="mt-0.5 text-[11px] text-slate-600">Tugas yang menunggu penanganan.</p>
                 </div>
                 <a href="{{ route('pemenuhan.index') }}"
                     class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-teal-700 hover:underline">Lihat
@@ -111,7 +110,7 @@
                             <span class="min-w-0 flex-1">
                                 <span
                                     class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $tugas->resep->kunjungan->pasien->nama_lengkap }}</span>
-                                <span class="mt-0.5 block truncate text-[11px] text-slate-400">Resep
+                                <span class="mt-0.5 block truncate text-[11px] text-slate-600">Resep
                                     {{ $tugas->resep->nomor_resep }}</span>
                             </span>
                             <x-status-pemenuhan :status="$tugas->status_pemenuhan" />

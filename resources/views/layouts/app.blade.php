@@ -11,6 +11,10 @@
     @endif
     <title>@yield('title', 'Dashboard') · Praktik Dokter dr. Sumarwanto</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" data-klinik-font-inter
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -20,7 +24,7 @@
 @endphp
 
 <body data-presence-url="{{ route('presence.heartbeat') }}"
-    class="app-shell min-h-screen overflow-x-clip bg-[#f6f9f8] text-slate-800 antialiased">
+    class="app-shell min-h-screen overflow-x-clip bg-[#f6f9f8] font-sans text-slate-800 antialiased">
     <script>
         // Terapkan status sidebar sebelum paint pertama agar tidak berkedip saat pindah halaman.
         (() => {

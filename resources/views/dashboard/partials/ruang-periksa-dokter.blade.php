@@ -47,7 +47,7 @@
                 </span>
                 <div class="min-w-0">
                     <h2 class="text-[13.5px] font-semibold leading-tight text-slate-800">Ruang Periksa</h2>
-                    <p class="mt-0.5 truncate text-[11px] text-slate-400">Pasien prioritas untuk layanan konsultasi hari ini.</p>
+                    <p class="mt-0.5 truncate text-[11px] text-slate-600">Pasien prioritas untuk layanan konsultasi hari ini.</p>
                 </div>
             </div>
             <a href="{{ route('kunjungan.index') }}"
@@ -83,7 +83,7 @@
                                     <span class="font-semibold text-slate-700">Keluhan awal:</span> {{ $ruangPeriksa->keluhan_awal }}
                                 </p>
                             @else
-                                <p class="mt-2.5 text-[12px] text-slate-400">Tidak ada keluhan awal tercatat.</p>
+                                <p class="mt-2.5 text-[12px] text-slate-600">Tidak ada keluhan awal tercatat.</p>
                             @endif
                         </div>
                     </div>
@@ -113,7 +113,7 @@
                     <div class="flex w-full flex-col items-start gap-5 sm:flex-row sm:items-start">
                         <div class="flex h-[96px] w-[108px] shrink-0 flex-col items-center justify-center rounded-2xl bg-teal-solid text-white shadow-xs">
                             <span class="font-mono text-[22px] font-bold leading-none tracking-tight tabular-nums">{{ $ruangPeriksa->kodeAntrean() }}</span>
-                            <span class="mt-1.5 text-[10px] font-medium text-teal-100/90">Dipanggil</span>
+                            <span class="mt-1.5 text-[10px] font-medium text-[#e6f4f1]">Dipanggil</span>
                         </div>
 
                         <div class="min-w-0 flex-1">
@@ -123,7 +123,7 @@
                                     <i data-lucide="volume-2" class="size-3.5 shrink-0" aria-hidden="true"></i>
                                     Dipanggil
                                 </span>
-                                <span data-waktu-dipanggil class="text-[11px] text-slate-400 tabular-nums">
+                                <span data-waktu-dipanggil class="text-[11px] text-slate-600 tabular-nums">
                                     Dipanggil {{ $waktuDipanggil?->format('H:i') ?? '-' }} WIB
                                 </span>
                             </div>
@@ -218,17 +218,17 @@
                     <div class="flex w-full flex-col items-start gap-5 sm:flex-row sm:items-start">
                         <div class="flex h-[96px] w-[108px] shrink-0 flex-col items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-xs">
                             <span class="font-mono text-[22px] font-bold leading-none tracking-tight tabular-nums">{{ $ruangPeriksa->kodeAntrean() }}</span>
-                            <span class="mt-1.5 text-[10px] font-medium text-emerald-100/90">Konsultasi</span>
+                            <span class="mt-1.5 text-[10px] font-medium text-[#e6f4f1]">Konsultasi</span>
                         </div>
 
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200/80">
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200/80">
                                     <span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                                     <i data-lucide="stethoscope" class="size-3.5 shrink-0" aria-hidden="true"></i>
                                     Sedang Konsultasi
                                 </span>
-                                <span class="text-[11px] text-slate-400 tabular-nums">
+                                <span class="text-[11px] text-slate-600 tabular-nums">
                                     Mulai {{ $waktuMulai?->format('H:i') ?? '-' }} WIB
                                     @if ($durasiKonsultasi !== null)
                                         · {{ $durasiKonsultasi }}
@@ -279,11 +279,11 @@
             </div>
         @else
             <div class="ruang-periksa-body flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-                <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <span class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
                     <i data-lucide="stethoscope" class="size-6"></i>
                 </span>
                 <p class="mt-3.5 text-[13.5px] font-semibold text-slate-700">Tidak ada antrean aktif</p>
-                <p class="mt-1 max-w-[30ch] text-[12px] leading-relaxed text-slate-400">Belum ada pasien yang menunggu konsultasi hari ini.</p>
+                <p class="mt-1 max-w-[30ch] text-[12px] leading-relaxed text-slate-600">Belum ada pasien yang menunggu konsultasi hari ini.</p>
                 <a href="{{ route('kunjungan.index') }}"
                     class="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700">
                     Semua kunjungan <i data-lucide="arrow-right" class="size-3.5"></i>
@@ -298,7 +298,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div class="min-w-0">
                 <h2 class="text-[13.5px] font-semibold leading-tight text-slate-800">Menunggu giliran</h2>
-                <p class="mt-0.5 truncate text-[11px] text-slate-400">Urutan pasien berikutnya yang menunggu dipanggil.</p>
+                <p class="mt-0.5 truncate text-[11px] text-slate-600">Urutan pasien berikutnya yang menunggu dipanggil.</p>
             </div>
             <span data-jumlah-menunggu
                 class="inline-flex shrink-0 items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
@@ -308,11 +308,11 @@
 
         @if ($menungguGiliran->isEmpty())
             <div class="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-                <span class="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                <span class="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
                     <i data-lucide="clock" class="size-5"></i>
                 </span>
                 <p class="mt-3 text-[12.5px] font-semibold text-slate-600">Tidak ada antrean menunggu lagi.</p>
-                <p class="mt-1 text-[11px] text-slate-400">Daftar akan terisi saat pasien baru didaftarkan.</p>
+                <p class="mt-1 text-[11px] text-slate-600">Daftar akan terisi saat pasien baru didaftarkan.</p>
             </div>
         @else
             <ul class="dashboard-scrollbar max-h-[260px] flex-1 divide-y divide-slate-100 overflow-y-auto">
@@ -335,7 +335,7 @@
                                     <span class="mt-0.5 block truncate text-[11px] text-slate-500">{{ $item->keluhan_awal }}</span>
                                 @endif
                             </span>
-                            <span class="shrink-0 text-[11.5px] text-slate-400 tabular-nums">{{ $item->dibuat_pada?->format('H.i') ?? '-' }}</span>
+                            <span class="shrink-0 text-[11.5px] text-slate-600 tabular-nums">{{ $item->dibuat_pada?->format('H.i') ?? '-' }}</span>
                         </a>
                     </li>
                 @endforeach

@@ -96,7 +96,7 @@
                                 <label for="nama_praktik" class="block text-[12px] font-semibold text-slate-700">
                                     Nama praktik <span class="text-rose-500">*</span>
                                 </label>
-                                <span class="text-[10.5px] font-medium text-slate-400">Wajib · Maks. 120</span>
+                                <span class="text-[10.5px] font-medium text-slate-600">Wajib · Maks. 120</span>
                             </div>
                             <input id="nama_praktik"
                                 name="nama_praktik"
@@ -107,7 +107,7 @@
                                 placeholder="Contoh: Praktik Dokter Umum dr. Sumarwanto"
                                 aria-describedby="hint-nama-praktik err-nama-praktik"
                                 @if ($errors->has('nama_praktik')) aria-invalid="true" @endif
-                                class="w-full rounded-xl border {{ $errors->has('nama_praktik') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border {{ $errors->has('nama_praktik') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                             <x-help-text id="hint-nama-praktik" text="Tampil pada tiket antrean serta kop cetak resep, surat sakit, dan laporan." />
                             <p id="err-nama-praktik" data-validasi-pesan="nama_praktik" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nama_praktik')) hidden @endunless">{{ $errors->first('nama_praktik') }}</p>
                         </div>
@@ -115,10 +115,10 @@
                         <div>
                             <div class="mb-1.5 flex items-center justify-between gap-2">
                                 <label for="alamat_praktik" class="block text-[12px] font-semibold text-slate-700">Alamat praktik</label>
-                                <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 255</span>
+                                <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 255</span>
                             </div>
                             <div class="relative">
-                                <span class="pointer-events-none absolute left-3.5 top-3 text-slate-400">
+                                <span class="pointer-events-none absolute left-3.5 top-3 text-slate-600">
                                     <i data-lucide="map-pin" class="size-4"></i>
                                 </span>
                                 <textarea id="alamat_praktik"
@@ -128,7 +128,7 @@
                                     placeholder="Contoh: Jl. Kesehatan No. 10, Yogyakarta"
                                     aria-describedby="hint-alamat-praktik err-alamat-praktik"
                                     @if ($errors->has('alamat_praktik')) aria-invalid="true" @endif
-                                    class="w-full rounded-xl border {{ $errors->has('alamat_praktik') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiAlamat }}</textarea>
+                                    class="w-full rounded-xl border {{ $errors->has('alamat_praktik') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ $nilaiAlamat }}</textarea>
                             </div>
                             <x-help-text id="hint-alamat-praktik" text="Tampil pada kop dokumen cetak resep, surat keterangan sakit, dan laporan." />
                             <p id="err-alamat-praktik" data-validasi-pesan="alamat_praktik" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('alamat_praktik')) hidden @endunless">{{ $errors->first('alamat_praktik') }}</p>
@@ -138,10 +138,10 @@
                             <div>
                                 <div class="mb-1.5 flex items-center justify-between gap-2">
                                     <label for="nomor_telepon" class="block text-[12px] font-semibold text-slate-700">Nomor telepon</label>
-                                    <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 30</span>
+                                    <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 30</span>
                                 </div>
                                 <div class="relative">
-                                    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                                    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                         <i data-lucide="phone" class="size-4"></i>
                                     </span>
                                     <input id="nomor_telepon"
@@ -153,7 +153,7 @@
                                         placeholder="Contoh: (0274) 123456"
                                         aria-describedby="hint-telepon err-telepon"
                                         @if ($errors->has('nomor_telepon')) aria-invalid="true" @endif
-                                        class="w-full rounded-xl border {{ $errors->has('nomor_telepon') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                        class="w-full rounded-xl border {{ $errors->has('nomor_telepon') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                                 </div>
                                 <x-help-text id="hint-telepon" text="Tampil di kop cetak laporan (gunakan angka, spasi, +, -, atau tanda kurung)." />
                                 <p id="err-telepon" data-validasi-pesan="nomor_telepon" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('nomor_telepon')) hidden @endunless">{{ $errors->first('nomor_telepon') }}</p>
@@ -162,10 +162,10 @@
                             <div>
                                 <div class="mb-1.5 flex items-center justify-between gap-2">
                                     <label for="jam_operasional" class="block text-[12px] font-semibold text-slate-700">Jam operasional</label>
-                                    <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 120</span>
+                                    <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 120</span>
                                 </div>
                                 <div class="relative">
-                                    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+                                    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
                                         <i data-lucide="clock" class="size-4"></i>
                                     </span>
                                     <input id="jam_operasional"
@@ -176,7 +176,7 @@
                                         placeholder="Senin-Sabtu, 08.00-20.00 WIB"
                                         aria-describedby="hint-jam err-jam"
                                         @if ($errors->has('jam_operasional')) aria-invalid="true" @endif
-                                        class="w-full rounded-xl border {{ $errors->has('jam_operasional') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                        class="w-full rounded-xl border {{ $errors->has('jam_operasional') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white py-2.5 pl-10 pr-3.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                                 </div>
                                 <x-help-text id="hint-jam" text="Dipakai di indikator jadwal dashboard & kop dokumen cetak. Sertakan rentang jam (mis. 08.00-20.00)." />
                                 <p id="err-jam" data-validasi-pesan="jam_operasional" role="alert" class="mt-1.5 text-[11px] font-medium text-amber-700 @unless ($errors->has('jam_operasional')) hidden @endunless">{{ $errors->first('jam_operasional') }}</p>
@@ -203,7 +203,7 @@
                                 <label for="logo_ikon" class="block text-[12px] font-semibold text-slate-700">
                                     Ikon logo <span class="text-rose-500">*</span>
                                 </label>
-                                <span class="text-[10.5px] font-medium text-slate-400">Wajib dipilih</span>
+                                <span class="text-[10.5px] font-medium text-slate-600">Wajib dipilih</span>
                             </div>
                             <select id="logo_ikon"
                                 name="logo_ikon"
@@ -225,7 +225,7 @@
                                     <label for="logo_nama" class="block text-[12px] font-semibold text-slate-700">
                                         Nama logo <span class="text-rose-500">*</span>
                                     </label>
-                                    <span class="text-[10.5px] font-medium text-slate-400">Wajib · Maks. 60</span>
+                                    <span class="text-[10.5px] font-medium text-slate-600">Wajib · Maks. 60</span>
                                 </div>
                                 <input id="logo_nama"
                                     name="logo_nama"
@@ -236,7 +236,7 @@
                                     placeholder="Contoh: Praktik Dokter"
                                     aria-describedby="hint-logo-nama err-logo-nama"
                                     @if ($errors->has('logo_nama')) aria-invalid="true" @endif
-                                    class="w-full rounded-xl border {{ $errors->has('logo_nama') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                    class="w-full rounded-xl border {{ $errors->has('logo_nama') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                                 <x-help-text id="hint-logo-nama" text="Judul utama merek di sidebar, halaman masuk, dan header monitor antrean." />
                                 <p id="err-logo-nama" data-validasi-pesan="logo_nama" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('logo_nama')) hidden @endunless">{{ $errors->first('logo_nama') }}</p>
                             </div>
@@ -244,7 +244,7 @@
                             <div>
                                 <div class="mb-1.5 flex items-center justify-between gap-2">
                                     <label for="logo_subjudul" class="block text-[12px] font-semibold text-slate-700">Subjudul logo</label>
-                                    <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 60</span>
+                                    <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 60</span>
                                 </div>
                                 <input id="logo_subjudul"
                                     name="logo_subjudul"
@@ -254,7 +254,7 @@
                                     placeholder="Contoh: dr. Sumarwanto"
                                     aria-describedby="hint-logo-subjudul err-logo-subjudul"
                                     @if ($errors->has('logo_subjudul')) aria-invalid="true" @endif
-                                    class="w-full rounded-xl border {{ $errors->has('logo_subjudul') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                    class="w-full rounded-xl border {{ $errors->has('logo_subjudul') ? 'border-rose-300 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                                 <x-help-text id="hint-logo-subjudul" text="Keterangan singkat pendamping nama logo, misalnya nama dokter." />
                                 <p id="err-logo-subjudul" data-validasi-pesan="logo_subjudul" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600 @unless ($errors->has('logo_subjudul')) hidden @endunless">{{ $errors->first('logo_subjudul') }}</p>
                             </div>
@@ -297,7 +297,7 @@
                         <i data-lucide="eye" class="size-3.5 text-teal-solid"></i>
                         Pratinjau Tampilan
                     </p>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200/80">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200/80">
                         <span class="size-1.5 rounded-full bg-emerald-500"></span>
                         Live Preview
                     </span>
@@ -320,7 +320,7 @@
                 <div class="space-y-4 p-4">
                     {{-- PREVIEW 1: SIDEBAR & HALAMAN MASUK --}}
                     <div data-preview-panel="sidebar">
-                        <p class="mb-2 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">Sidebar & Halaman Masuk</p>
+                        <p class="mb-2 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">Sidebar & Halaman Masuk</p>
                         <div class="overflow-hidden rounded-xl bg-teal-solid p-3.5 text-white shadow-xs">
                             <div class="flex items-center gap-3">
                                 <span data-preview-ikon
@@ -329,20 +329,20 @@
                                 </span>
                                 <span class="min-w-0 leading-tight">
                                     <span data-preview-nama class="block truncate text-[13.5px] font-bold text-white">{{ $nilaiLogoNama }}</span>
-                                    <span data-preview-subjudul class="mt-0.5 block truncate text-[10.5px] font-medium text-teal-200/85">{{ $nilaiLogoSubjudul }}</span>
+                                    <span data-preview-subjudul class="mt-0.5 block truncate text-[10.5px] font-medium text-[#bfe3dc]">{{ $nilaiLogoSubjudul }}</span>
                                 </span>
                             </div>
-                            <div class="mt-3 flex items-center gap-2 border-t border-white/10 pt-2.5 text-[10.5px] text-teal-100/75">
+                            <div class="mt-3 flex items-center gap-2 border-t border-white/10 pt-2.5 text-[10.5px] text-[#bfe3dc]">
                                 <span class="h-1.5 w-14 rounded-full bg-white/25"></span>
                                 <span class="h-1.5 w-10 rounded-full bg-white/15"></span>
-                                <span class="ml-auto rounded-md bg-white/15 px-2 py-0.5 text-[9.5px] font-semibold text-teal-50">Portal Klinik</span>
+                                <span class="ml-auto rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-teal-50">Portal Klinik</span>
                             </div>
                         </div>
                     </div>
 
                     {{-- PREVIEW 2: KOP DOKUMEN CETAK --}}
                     <div data-preview-panel="kop">
-                        <p class="mb-2 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">Kop Dokumen Cetak</p>
+                        <p class="mb-2 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">Kop Dokumen Cetak</p>
                         <div class="rounded-xl border border-slate-200/90 bg-slate-50/40 p-3.5">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-start gap-2.5">
@@ -360,12 +360,12 @@
                                         </p>
                                     </div>
                                 </div>
-                                <span class="shrink-0 rounded-md bg-teal-soft px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[.08em] text-teal-800">
+                                <span class="shrink-0 rounded-md bg-teal-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-[.08em] text-teal-800">
                                     Resep / Surat
                                 </span>
                             </div>
                             <div class="mt-3 h-[2px] rounded-full bg-teal-solid"></div>
-                            <div class="mt-2.5 flex items-center justify-between text-[10px] text-slate-400">
+                            <div class="mt-2.5 flex items-center justify-between text-[10px] text-slate-600">
                                 <span>No. Dokumen: R-2026-0001</span>
                                 <span>Pratinjau Kop Cetak</span>
                             </div>
@@ -374,7 +374,7 @@
 
                     {{-- PREVIEW 3: HEADER MONITOR ANTREAN --}}
                     <div data-preview-panel="monitor">
-                        <p class="mb-2 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">Header Monitor Antrean</p>
+                        <p class="mb-2 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">Header Monitor Antrean</p>
                         <div class="rounded-xl border border-slate-200/90 bg-[#eef4f3] p-2.5">
                             <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-white px-3 py-2">
                                 <div class="flex min-w-0 items-center gap-2.5">
@@ -383,13 +383,13 @@
                                         <x-logo-ikon :ikon="$nilaiLogoIkon" kelas="size-4" />
                                     </span>
                                     <div class="min-w-0 leading-tight">
-                                        <p data-preview-subjudul-upper class="truncate text-[9px] font-bold uppercase tracking-[.16em] text-teal-700">{{ $nilaiLogoSubjudul }}</p>
+                                        <p data-preview-subjudul-upper class="truncate text-[11px] font-bold uppercase tracking-[.16em] text-teal-700">{{ $nilaiLogoSubjudul }}</p>
                                         <p data-preview-nama class="truncate text-[12px] font-bold text-slate-900">{{ $nilaiLogoNama }}</p>
                                     </div>
                                 </div>
                                 <div class="shrink-0 text-right leading-none">
                                     <p class="font-mono text-[12px] font-bold text-slate-800 tabular-nums">09:30:00</p>
-                                    <p class="mt-0.5 text-[8.5px] font-medium text-slate-400">Monitor TV</p>
+                                    <p class="mt-0.5 text-[11px] font-medium text-slate-600">Monitor TV</p>
                                 </div>
                             </div>
                         </div>
@@ -397,16 +397,16 @@
 
                     {{-- CHECKLIST KELENGKAPAN VALIDASI --}}
                     <div class="border-t border-slate-100 pt-3.5">
-                        <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">
+                        <p class="mb-2 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-600">
                             <i data-lucide="list-checks" class="size-3.5"></i>
                             Kelengkapan Validasi
                         </p>
                         <ul class="space-y-1.5 text-[11.5px]">
-                            <li data-cek-item="nama_praktik" class="flex items-center gap-2 {{ trim($nilaiNamaPraktik) !== '' ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                            <li data-cek-item="nama_praktik" class="flex items-center gap-2 {{ trim($nilaiNamaPraktik) !== '' ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                                 <span data-cek-titik class="size-2 shrink-0 rounded-full {{ trim($nilaiNamaPraktik) !== '' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                                 <span>Nama praktik terisi (wajib)</span>
                             </li>
-                            <li data-cek-item="logo_nama" class="flex items-center gap-2 {{ trim($nilaiLogoNama) !== '' ? 'text-teal-700 font-medium' : 'text-slate-400' }}">
+                            <li data-cek-item="logo_nama" class="flex items-center gap-2 {{ trim($nilaiLogoNama) !== '' ? 'text-teal-700 font-medium' : 'text-slate-600' }}">
                                 <span data-cek-titik class="size-2 shrink-0 rounded-full {{ trim($nilaiLogoNama) !== '' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                                 <span>Nama logo terisi (wajib)</span>
                             </li>
@@ -497,7 +497,7 @@
                     baris.className = 'flex items-center gap-2 text-amber-700 font-medium';
                     if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-amber-400';
                 } else {
-                    baris.className = 'flex items-center gap-2 text-slate-400';
+                    baris.className = 'flex items-center gap-2 text-slate-600';
                     if (titik) titik.className = 'size-2 shrink-0 rounded-full bg-slate-300';
                 }
             };

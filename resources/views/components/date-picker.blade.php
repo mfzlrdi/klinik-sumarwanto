@@ -71,11 +71,11 @@
             <span class="flex size-5 shrink-0 items-center justify-center rounded-md bg-teal-soft/80 text-teal-solid">
                 <i data-lucide="calendar-days" class="size-3.5"></i>
             </span>
-            <span data-datepicker-display class="truncate tabular-nums {{ $teksTampil !== '' ? 'font-medium text-slate-700' : 'text-slate-400' }}">
+            <span data-datepicker-display class="truncate tabular-nums {{ $teksTampil !== '' ? 'font-medium text-slate-900' : 'text-slate-500' }}">
                 {{ $teksTampil !== '' ? $teksTampil : $placeholder }}
             </span>
         </span>
-        <i data-lucide="chevron-down" data-datepicker-chevron class="size-4 shrink-0 text-slate-400 transition-transform duration-150"></i>
+        <i data-lucide="chevron-down" data-datepicker-chevron class="size-4 shrink-0 text-slate-500 transition-transform duration-150"></i>
     </button>
 
     @if ($bisaDikosongkan)
@@ -83,7 +83,7 @@
             data-datepicker-clear
             title="Kosongkan tanggal"
             aria-label="Kosongkan tanggal"
-            class="{{ $tampilClearAwal ? 'flex' : 'hidden' }} absolute right-[34px] top-1/2 size-5 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-teal-600">
+            class="{{ $tampilClearAwal ? 'flex' : 'hidden' }} absolute right-[34px] top-1/2 size-5 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-teal-600">
             <i data-lucide="x" class="size-3.5"></i>
         </button>
     @endif

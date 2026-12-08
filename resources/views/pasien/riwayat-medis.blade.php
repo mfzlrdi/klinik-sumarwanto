@@ -14,7 +14,7 @@
             <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-teal-solid text-[14px] font-bold text-white">{{ collect(explode(' ', $pasien->nama_lengkap))->take(2)->map(fn ($b) => mb_strtoupper(mb_substr($b, 0, 1)))->implode('') }}</span>
             <div class="min-w-0">
                 <p class="block truncate text-[15px] font-semibold text-slate-800">{{ $pasien->nama_lengkap }}</p>
-                <p class="mt-0.5 text-[11.5px] text-slate-400">{{ $pasien->nomor_rekam_medis }} · {{ $pasien->jenis_kelamin?->label() ?? '-' }} @if ($pasien->usia() !== null) · {{ $pasien->usia() }} tahun @endif</p>
+                <p class="mt-0.5 text-[11.5px] text-slate-600">{{ $pasien->nomor_rekam_medis }} · {{ $pasien->jenis_kelamin?->label() ?? '-' }} @if ($pasien->usia() !== null) · {{ $pasien->usia() }} tahun @endif</p>
             </div>
         </div>
     </section>
@@ -22,7 +22,7 @@
     <section class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div class="border-b border-slate-100 px-5 py-4">
             <h2 class="text-[13.5px] font-semibold text-slate-800">Catatan medis</h2>
-            <p class="mt-0.5 text-[11px] text-slate-400">{{ $riwayat->total() }} catatan pemeriksaan.</p>
+            <p class="mt-0.5 text-[11px] text-slate-600">{{ $riwayat->total() }} catatan pemeriksaan.</p>
         </div>
 
         @if ($riwayat->isEmpty())
@@ -36,11 +36,11 @@
                             <div class="flex items-start gap-3">
                                 <span class="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                                     <span class="text-[12px] font-bold leading-none">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('d') }}</span>
-                                    <span class="mt-0.5 text-[9px] font-semibold uppercase">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('M') }}</span>
+                                    <span class="mt-0.5 text-[11px] font-semibold uppercase">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('M') }}</span>
                                 </span>
                                 <div class="min-w-0">
                                     <p class="text-[13.5px] font-semibold text-slate-800">{{ $diagnosaUtama?->nama_diagnosa ?? 'Tanpa diagnosa tercatat' }}</p>
-                                    <p class="mt-0.5 text-[11.5px] text-slate-400">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }} · {{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }} · antrean {{ $item->kunjungan->kodeAntrean() }}</p>
+                                    <p class="mt-0.5 text-[11.5px] text-slate-600">{{ $item->kunjungan->tanggal_kunjungan->translatedFormat('j F Y') }} · {{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }} · antrean {{ $item->kunjungan->kodeAntrean() }}</p>
                                     @if ($item->tindakanMedis->isNotEmpty())
                                         <p class="mt-1 text-[11.5px] text-slate-500">Tindakan: {{ $item->tindakanMedis->pluck('nama_tindakan')->implode(', ') }}</p>
                                     @endif

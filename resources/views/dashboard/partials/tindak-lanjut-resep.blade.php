@@ -7,7 +7,7 @@
     <div class="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
             <h2 class="text-[13.5px] font-semibold text-slate-800">Tindak lanjut resep</h2>
-            <p class="mt-0.5 text-[11px] text-slate-400">{{ $jumlah }} resep menunggu ditindaklanjuti.</p>
+            <p class="mt-0.5 text-[11px] text-slate-600">{{ $jumlah }} resep menunggu ditindaklanjuti.</p>
         </div>
         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-600">
             <i data-lucide="clipboard-list" class="size-5"></i>
@@ -30,10 +30,10 @@
                             <span
                                 class="block truncate text-[12.5px] font-semibold text-slate-700">{{ $item->resep->kunjungan->pasien->nama_lengkap }}</span>
                             <span
-                                class="mt-0.5 block truncate text-[11px] text-slate-400">{{ $item->status_pemenuhan?->label() }}</span>
+                                class="mt-0.5 block truncate text-[11px] text-slate-600">{{ $item->status_pemenuhan?->label() }}</span>
                         </span>
                         <i data-lucide="chevron-right"
-                            class="size-4 shrink-0 text-slate-300 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600"></i>
+                            class="size-4 shrink-0 text-slate-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-teal-600"></i>
                     </a>
                 </li>
             @endforeach

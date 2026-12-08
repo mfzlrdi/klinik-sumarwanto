@@ -27,10 +27,10 @@
                             <p class="text-[13px] font-semibold {{ $gaya['judulWarna'] }}">{{ $toast['judul'] }}</p>
                         @endif
                         @if (! empty($toast['pesan']))
-                            <p class="mt-0.5 text-[12px] leading-5 text-slate-500">{{ $toast['pesan'] }}</p>
+                            <p class="mt-0.5 text-xs leading-5 text-slate-700">{{ $toast['pesan'] }}</p>
                         @endif
                     </div>
-                    <button type="button" data-toast-tutup class="shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" aria-label="Tutup pemberitahuan">
+                    <button type="button" data-toast-tutup class="shrink-0 rounded-md p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800" aria-label="Tutup pemberitahuan">
                         <i data-lucide="x" class="size-4"></i>
                     </button>
                 </div>

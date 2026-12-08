@@ -11,7 +11,7 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <h2 class="text-[13.5px] font-semibold text-slate-800">Kunjungan praktik</h2>
-            <p class="mt-0.5 text-[11px] text-slate-400" data-area-deskripsi>Jumlah kunjungan selama 7 hari terakhir.</p>
+            <p class="mt-0.5 text-[11px] text-slate-600" data-area-deskripsi>Jumlah kunjungan selama 7 hari terakhir.</p>
         </div>
         <div class="inline-flex rounded-lg bg-slate-100 p-1" data-area-periode-group role="group" aria-label="Pilih rentang kunjungan">
             <button type="button" data-area-periode="7" aria-pressed="true"
@@ -27,7 +27,7 @@
             <i data-lucide="{{ $naik ? 'trending-up' : 'trending-down' }}" class="size-3.5"></i>
             <span>{{ $naik ? '+' : '' }}{{ $persen }}%</span>
         </p>
-        <p class="text-[11px] text-slate-400">dibanding periode sebelumnya</p>
+        <p class="text-[11px] text-slate-600">dibanding periode sebelumnya</p>
     </div>
 
     <div class="relative mt-3 {{ $tinggiCanvas ? $tinggiCanvas : 'min-h-0 flex-1' }} w-full">

@@ -25,7 +25,7 @@
             </form>
 
             @fragment('filter-ringkasan')
-                <span data-filter-sync="ringkasan" class="shrink-0 text-[12px] font-medium text-slate-500 tabular-nums">
+                <span data-filter-sync="ringkasan" class="shrink-0 text-xs font-medium text-slate-600 tabular-nums">
                     @if ($cari !== '')
                         {{ $daftarPengguna->total() }} hasil dari {{ $totalSemua }} pengguna
                     @else
@@ -59,7 +59,7 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-start justify-between gap-2">
                                             <span data-highlight class="min-w-0 truncate text-[13.5px] font-semibold text-slate-900">{{ $item->nama_lengkap }}</span>
-                                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
                                         </div>
                                         <span data-highlight class="mt-0.5 block break-all text-[12px] text-slate-500">{{ $item->alamat_email }}</span>
                                         <div class="mt-1.5 flex flex-wrap gap-1">
@@ -85,7 +85,7 @@
                     <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[680px] text-left">
                             <thead>
-                                <tr class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
+                                <tr class="border-b border-slate-100 bg-slate-50/60 text-xs font-semibold uppercase tracking-[.05em] text-slate-600">
                                     <x-sortable-th kunci="nama_lengkap" label="Nama" />
                                     <x-sortable-th kunci="alamat_email" label="Email" />
                                     <th class="px-5 py-3">Peran</th>
@@ -99,10 +99,10 @@
                                         <td class="px-5 py-3.5">
                                             <div class="flex items-center gap-3">
                                                 <x-avatar :akun="$item" ukuran="size-8" teks="text-[10px]" />
-                                                <span data-highlight class="font-semibold text-slate-700">{{ $item->nama_lengkap }}</span>
+                                                <span data-highlight class="font-semibold text-slate-900">{{ $item->nama_lengkap }}</span>
                                             </div>
                                         </td>
-                                        <td class="px-5 py-3.5 text-[12px] text-slate-500" data-highlight>{{ $item->alamat_email }}</td>
+                                        <td class="px-5 py-3.5 text-[12px] text-slate-700" data-highlight>{{ $item->alamat_email }}</td>
                                         <td class="px-5 py-3.5">
                                             <div class="flex flex-wrap gap-1">
                                                 @foreach ($item->peran as $peran)
@@ -110,7 +110,7 @@
                                                 @endforeach
                                             </div>
                                         </td>
-                                        <td class="px-5 py-3.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
+                                        <td class="px-5 py-3.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                                         <td class="px-5 py-3.5">
                                             <div class="flex items-center justify-end gap-1.5">
                                                 <x-aksi-tombol :href="route('pengguna.edit', $item)" ikon="pencil" warna="amber" judul="Edit" />

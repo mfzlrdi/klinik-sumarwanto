@@ -63,12 +63,12 @@
     {{-- Bar Checklist Status Validasi Resep + Kontrol Simpan Draf --}}
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-2.5">
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="font-bold uppercase tracking-[.08em] text-slate-400">Status Resep:</span>
-            <span data-resep-cek="minimal" class="inline-flex items-center gap-1.5 rounded-full {{ $adaRincian ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
+            <span class="font-bold uppercase tracking-[.08em] text-slate-600">Status Resep:</span>
+            <span data-resep-cek="minimal" class="inline-flex items-center gap-1.5 rounded-full {{ $adaRincian ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
                 <span data-resep-cek-titik class="size-1.5 rounded-full {{ $adaRincian ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                 Minimal 1 obat
             </span>
-            <span data-resep-cek="baris" class="inline-flex items-center gap-1.5 rounded-full {{ $adaRincian ? 'bg-emerald-50 text-emerald-700 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
+            <span data-resep-cek="baris" class="inline-flex items-center gap-1.5 rounded-full {{ $adaRincian ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80' : 'bg-white text-slate-500 ring-slate-200' }} px-2.5 py-0.5 font-semibold ring-1 ring-inset">
                 <span data-resep-cek-titik class="size-1.5 rounded-full {{ $adaRincian ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
                 Obat &amp; jumlah valid (≥ 1)
             </span>
@@ -126,11 +126,11 @@
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]" data-repeater data-repeater-prefix="rincian" data-resep-form>
         <div class="min-w-0">
             <div data-repeater-kosong class="{{ $adaRincian ? 'hidden' : '' }} rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/40 px-5 py-10 text-center">
-                <span class="mx-auto flex size-10 items-center justify-center rounded-full bg-white text-slate-300 ring-1 ring-slate-200">
+                <span class="mx-auto flex size-10 items-center justify-center rounded-full bg-white text-slate-500 ring-1 ring-slate-200">
                     <i data-lucide="pill" class="size-5"></i>
                 </span>
                 <p class="mt-3 text-[12.5px] font-medium text-slate-600">Pilih obat dari katalog di samping untuk menambahkan ke resep.</p>
-                <p class="mt-1 text-[11.5px] text-slate-400">Atau klik tombol <span class="font-semibold text-slate-600">Tambah baris obat</span> di bawah untuk memilih manual.</p>
+                <p class="mt-1 text-[11.5px] text-slate-600">Atau klik tombol <span class="font-semibold text-slate-600">Tambah baris obat</span> di bawah untuk memilih manual.</p>
             </div>
 
             <div data-repeater-daftar class="space-y-3 {{ $adaRincian ? '' : 'hidden' }}">
@@ -147,13 +147,13 @@
                 <button type="button" data-repeater-tambah class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[11.5px] font-semibold text-slate-600 transition-colors hover:border-violet-300 hover:text-violet-700">
                     <i data-lucide="plus" class="size-3.5"></i>Tambah baris obat
                 </button>
-                <span class="text-[11px] text-slate-400">Minimal 1 obat wajib ditambahkan.</span>
+                <span class="text-[11px] text-slate-600">Minimal 1 obat wajib ditambahkan.</span>
             </div>
 
             <div class="mt-5">
                 <div class="mb-1.5 flex items-center justify-between gap-2">
                     <label for="catatan_resep" class="block text-[12px] font-semibold text-slate-700">Catatan resep</label>
-                    <span class="text-[10.5px] font-medium text-slate-400">Opsional · Maks. 2.000</span>
+                    <span class="text-[10.5px] font-medium text-slate-600">Opsional · Maks. 2.000</span>
                 </div>
                 <textarea id="catatan_resep"
                     name="catatan_resep"
@@ -162,7 +162,7 @@
                     placeholder="Catatan tambahan untuk petugas farmasi/resepsionis (opsional)"
                     aria-describedby="hint-catatan-resep err-catatan-resep"
                     @if ($errors->has('catatan_resep')) aria-invalid="true" @endif
-                    class="w-full rounded-xl border {{ $errors->has('catatan_resep') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ old('catatan_resep', $resep?->catatan_resep) }}</textarea>
+                    class="w-full rounded-xl border {{ $errors->has('catatan_resep') ? 'border-rose-400 ring-2 ring-rose-500/15' : 'border-slate-200' }} bg-white px-3.5 py-2.5 text-[13px] text-slate-700 placeholder:text-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">{{ old('catatan_resep', $resep?->catatan_resep) }}</textarea>
                 <x-help-text id="hint-catatan-resep" text="Instruksi khusus penyiapan obat, alergi pasien, atau catatan penyerahan." />
                 @error('catatan_resep')<p id="err-catatan-resep" role="alert" class="mt-1.5 text-[11px] font-medium text-rose-600">{{ $message }}</p>@enderror
             </div>
@@ -173,8 +173,8 @@
                 <div class="border-b border-slate-100 px-4 py-3">
                     <p class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.08em] text-slate-500"><i data-lucide="flask-conical" class="size-3.5"></i>Katalog obat</p>
                     <div class="relative mt-2.5">
-                        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400"></i>
-                        <input type="search" data-katalog-cari placeholder="Cari obat…" class="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-500"></i>
+                        <input type="search" data-katalog-cari placeholder="Cari obat…" class="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-[12px] text-slate-700 placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                     </div>
                 </div>
 
@@ -188,16 +188,16 @@
                                         {{ $o->stok <= 0 ? 'Habis (0)' : $o->stok.' '.$o->satuan_obat }}
                                     </span>
                                 </div>
-                                <p class="mt-0.5 truncate text-[10.5px] text-slate-400">{{ collect([$o->kekuatan_obat, $o->bentuk_sediaan])->filter()->implode(' · ') ?: '-' }}@if ($o->satuan_obat) · per {{ $o->satuan_obat }}@endif</p>
+                                <p class="mt-0.5 truncate text-[10.5px] text-slate-600">{{ collect([$o->kekuatan_obat, $o->bentuk_sediaan])->filter()->implode(' · ') ?: '-' }}@if ($o->satuan_obat) · per {{ $o->satuan_obat }}@endif</p>
                             </div>
                             <button type="button" data-tambah-obat="{{ $o->id_obat }}" data-satuan="{{ $o->satuan_obat }}" class="flex size-7 shrink-0 items-center justify-center rounded-lg text-teal-600 transition-colors hover:bg-teal-50" title="Tambahkan {{ $o->nama_obat }}"><i data-lucide="plus" class="size-4"></i></button>
                         </div>
                     @empty
-                        <p class="px-4 py-6 text-center text-[11px] text-slate-400">Belum ada obat aktif di katalog.</p>
+                        <p class="px-4 py-6 text-center text-[11px] text-slate-600">Belum ada obat aktif di katalog.</p>
                     @endforelse
                 </div>
 
-                <p data-katalog-kosong class="hidden px-4 py-6 text-center text-[11px] text-slate-400">Obat tidak ditemukan.</p>
+                <p data-katalog-kosong class="hidden px-4 py-6 text-center text-[11px] text-slate-600">Obat tidak ditemukan.</p>
             </div>
         </aside>
     </div>
@@ -240,17 +240,17 @@
                     return;
                 }
                 const titik = pill.querySelector('[data-resep-cek-titik]');
-                pill.classList.remove('bg-emerald-50', 'text-emerald-700', 'ring-emerald-200/80', 'bg-rose-50', 'text-rose-700', 'ring-rose-200/80', 'bg-amber-50', 'text-amber-700', 'ring-amber-200/80', 'bg-white', 'text-slate-500', 'ring-slate-200');
+                pill.classList.remove('bg-emerald-50', 'text-emerald-800', 'ring-emerald-200/80', 'bg-rose-50', 'text-rose-800', 'ring-rose-200/80', 'bg-amber-50', 'text-amber-900', 'ring-amber-200/80', 'bg-white', 'text-slate-500', 'ring-slate-200');
                 titik?.classList.remove('bg-emerald-500', 'bg-rose-500', 'bg-amber-400', 'bg-slate-300');
 
                 if (mode === 'valid') {
-                    pill.classList.add('bg-emerald-50', 'text-emerald-700', 'ring-emerald-200/80');
+                    pill.classList.add('bg-emerald-50', 'text-emerald-800', 'ring-emerald-200/80');
                     titik?.classList.add('bg-emerald-500');
                 } else if (mode === 'error') {
-                    pill.classList.add('bg-rose-50', 'text-rose-700', 'ring-rose-200/80');
+                    pill.classList.add('bg-rose-50', 'text-rose-800', 'ring-rose-200/80');
                     titik?.classList.add('bg-rose-500');
                 } else if (mode === 'peringatan') {
-                    pill.classList.add('bg-amber-50', 'text-amber-700', 'ring-amber-200/80');
+                    pill.classList.add('bg-amber-50', 'text-amber-900', 'ring-amber-200/80');
                     titik?.classList.add('bg-amber-400');
                 } else {
                     pill.classList.add('bg-white', 'text-slate-500', 'ring-slate-200');
@@ -264,7 +264,7 @@
                 }
                 statusDraftLabel.textContent = teks;
                 statusDraftBox.classList.toggle('bg-emerald-50', tersimpan);
-                statusDraftBox.classList.toggle('text-emerald-700', tersimpan);
+                statusDraftBox.classList.toggle('text-emerald-800', tersimpan);
                 statusDraftBox.classList.toggle('ring-emerald-200/80', tersimpan);
                 statusDraftBox.classList.toggle('bg-white', !tersimpan);
                 statusDraftBox.classList.toggle('text-slate-500', !tersimpan);
@@ -325,7 +325,7 @@
                 labelEl.textContent = terisi ? opsiTerpilih.textContent.trim() : '- Pilih obat -';
                 labelEl.classList.toggle('font-medium', Boolean(terisi));
                 labelEl.classList.toggle('text-slate-700', Boolean(terisi));
-                labelEl.classList.toggle('text-slate-400', !terisi);
+                labelEl.classList.toggle('text-slate-600', !terisi);
             };
 
             const sinkronSemuaCombobox = () => {
@@ -409,13 +409,13 @@
                 wadahOpsi.innerHTML = cocok.map((item) => {
                     const terpilih = item.value === nilaiSaatIni;
                     const kelasBadge = item.statusStok === 'habis'
-                        ? 'bg-rose-50 text-rose-700 ring-rose-200/80'
-                        : (item.statusStok === 'menipis' ? 'bg-amber-50 text-amber-800 ring-amber-200/80' : 'bg-emerald-50 text-emerald-700 ring-emerald-200/80');
+                        ? 'bg-rose-50 text-rose-800 ring-rose-200/80'
+                        : (item.statusStok === 'menipis' ? 'bg-amber-50 text-amber-800 ring-amber-200/80' : 'bg-emerald-50 text-emerald-800 ring-emerald-200/80');
                     const teksStok = item.stok <= 0 ? 'Habis' : `${item.stok} ${item.satuan}`.trim();
                     return `<button type="button" role="option" data-obat-nilai="${escapeHtml(item.value)}" data-obat-satuan="${escapeHtml(item.satuan)}" aria-selected="${terpilih ? 'true' : 'false'}" class="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-teal-50/80 ${terpilih ? 'bg-teal-50/60' : ''}">
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-[12px] font-semibold ${terpilih ? 'text-teal-800' : 'text-slate-700'}">${escapeHtml(item.nama)}</span>
-                            ${item.meta ? `<span class="mt-0.5 block truncate text-[10.5px] text-slate-400">${escapeHtml(item.meta)}</span>` : ''}
+                            ${item.meta ? `<span class="mt-0.5 block truncate text-[10.5px] text-slate-600">${escapeHtml(item.meta)}</span>` : ''}
                         </span>
                         <span class="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ring-1 ring-inset ${kelasBadge}">${escapeHtml(teksStok)}</span>
                         ${terpilih ? '<i data-lucide="check" class="size-3.5 shrink-0 text-teal-600"></i>' : ''}
@@ -586,8 +586,8 @@
 
                     if (pillEl) {
                         const kelasPill = statusStok === 'habis'
-                            ? 'bg-rose-50 text-rose-700 ring-rose-200/80'
-                            : (statusStok === 'menipis' ? 'bg-amber-50 text-amber-800 ring-amber-200/80' : 'bg-emerald-50 text-emerald-700 ring-emerald-200/80');
+                            ? 'bg-rose-50 text-rose-800 ring-rose-200/80'
+                            : (statusStok === 'menipis' ? 'bg-amber-50 text-amber-800 ring-amber-200/80' : 'bg-emerald-50 text-emerald-800 ring-emerald-200/80');
                         pillEl.textContent = stok <= 0 ? 'Stok habis (0)' : `Stok: ${stok} ${satuan}`;
                         pillEl.className = `inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ring-1 ring-inset ${kelasPill}`;
                     }
@@ -604,7 +604,7 @@
                             warnEl.textContent = jmlBaris <= stok
                                 ? `Total ${totalDiminta} ${satuan} lintas baris melebihi stok (${stok} ${satuan}).`
                                 : `Melebihi stok tersedia (${stok} ${satuan}).`;
-                            warnEl.className = 'mt-0.5 text-[10.5px] font-medium leading-4 text-amber-700';
+                            warnEl.className = 'mt-0.5 text-[10.5px] font-medium leading-4 text-amber-900';
                             const catatan = `${namaObat} (diminta: ${totalDiminta} ${satuan}, tersedia: ${stok} ${satuan})`;
                             if (!peringatanRingkas.includes(catatan)) {
                                 peringatanRingkas.push(catatan);
