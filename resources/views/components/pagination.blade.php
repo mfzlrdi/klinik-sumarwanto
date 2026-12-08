@@ -1,7 +1,7 @@
 @props(['paginator'])
 
 @if ($paginator->total() > 0)
-    <div class="flex flex-col gap-3 border-t border-slate-100 px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p class="text-[11.5px] text-slate-500">
                 Menampilkan <span class="font-semibold text-slate-700">{{ $paginator->firstItem() ?? 0 }}-{{ $paginator->lastItem() ?? 0 }}</span>
@@ -22,7 +22,7 @@
                 <label for="per-page-{{ $paginator->getPageName() }}" class="text-slate-400" aria-label="Jumlah entri per halaman">
                     <i data-lucide="table-2" class="size-3.5"></i>
                 </label>
-                <select id="per-page-{{ $paginator->getPageName() }}" name="per_page" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11.5px] text-slate-600 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                <select id="per-page-{{ $paginator->getPageName() }}" name="per_page" onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()" class="min-h-8 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11.5px] md:min-h-0 text-slate-600 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
                     @foreach ([10, 25, 50, 100] as $pilihan)
                         <option value="{{ $pilihan }}" @selected($paginator->perPage() === $pilihan)>{{ $pilihan }}</option>
                     @endforeach
@@ -32,11 +32,11 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
-            <nav class="flex flex-wrap items-center gap-1" aria-label="Navigasi halaman">
+            <nav class="flex min-w-0 flex-wrap items-center gap-1" aria-label="Navigasi halaman">
                 @if ($paginator->onFirstPage())
-                    <span class="flex size-7 items-center justify-center rounded-md text-slate-300" aria-disabled="true"><i data-lucide="chevron-left" class="size-3.5"></i></span>
+                    <span class="flex size-8 md:size-7 items-center justify-center rounded-md text-slate-300" aria-disabled="true"><i data-lucide="chevron-left" class="size-3.5"></i></span>
                 @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="flex size-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Halaman sebelumnya"><i data-lucide="chevron-left" class="size-3.5"></i></a>
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="flex size-8 md:size-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Halaman sebelumnya"><i data-lucide="chevron-left" class="size-3.5"></i></a>
                 @endif
 
                 @php
@@ -57,18 +57,18 @@
                     @endif
 
                     @if ($i === $halamanIni)
-                        <span aria-current="page" class="flex size-7 items-center justify-center rounded-md bg-teal-solid text-[11.5px] font-semibold text-white">{{ $i }}</span>
+                        <span aria-current="page" class="flex size-8 md:size-7 items-center justify-center rounded-md bg-teal-solid text-[11.5px] font-semibold text-white">{{ $i }}</span>
                     @else
-                        <a href="{{ $paginator->url($i) }}" class="flex size-7 items-center justify-center rounded-md text-[11.5px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-800">{{ $i }}</a>
+                        <a href="{{ $paginator->url($i) }}" class="flex size-8 md:size-7 items-center justify-center rounded-md text-[11.5px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-800">{{ $i }}</a>
                     @endif
 
                     @php $sebelumnya = $i; @endphp
                 @endforeach
 
                 @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="flex size-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Halaman berikutnya"><i data-lucide="chevron-right" class="size-3.5"></i></a>
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="flex size-8 md:size-7 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Halaman berikutnya"><i data-lucide="chevron-right" class="size-3.5"></i></a>
                 @else
-                    <span class="flex size-7 items-center justify-center rounded-md text-slate-300" aria-disabled="true"><i data-lucide="chevron-right" class="size-3.5"></i></span>
+                    <span class="flex size-8 md:size-7 items-center justify-center rounded-md text-slate-300" aria-disabled="true"><i data-lucide="chevron-right" class="size-3.5"></i></span>
                 @endif
             </nav>
 
@@ -84,8 +84,8 @@
                 @endforeach
 
                 <label for="jump-{{ $paginator->getPageName() }}" class="text-[11px] text-slate-500">Ke halaman</label>
-                <input id="jump-{{ $paginator->getPageName() }}" type="number" name="page" min="1" max="{{ $paginator->lastPage() }}" value="{{ $paginator->currentPage() }}" class="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center text-[11.5px] text-slate-600 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
-                <button type="submit" class="flex size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:border-teal-300 hover:text-teal-700" aria-label="Pergi ke halaman"><i data-lucide="arrow-right" class="size-3.5"></i></button>
+                <input id="jump-{{ $paginator->getPageName() }}" type="number" name="page" min="1" max="{{ $paginator->lastPage() }}" value="{{ $paginator->currentPage() }}" class="min-h-8 w-14 rounded-lg md:min-h-0 border border-slate-200 bg-white px-2 py-1 text-center text-[11.5px] text-slate-600 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                <button type="submit" class="flex size-8 md:size-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 transition-colors hover:border-teal-300 hover:text-teal-700" aria-label="Pergi ke halaman"><i data-lucide="arrow-right" class="size-3.5"></i></button>
             </form>
         </div>
     </div>

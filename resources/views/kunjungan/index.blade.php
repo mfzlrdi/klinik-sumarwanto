@@ -45,7 +45,7 @@
                     </select>
                 </div>
                 <button type="submit"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep">
+                    class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep sm:min-h-0 sm:w-auto">
                     <i data-lucide="filter" class="size-4"></i>Terapkan
                 </button>
             </div>
@@ -84,7 +84,77 @@
                             description="Belum ada kunjungan pada tanggal yang dipilih." />
                     @endif
                 @else
-                    <div class="overflow-x-auto">
+                    <x-mobile-sort :opsi="['nomor_antrean' => 'Nomor Antrean', 'status_kunjungan' => 'Status', 'dibuat_pada' => 'Waktu Daftar']"
+                        default-sort="nomor_antrean" default-direction="asc" />
+
+                    {{-- Kartu operasional mobile (< md) --}}
+                    <div class="divide-y divide-slate-100 md:hidden">
+                        @foreach ($kunjungan as $item)
+                            <article data-mobile-card class="space-y-3 px-4 py-3.5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex min-w-0 items-start gap-2.5">
+                                        <span class="mt-0.5 inline-flex shrink-0 rounded-md bg-teal-50 px-2 py-1 ring-1 ring-inset ring-teal-100" data-highlight>
+                                            <x-nomor-antrean :nomor="$item->kodeAntrean()" />
+                                        </span>
+                                        <div class="min-w-0">
+                                            <a href="{{ route('pasien.show', $item->pasien) }}" data-highlight
+                                                class="block truncate text-[13.5px] font-semibold text-slate-900 hover:text-teal-700 hover:underline">{{ $item->pasien->nama_lengkap }}</a>
+                                            <span data-highlight class="mt-0.5 block whitespace-nowrap text-[11px] text-slate-500 tabular-nums">{{ $item->pasien->nomor_rekam_medis }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <x-status-kunjungan :status="$item->status_kunjungan" />
+                                    </div>
+                                </div>
+
+                                <dl class="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-slate-50/80 p-3">
+                                    <div class="col-span-2 min-w-0">
+                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Keluhan</dt>
+                                        <dd data-highlight class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $item->keluhan_awal ? Str::limit($item->keluhan_awal, 90) : '-' }}</dd>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Waktu daftar</dt>
+                                        <dd class="mt-0.5 text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->dibuat_pada?->format('H:i') ?? '-' }}</dd>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Tanggal</dt>
+                                        <dd class="mt-0.5 text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->tanggal_kunjungan?->translatedFormat('j M Y') ?? '-' }}</dd>
+                                    </div>
+                                </dl>
+
+                                @if ($item->lewatHariBelumSelesai())
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
+                                        <i data-lucide="triangle-alert" class="size-3 shrink-0" aria-hidden="true"></i>
+                                        Lewat Hari · Perlu Diselesaikan
+                                    </span>
+                                @elseif ($item->status_kunjungan === \App\Enums\StatusKunjungan::Dibatalkan && $item->catatan_administratif)
+                                    <p class="text-[11px] leading-4 text-rose-600/90">
+                                        {{ $item->dibatalkanOtomatis() ? 'Otomatis · melewati tanggal kunjungan' : Str::limit($item->catatan_administratif, 70) }}
+                                    </p>
+                                @endif
+
+                                <div class="grid auto-cols-fr grid-flow-col gap-2 border-t border-slate-100 pt-3">
+                                    <x-aksi-kartu :href="route('kunjungan.show', $item)" ikon="eye" label="Detail" warna="sky" />
+                                    <x-aksi-kartu :href="route('kunjungan.cetak', $item)" ikon="printer" label="Cetak" warna="violet" />
+                                    @can('batalkan', $item)
+                                        @if (in_array($item->status_kunjungan?->value, ['menunggu', 'dipanggil'], true))
+                                            <form method="POST" action="{{ route('kunjungan.batalkan', $item) }}"
+                                                data-confirm
+                                                data-confirm-title="Batalkan antrean {{ $item->kodeAntrean() }}"
+                                                data-confirm-message="Antrean atas nama {{ $item->pasien->nama_lengkap }} akan dibatalkan. Tindakan ini tidak dapat dikembalikan."
+                                                data-confirm-label="Ya, batalkan">
+                                                @csrf
+                                                <input type="hidden" name="alasan_pembatalan" value="Dibatalkan oleh petugas.">
+                                                <x-aksi-kartu type="submit" ikon="x-circle" label="Batalkan" warna="rose" />
+                                            </form>
+                                        @endif
+                                    @endcan
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[880px] text-left">
                             <thead>
                                 <tr

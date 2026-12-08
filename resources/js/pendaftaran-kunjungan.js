@@ -311,15 +311,15 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
         }
 
         panelTerpilih.querySelector('[data-inisial]').textContent = pasien.inisial || 'PS';
-        panelTerpilih.querySelector('[data-nama]').textContent = pasien.nama || '—';
-        panelTerpilih.querySelector('[data-rm]').textContent = pasien.nomor_rekam_medis || '—';
-        panelTerpilih.querySelector('[data-jk]').textContent = pasien.jenis_kelamin || '—';
-        panelTerpilih.querySelector('[data-usia]').textContent = pasien.usia !== null && pasien.usia !== undefined ? `${pasien.usia} th` : 'Usia —';
-        panelTerpilih.querySelector('[data-lahir]').textContent = pasien.tanggal_lahir || '—';
-        panelTerpilih.querySelector('[data-telepon]').textContent = pasien.nomor_telepon || '—';
-        panelTerpilih.querySelector('[data-nik]').textContent = pasien.nomor_identitas || '—';
+        panelTerpilih.querySelector('[data-nama]').textContent = pasien.nama || '-';
+        panelTerpilih.querySelector('[data-rm]').textContent = pasien.nomor_rekam_medis || '-';
+        panelTerpilih.querySelector('[data-jk]').textContent = pasien.jenis_kelamin || '-';
+        panelTerpilih.querySelector('[data-usia]').textContent = pasien.usia !== null && pasien.usia !== undefined ? `${pasien.usia} th` : 'Usia -';
+        panelTerpilih.querySelector('[data-lahir]').textContent = pasien.tanggal_lahir || '-';
+        panelTerpilih.querySelector('[data-telepon]').textContent = pasien.nomor_telepon || '-';
+        panelTerpilih.querySelector('[data-nik]').textContent = pasien.nomor_identitas || '-';
         panelTerpilih.querySelector('[data-kunjungan-terakhir]').textContent = pasien.kunjungan_terakhir || 'Kunjungan pertama';
-        panelTerpilih.querySelector('[data-alamat]').textContent = pasien.alamat || '—';
+        panelTerpilih.querySelector('[data-alamat]').textContent = pasien.alamat || '-';
 
         segarkanAlertDuplikat(pasien);
 
@@ -416,7 +416,7 @@ export function inisialisasiPendaftaranKunjungan(saatDibersihkan) {
                     </span>
                     <span class="flex shrink-0 items-center gap-2.5">
                         <span class="text-[12.5px] font-medium text-slate-600 tabular-nums">
-                            ${p.nomor_telepon ? sorotTeks(p.nomor_telepon, q) : '—'}
+                            ${p.nomor_telepon ? sorotTeks(p.nomor_telepon, q) : '-'}
                         </span>
                         ${dipilih
                             ? '<span class="flex size-5 items-center justify-center rounded-full bg-teal-solid text-white"><i data-lucide="check" class="size-3"></i></span>'

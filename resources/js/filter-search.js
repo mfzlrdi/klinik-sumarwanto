@@ -1,5 +1,6 @@
 import { tetapkanNilaiDatepicker } from './datepicker';
 import { navigasiKe } from './navigasi';
+import { inisialisasiStickyTable } from './tabel-responsif';
 
 let shortcutGlobalTerpasang = false;
 
@@ -489,6 +490,7 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
                     window.renderLucide?.(elemenSync);
                 }
                 sorotHasilFilter(hasilTerpasang, sorotTeks ?? input.value);
+                saatDibersihkan(inisialisasiStickyTable(hasilTerpasang));
             } catch (kesalahan) {
                 if (kesalahan?.name === 'AbortError' || idPermintaan !== nomorPermintaan) {
                     return;
@@ -623,7 +625,7 @@ export function inisialisasiFilterSearch(saatDibersihkan) {
                 return;
             }
 
-            const linkSort = target.closest('[data-filter-results] th[aria-sort] a[href]');
+            const linkSort = target.closest('[data-filter-results] th[aria-sort] a[href], [data-filter-results] a[data-mobile-sort-direction]');
             if (linkSort instanceof HTMLAnchorElement) {
                 event.preventDefault();
                 event.stopPropagation();

@@ -155,21 +155,21 @@
                             </div>
                         </div>
 
-                        <div class="flex shrink-0 flex-wrap items-center gap-2">
+                        <div class="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">
                             <button
                                 type="submit"
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0a4a45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
+                                class="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0a4a45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:min-h-0 sm:flex-none">
                                 <i data-lucide="list-filter" class="size-4"></i>
                                 <span>Terapkan Filter</span>
                             </button>
 
                             @fragment('filter-reset-aksi')
-                                <span data-filter-sync="reset-aksi">
+                                <span data-filter-sync="reset-aksi" class="contents">
                                     @if ($adaFilterAktif)
                                         <a
                                             href="{{ route('catatan-aktivitas.index', array_filter(['per_page' => request('per_page')])) }}"
                                             data-filter-reset="semua"
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50/60 hover:text-rose-600">
+                                            class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50/60 hover:text-rose-600 sm:min-h-0">
                                             <i data-lucide="x" class="size-4"></i>
                                             <span>Reset ({{ $jumlahFilterAktif }})</span>
                                         </a>
@@ -213,7 +213,119 @@
                             <x-empty-state icon="scroll-text" title="Belum ada aktivitas" description="Aktivitas penting pengguna dan sistem akan tercatat secara otomatis di sini." />
                         @endif
                     @else
-                        <div class="overflow-x-auto">
+                        <x-mobile-sort :opsi="['dibuat_pada' => 'Waktu', 'jenis_aktivitas' => 'Jenis Aksi', 'nama_entitas' => 'Modul / Entitas']"
+                            default-sort="dibuat_pada" default-direction="desc" />
+
+                        {{-- Kartu log + expand detail (< md). Hanya membaca $terurai: 0 query tambahan. --}}
+                        <div class="divide-y divide-slate-100 md:hidden">
+                            @foreach ($aktivitas as $item)
+                                @php
+                                    $info = $terurai[$item->id_log_aktivitas] ?? null;
+                                @endphp
+                                @if ($info)
+                                    @php $idDetail = 'detail-log-'.$info['id_log']; @endphp
+                                    <article data-mobile-card class="px-4 py-3.5">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <div class="flex min-w-0 items-center gap-2.5">
+                                                @if ($info['aktor_sistem'])
+                                                    <span class="flex size-9 aspect-square shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 ring-1 ring-inset ring-slate-200">
+                                                        <i data-lucide="settings" class="size-4" aria-hidden="true"></i>
+                                                    </span>
+                                                @else
+                                                    <x-avatar
+                                                        :nama="$info['aktor_nama']"
+                                                        :foto="$info['aktor_foto']"
+                                                        :inisial="$info['aktor_inisial']"
+                                                        ukuran="size-9"
+                                                        teks="text-[11px]"
+                                                        warna="bg-teal-50 text-teal-700"
+                                                        class="{{ $info['aktor_foto'] ? 'ring-1 ring-slate-200/80' : 'ring-1 ring-teal-200/80' }}" />
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <span data-highlight class="block truncate text-[13px] font-semibold text-slate-900">{{ $info['aktor_nama'] }}</span>
+                                                    <span class="mt-0.5 block text-[11px] text-slate-500">{{ $info['waktu_relatif'] }}</span>
+                                                </div>
+                                            </div>
+                                            <span class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset {{ $info['jenis_kelas'] }}">
+                                                <span class="size-1.5 shrink-0 rounded-full {{ $info['jenis_titik'] }}"></span>
+                                                <span>{{ $info['jenis_label'] }}</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="mt-2.5">
+                                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                                                <i data-lucide="{{ $info['entitas_ikon'] }}" class="size-3.5 text-teal-600"></i>
+                                                <span data-highlight>{{ $info['entitas_label'] }}</span>
+                                                @if ($info['id_data'] > 0)
+                                                    <span class="text-slate-300">·</span>
+                                                    <span data-highlight class="font-mono text-[10.5px] text-slate-400">#{{ $info['id_data'] }}</span>
+                                                @endif
+                                            </div>
+                                            <p data-highlight class="mt-1 text-[12.5px] font-medium leading-snug text-slate-700">{{ $info['kalimat'] }}</p>
+                                        </div>
+
+                                        <div id="{{ $idDetail }}" class="mobile-card-accordion" data-open="false" aria-hidden="true">
+                                            <div class="mobile-card-accordion-inner">
+                                                <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-slate-50/80 p-3">
+                                                    <div class="col-span-2 min-w-0">
+                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Waktu lengkap</dt>
+                                                        <dd class="mt-0.5 text-[12.5px] text-slate-700 tabular-nums">{{ $info['waktu_lengkap'] }}</dd>
+                                                    </div>
+                                                    <div class="col-span-2 min-w-0">
+                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Peran</dt>
+                                                        <dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $info['aktor_peran'] }}</dd>
+                                                    </div>
+                                                    <div class="col-span-2 min-w-0">
+                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Data terkait</dt>
+                                                        <dd class="mt-1">
+                                                            @if ($info['tautan'])
+                                                                <a href="{{ $info['tautan'] }}" data-stop-drawer data-highlight
+                                                                    class="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-teal-200/80 bg-teal-50/60 px-2.5 py-1 text-[11.5px] font-semibold text-teal-800 transition-colors hover:border-teal-300 hover:bg-teal-100/70">
+                                                                    <span class="truncate">{{ $info['judul_data'] }}</span>
+                                                                    <i data-lucide="arrow-up-right" class="size-3.5 shrink-0 text-teal-600"></i>
+                                                                </a>
+                                                            @else
+                                                                <span data-highlight class="text-[12.5px] text-slate-700">{{ $info['judul_data'] ?: '-' }}{{ $info['terhapus'] ? ' (terhapus)' : '' }}</span>
+                                                            @endif
+                                                        </dd>
+                                                    </div>
+                                                    <div class="col-span-2 min-w-0">
+                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Alasan</dt>
+                                                        <dd data-highlight class="mt-0.5 text-[12.5px] leading-5 text-slate-700">{{ $info['alasan'] ?: '-' }}</dd>
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Perubahan</dt>
+                                                        <dd class="mt-0.5 text-[12.5px] text-slate-700 tabular-nums">{{ count($info['diff']) > 0 ? count($info['diff']).' atribut' : '-' }}</dd>
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Alamat IP</dt>
+                                                        <dd class="mt-0.5 break-all text-[12.5px] text-slate-700 tabular-nums">{{ $info['alamat_ip'] }}</dd>
+                                                    </div>
+                                                    <div class="col-span-2 min-w-0">
+                                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Perangkat</dt>
+                                                        <dd class="mt-0.5 text-[12.5px] text-slate-700">{{ $info['perangkat'] ?: '-' }}</dd>
+                                                    </div>
+                                                </dl>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+                                            <button type="button" data-expand-trigger aria-expanded="false" aria-controls="{{ $idDetail }}"
+                                                class="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-semibold text-slate-600 transition-colors hover:border-teal-300 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">
+                                                <span data-expand-label>Lihat detail</span>
+                                                <i data-lucide="chevron-down" data-expand-chevron class="size-4 shrink-0"></i>
+                                            </button>
+                                            <x-aksi-kartu
+                                                data-audit-detail="{{ json_encode($info, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) }}"
+                                                aria-label="Lihat rincian aktivitas #{{ $info['id_log'] }}"
+                                                ikon="panel-left-open" label="Rincian" warna="sky" />
+                                        </div>
+                                    </article>
+                                @endif
+                            @endforeach
+                        </div>
+
+                        <div class="hidden overflow-x-auto md:block">
                             <table class="w-full min-w-[880px] text-left">
                                 <thead>
                                     <tr class="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">

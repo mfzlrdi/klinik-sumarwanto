@@ -47,7 +47,42 @@
                         <x-empty-state icon="user-cog" title="Belum ada pengguna" description="Tambahkan akun pengguna untuk mulai mengelola sistem." />
                     @endif
                 @else
-                    <div class="overflow-x-auto">
+                    <x-mobile-sort :opsi="['dibuat_pada' => 'Terbaru', 'nama_lengkap' => 'Nama', 'alamat_email' => 'Email', 'status_aktif' => 'Status']"
+                        default-sort="dibuat_pada" default-direction="desc" />
+
+                    {{-- Kartu ringkas mobile (< md) --}}
+                    <div class="divide-y divide-slate-100 md:hidden">
+                        @foreach ($daftarPengguna as $item)
+                            <article data-mobile-card class="px-4 py-3.5">
+                                <div class="flex items-start gap-3">
+                                    <x-avatar :akun="$item" ukuran="size-10" teks="text-[11px]" />
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span data-highlight class="min-w-0 truncate text-[13.5px] font-semibold text-slate-900">{{ $item->nama_lengkap }}</span>
+                                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold {{ $item->status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $item->status_aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                                        </div>
+                                        <span data-highlight class="mt-0.5 block break-all text-[12px] text-slate-500">{{ $item->alamat_email }}</span>
+                                        <div class="mt-1.5 flex flex-wrap gap-1">
+                                            @foreach ($item->peran as $peran)
+                                                <span data-highlight class="rounded-full bg-teal-50 px-2 py-0.5 text-[10.5px] font-semibold text-teal-700">{{ ucfirst($peran->nama_peran) }}</span>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3 grid auto-cols-fr grid-flow-col gap-2 border-t border-slate-100 pt-3">
+                                    <x-aksi-kartu :href="route('pengguna.edit', $item)" ikon="pencil" label="Edit" warna="amber" />
+                                    @if ($item->id_pengguna !== auth()->id())
+                                        <form method="POST" action="{{ route('pengguna.destroy', $item) }}" data-confirm data-confirm-title="Hapus pengguna" data-confirm-message="Akun {{ $item->nama_lengkap }} akan dihapus." data-confirm-label="Ya, hapus">
+                                            @csrf @method('DELETE')
+                                            <x-aksi-kartu type="submit" ikon="trash-2" label="Hapus" warna="rose" />
+                                        </form>
+                                    @endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[680px] text-left">
                             <thead>
                                 <tr class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">

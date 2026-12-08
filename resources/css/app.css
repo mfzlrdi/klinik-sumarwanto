@@ -1462,7 +1462,7 @@ main {
 }
 
 /* ==========================================================================
-   WIDGET TIM PRAKTIK — status presence (online/offline)
+   WIDGET TIM PRAKTIK - status presence (online/offline)
    Hanya memakai transform + opacity agar tetap ringan saat polling berjalan.
    ========================================================================== */
 .tim-live {
@@ -1602,7 +1602,7 @@ main {
 }
 
 /* ==========================================================================
-   KARTU KPI DASHBOARD — Soft tinted idle, full-color radial solid flip, & watermark SVG
+   KARTU KPI DASHBOARD - Soft tinted idle, full-color radial solid flip, & watermark SVG
    100% GPU-composited (transform + opacity) tanpa animasi layout thrashing.
    ========================================================================== */
 .kpi-card {
@@ -1956,7 +1956,7 @@ main {
 }
 
 /* ==========================================================================
-   TIPOGRAFI DASHBOARD — Inter Variable Font (opsz 14..32, wght 400..800)
+   TIPOGRAFI DASHBOARD - Inter Variable Font (opsz 14..32, wght 400..800)
    Ter-scope ketat hanya untuk halaman Dashboard (Dokter, Admin, Resepsionis).
    ========================================================================== */
 .dashboard-inter {
@@ -2052,7 +2052,7 @@ main {
 }
 
 /* ==========================================================================
-   PENDAFTARAN KUNJUNGAN — Master-Detail Split Workspace (/kunjungan/buat)
+   PENDAFTARAN KUNJUNGAN - Master-Detail Split Workspace (/kunjungan/buat)
    Ter-scope ketat hanya untuk halaman pendaftaran kunjungan.
    ========================================================================== */
 .pendaftaran-inter {
@@ -2104,7 +2104,7 @@ main {
 }
 
 /* ==========================================================================
-   FILTER SEARCH GLOBAL — Highlight kata kunci & transisi hasil live
+   FILTER SEARCH GLOBAL - Highlight kata kunci & transisi hasil live
    ========================================================================== */
 .filter-search-mark {
     background-color: rgba(204, 251, 241, .9);
@@ -2118,7 +2118,7 @@ main {
 }
 
 /* ==========================================================================
-   FORMULIR PASIEN — Transisi banner validasi duplikat (GPU-composited)
+   FORMULIR PASIEN - Transisi banner validasi duplikat (GPU-composited)
    ========================================================================== */
 @keyframes pasien-banner-masuk {
     from {
@@ -2402,7 +2402,7 @@ main {
 }
 
 /* ==========================================================================
-   TOMBOL SIMPAN DATA & SIMPAN PERUBAHAN — Koreografi Taktil 4 Fase (GPU)
+   TOMBOL SIMPAN DATA & SIMPAN PERUBAHAN - Koreografi Taktil 4 Fase (GPU)
    State 0: Idle/Hover (#0F5C52 -> #0B4A42)
    State 1: Tactile press scale(0.97) + radial pointer ripple burst (380ms)
    State 2: Loading morph -> SVG circular spinner (650ms linear infinite)
@@ -2650,5 +2650,87 @@ main {
 
     .tombol-simpan[data-state="success"] .tombol-simpan-check-path {
         stroke-dashoffset: 0;
+    }
+}
+
+
+/* ====== Hybrid Responsive Table: accordion kartu mobile (CSS Grid 0fr → 1fr) ====== */
+.mobile-card-accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 220ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
+}
+
+.mobile-card-accordion[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.mobile-card-accordion-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+[data-expand-chevron] {
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-expand-trigger][aria-expanded="true"] [data-expand-chevron] {
+    transform: rotate(180deg);
+}
+
+/* ====== Hybrid Responsive Table: sticky first column + bayangan tepi dinamis ====== */
+.sticky-table-wrap {
+    position: relative;
+}
+
+.sticky-table-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    pointer-events: none;
+    z-index: 15;
+    background: linear-gradient(to left, rgba(15, 23, 42, .08), transparent);
+    opacity: 0;
+    transition: opacity 180ms ease;
+}
+
+.sticky-table-wrap[data-can-scroll-right="true"]::after {
+    opacity: 1;
+}
+
+[data-sticky-table] :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+}
+
+[data-sticky-table] :is(th, td):first-child::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -8px;
+    bottom: 0;
+    width: 8px;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(15, 23, 42, .07), transparent);
+    opacity: 0;
+    transition: opacity 180ms ease;
+}
+
+.sticky-table-wrap[data-scrolled-left="true"] [data-sticky-table] :is(th, td):first-child::after {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-card-accordion,
+    [data-expand-chevron],
+    .sticky-table-wrap::after,
+    [data-sticky-table] :is(th, td):first-child::after {
+        transition: none !important;
     }
 }

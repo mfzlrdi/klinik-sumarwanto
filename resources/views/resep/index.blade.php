@@ -34,7 +34,7 @@
                     </select>
                 </div>
                 <button type="submit"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep">
+                    class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep sm:min-h-0 sm:w-auto">
                     <i data-lucide="filter" class="size-4"></i>Terapkan
                 </button>
             </div>
@@ -65,7 +65,44 @@
                             description="Resep yang dibuat dokter akan muncul di sini." />
                     @endif
                 @else
-                    <div class="overflow-x-auto">
+                    <x-mobile-sort :opsi="['dibuat_pada' => 'Waktu Dibuat', 'nomor_resep' => 'Nomor Resep', 'status_resep' => 'Status']"
+                        default-sort="dibuat_pada" default-direction="desc" />
+
+                    {{-- Kartu operasional mobile (< md) --}}
+                    <div class="divide-y divide-slate-100 md:hidden">
+                        @foreach ($resep as $item)
+                            <article data-mobile-card class="space-y-3 px-4 py-3.5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <span data-highlight class="block"><x-nomor-resep :nomor="$item->nomor_resep" /></span>
+                                        <a href="{{ route('pasien.show', $item->kunjungan->pasien) }}" data-highlight
+                                            class="mt-1.5 block truncate text-[13.5px] font-semibold text-slate-900 hover:text-teal-700 hover:underline">{{ $item->kunjungan->pasien->nama_lengkap }}</a>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <x-status-resep :status="$item->status_resep" />
+                                    </div>
+                                </div>
+
+                                <dl class="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-slate-50/80 p-3">
+                                    <div class="min-w-0">
+                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Dokter</dt>
+                                        <dd data-highlight class="mt-0.5 truncate text-[12.5px] font-medium text-slate-700">{{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }}</dd>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <dt class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Item</dt>
+                                        <dd class="mt-0.5 text-[12.5px] font-medium text-slate-700 tabular-nums">{{ $item->rincianResep->count() }} obat</dd>
+                                    </div>
+                                </dl>
+
+                                <div class="grid auto-cols-fr grid-flow-col gap-2 border-t border-slate-100 pt-3">
+                                    <x-aksi-kartu :href="route('resep.show', $item)" ikon="eye" label="Detail" warna="sky" />
+                                    <x-aksi-kartu :href="route('resep.cetak', ['resep' => $item, 'kembali' => request()->getRequestUri()])" ikon="printer" label="Cetak" warna="violet" />
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[760px] text-left">
                             <thead>
                                 <tr

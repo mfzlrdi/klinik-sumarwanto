@@ -1,12 +1,12 @@
 import './bootstrap';
 
 import {
-    Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
+    Activity, AlertCircle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
     Box, Building2, CalendarCheck, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
     ChevronsUpDown, ChevronUp, CircleCheck, CircleX, ClipboardList,
     Clock, Copy, Download, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileText, Filter,
     FlaskConical, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
-    LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, Package, PackageCheck,
+    LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, MoveHorizontal, Package, PackageCheck,
     PanelLeftClose, PanelLeftOpen,
     Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, RotateCcw, Ruler, Save, Scale,
     ScrollText, Search, SearchX, Send, Settings, Shapes, ShieldCheck, ShieldX, ShieldPlus, Star, Stethoscope, StickyNote, Table2, Thermometer,
@@ -20,16 +20,17 @@ import { inisialisasiNavigasi, perbaruiBadgeSidebar } from './navigasi';
 import { inisialisasiAksiNotifikasi, sinkronTombolDropdownNotif } from './notifikasi-aksi';
 import { inisialisasiNotifikasiDesktop } from './notifikasi-desktop';
 import { inisialisasiPresence } from './presence';
+import { inisialisasiEventTabelResponsif } from './tabel-responsif';
 import { inisialisasiTombolSimpan } from './tombol-simpan';
 import { escapeHtml } from './utilitas';
 
 const icons = {
-    Activity, AlertCircle, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
+    Activity, AlertCircle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, ArrowUpRight, BadgeCheck, BarChart3, Bell, BellRing,
     Box, Building2, CalendarCheck, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
     ChevronsUpDown, ChevronUp, CircleCheck, CircleX, ClipboardList,
     Clock, Copy, Download, Edit, Eye, EyeOff, ExternalLink, FileHeart, FileText, Filter,
     FlaskConical, Heart, HeartPulse, History, Home, Hospital, Hourglass, IdCard, Inbox, Info, ListChecks,
-    LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, Package, PackageCheck,
+    LayoutDashboard, ListFilter, LogIn, LogOut, Mail, MapPin, Mars, Maximize, Megaphone, Menu, Microscope, Minimize, Minus, Monitor, MoveHorizontal, Package, PackageCheck,
     PanelLeftClose, PanelLeftOpen,
     Pencil, Phone, PhoneCall, PhoneOff, Pill, PillBottle, Play, Plus, Printer, RefreshCw, RotateCcw, Ruler, Save, Scale,
     ScrollText, Search, SearchX, Send, Settings, Shapes, ShieldCheck, ShieldX, ShieldPlus, Star, Stethoscope, StickyNote, Table2, Thermometer,
@@ -868,6 +869,7 @@ window.renderLucide();
 
 inisialisasiShortcutPencarianGlobal();
 inisialisasiTombolSimpan();
+inisialisasiEventTabelResponsif();
 
 segarkanMenuAktif();
 sinkronkanBreadcrumb();

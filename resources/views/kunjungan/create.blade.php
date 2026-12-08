@@ -128,7 +128,7 @@
                             </span>
                             <span class="flex shrink-0 items-center gap-2.5">
                                 <span class="text-[12.5px] font-medium text-slate-600 tabular-nums">
-                                    {{ $item['nomor_telepon'] ?: '—' }}
+                                    {{ $item['nomor_telepon'] ?: '-' }}
                                 </span>
                                 @if ($sedangDipilih)
                                     <span class="flex size-5 items-center justify-center rounded-full bg-teal-solid text-white">
@@ -204,14 +204,14 @@
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <p data-nama class="truncate text-[14px] font-semibold text-slate-900">
-                                        {{ $pasienTerpilih['nama'] ?? '—' }}
+                                        {{ $pasienTerpilih['nama'] ?? '-' }}
                                     </p>
                                     <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-teal-800">
-                                        <span data-rm class="font-mono font-semibold tabular-nums">{{ $pasienTerpilih['nomor_rekam_medis'] ?? '—' }}</span>
+                                        <span data-rm class="font-mono font-semibold tabular-nums">{{ $pasienTerpilih['nomor_rekam_medis'] ?? '-' }}</span>
                                         <span aria-hidden="true">·</span>
-                                        <span data-jk>{{ $pasienTerpilih['jenis_kelamin'] ?? '—' }}</span>
+                                        <span data-jk>{{ $pasienTerpilih['jenis_kelamin'] ?? '-' }}</span>
                                         <span aria-hidden="true">·</span>
-                                        <span data-usia class="tabular-nums">{{ ($pasienTerpilih['usia'] ?? null) !== null ? $pasienTerpilih['usia'].' th' : 'Usia —' }}</span>
+                                        <span data-usia class="tabular-nums">{{ ($pasienTerpilih['usia'] ?? null) !== null ? $pasienTerpilih['usia'].' th' : 'Usia -' }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -229,15 +229,15 @@
                             <dl class="mt-3.5 grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-teal-100/90 pt-3 text-[11.5px] sm:grid-cols-2">
                                 <div>
                                     <dt class="text-[10.5px] font-medium text-slate-500">Tanggal lahir</dt>
-                                    <dd data-lahir class="mt-0.5 font-semibold text-slate-800 tabular-nums">{{ $pasienTerpilih['tanggal_lahir'] ?? '—' }}</dd>
+                                    <dd data-lahir class="mt-0.5 font-semibold text-slate-800 tabular-nums">{{ $pasienTerpilih['tanggal_lahir'] ?? '-' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-[10.5px] font-medium text-slate-500">No. telepon</dt>
-                                    <dd data-telepon class="mt-0.5 font-semibold text-slate-800 tabular-nums">{{ $pasienTerpilih['nomor_telepon'] ?? '—' }}</dd>
+                                    <dd data-telepon class="mt-0.5 font-semibold text-slate-800 tabular-nums">{{ $pasienTerpilih['nomor_telepon'] ?? '-' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-[10.5px] font-medium text-slate-500">NIK / Identitas</dt>
-                                    <dd data-nik class="mt-0.5 truncate font-semibold text-slate-800 tabular-nums">{{ $pasienTerpilih['nomor_identitas'] ?? '—' }}</dd>
+                                    <dd data-nik class="mt-0.5 truncate font-semibold text-slate-800 tabular-nums">{{ $pasienTerpilih['nomor_identitas'] ?? '-' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="text-[10.5px] font-medium text-slate-500">Riwayat kunjungan</dt>
@@ -247,7 +247,7 @@
                                 </div>
                                 <div class="sm:col-span-2">
                                     <dt class="text-[10.5px] font-medium text-slate-500">Alamat</dt>
-                                    <dd data-alamat class="mt-0.5 line-clamp-2 font-medium leading-4.5 text-slate-700">{{ $pasienTerpilih['alamat'] ?? '—' }}</dd>
+                                    <dd data-alamat class="mt-0.5 line-clamp-2 font-medium leading-4.5 text-slate-700">{{ $pasienTerpilih['alamat'] ?? '-' }}</dd>
                                 </div>
                             </dl>
 

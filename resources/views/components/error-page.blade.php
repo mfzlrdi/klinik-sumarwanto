@@ -34,7 +34,7 @@
     <meta name="theme-color" content="#0d5c56">
     <meta name="robots" content="noindex">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $kode }} · {{ $judul }} — Praktik Dokter dr. Sumarwanto</title>
+    <title>{{ $kode }} · {{ $judul }} - Praktik Dokter dr. Sumarwanto</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

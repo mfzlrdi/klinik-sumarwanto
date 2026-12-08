@@ -11,6 +11,7 @@ import { inisialisasiDatepicker, tetapkanNilaiDatepicker, tutupDatepicker } from
 import { inisialisasiFilterSearch } from './filter-search';
 import { navigasiKe, navigasiKlienAktif } from './navigasi';
 import { inisialisasiPendaftaranKunjungan } from './pendaftaran-kunjungan';
+import { inisialisasiStickyTable } from './tabel-responsif';
 import { escapeHtml } from './utilitas';
 
 const SELEKTOR_GRAFIK = '[data-grafik-kunjungan], [data-grafik-area], [data-grafik-laporan], [data-grafik-analitik]';
@@ -138,6 +139,9 @@ export function muatHalaman() {
 
     /* ===================== Live filter search terpusat (tabel & daftar) ===================== */
     inisialisasiFilterSearch(saatDibersihkan);
+
+    /* ===================== Tabel sticky + bayangan tepi dinamis (laporan) ===================== */
+    saatDibersihkan(inisialisasiStickyTable(document));
 
     /* ===================== Pencarian langsung (debounce) di dashboard ===================== */
     (() => {

@@ -6,9 +6,9 @@
     $digit = $prefix !== '' ? substr($kode, strlen($prefix)) : $kode;
 @endphp
 
-<span class="group inline-flex items-center gap-1.5">
+<span class="group inline-flex items-center gap-1.5 whitespace-nowrap">
     <i data-lucide="id-card" class="size-3.5 shrink-0 text-slate-300 transition-colors duration-200 group-hover:text-teal-500"></i>
-    <span class="font-mono text-[12px] leading-none tracking-tight">
+    <span class="whitespace-nowrap font-mono text-[12px] leading-none tracking-tight tabular-nums">
         @if ($prefix !== '')
             <span class="text-slate-400">{{ $prefix }}</span>
         @endif

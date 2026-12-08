@@ -185,7 +185,30 @@
                 </div>
 
                 @if ($resep)
-                    <div class="overflow-x-auto">
+                    {{-- Kartu obat mobile (< md) --}}
+                    <ul class="divide-y divide-slate-100 md:hidden">
+                        @foreach ($resep->rincianResep as $rincian)
+                            <li data-mobile-card class="px-4 py-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-[13px] font-semibold text-slate-800">{{ $rincian->nama_obat_saat_diresepkan }}</p>
+                                        <p class="mt-0.5 text-[11px] text-slate-400">{{ collect([$rincian->kekuatan_saat_diresepkan, $rincian->bentuk_sediaan_saat_diresepkan])->filter()->implode(' · ') ?: '-' }}</p>
+                                    </div>
+                                    <span class="shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-2 py-1 text-[11.5px] font-semibold text-slate-700 tabular-nums">{{ $rincian->jumlah_diresepkan }} {{ $rincian->satuan_jumlah }}</span>
+                                </div>
+                                <div class="mt-2 rounded-lg bg-slate-50/80 px-3 py-2">
+                                    <p class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Aturan pakai</p>
+                                    <p class="mt-0.5 text-[12px] leading-5 text-slate-600">
+                                        {{ collect([$rincian->dosis, $rincian->frekuensi_pemberian, $rincian->cara_pemberian])->filter()->implode(' · ') ?: '-' }}
+                                        @if ($rincian->lama_penggunaan_hari)<span class="text-slate-400"> · {{ $rincian->lama_penggunaan_hari }} hari</span>@endif
+                                    </p>
+                                    @if ($rincian->petunjuk_penggunaan)<p class="mt-0.5 text-[11px] text-amber-700">{{ $rincian->petunjuk_penggunaan }}</p>@endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[560px] text-left">
                             <thead>
                                 <tr class="border-b border-slate-100 bg-slate-50/60 text-[10px] font-semibold uppercase tracking-[.06em] text-slate-400">

@@ -199,76 +199,23 @@
         @if ($kunjungan->isEmpty())
             <x-empty-state icon="bar-chart-3" title="Tidak ada data" description="Tidak ada kunjungan pada rentang tanggal yang dipilih." />
         @else
-            {{-- Tampilan Kartu Klinis untuk Mobile & Tablet (< lg): tanpa horizontal scroll --}}
-            <div class="divide-y divide-slate-100 lg:hidden">
-                @foreach ($kunjungan as $item)
-                    @php $diagnosaUtama = $item->diagnosaUtama(); @endphp
-                    <article class="space-y-3 p-4">
-                        <div class="flex items-start justify-between gap-2.5">
-                            <div class="flex min-w-0 items-start gap-2.5">
-                                <span class="mt-0.5 inline-flex shrink-0 rounded-md bg-teal-50 px-2 py-1 font-mono text-[11px] font-bold text-teal-700 tabular-nums">
-                                    {{ $item->kodeAntrean() }}
-                                </span>
-                                <div class="min-w-0">
-                                    <a href="{{ route('pasien.show', $item->pasien) }}"
-                                        class="block truncate text-[13.5px] font-semibold text-slate-800 hover:text-teal-700 hover:underline">
-                                        {{ $item->pasien?->nama_lengkap ?? '-' }}
-                                    </a>
-                                    <p class="mt-0.5 text-[11px] text-slate-400 tabular-nums">
-                                        {{ $item->pasien?->nomor_rekam_medis ?: '-' }} · {{ $item->tanggal_kunjungan?->translatedFormat('j M Y') }}
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="shrink-0">
-                                <x-status-kunjungan :status="$item->status_kunjungan" />
-                            </div>
-                        </div>
+            <x-mobile-sort :opsi="['tanggal_kunjungan' => 'Tanggal', 'nomor_antrean' => 'Nomor Antrean', 'dibuat_pada' => 'Waktu Daftar', 'status_kunjungan' => 'Status']"
+                default-sort="tanggal_kunjungan" default-direction="desc" />
 
-                        <div class="grid grid-cols-1 gap-2 rounded-xl bg-slate-50/80 p-3 text-[11.5px] sm:grid-cols-2">
-                            <div class="min-w-0">
-                                <p class="text-[10px] font-semibold uppercase tracking-[.06em] text-slate-400">Keluhan awal</p>
-                                <p class="mt-0.5 leading-5 text-slate-600">{{ $item->keluhan_awal ? Str::limit($item->keluhan_awal, 80) : '-' }}</p>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[10px] font-semibold uppercase tracking-[.06em] text-slate-400">Diagnosa utama</p>
-                                @if ($diagnosaUtama)
-                                    <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                                        <span class="inline-block rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-teal-700">{{ $diagnosaUtama->kode_diagnosa ?: '-' }}</span>
-                                        <span class="leading-5 text-slate-700">{{ $diagnosaUtama->nama_diagnosa }}</span>
-                                    </div>
-                                @else
-                                    <p class="mt-0.5 text-slate-400">-</p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] text-slate-500">
-                            <span class="tabular-nums">
-                                <span class="font-medium text-slate-600">Daftar {{ $item->dibuat_pada?->format('H:i') ?? '-' }}</span>
-                                · {{ $item->dipanggil_pada ? 'Dipanggil '.$item->dipanggil_pada->format('H:i') : 'Belum dipanggil' }}
-                            </span>
-                            <span class="truncate text-slate-500">{{ $item->dokter?->pengguna?->nama_lengkap ?? '-' }}</span>
-                        </div>
-
-                        @if ($item->lewatHariBelumSelesai())
-                            <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
-                                Lewat Hari · Perlu Diselesaikan
-                            </span>
-                        @elseif ($item->status_kunjungan === \App\Enums\StatusKunjungan::Dibatalkan && $item->catatan_administratif)
-                            <p class="text-[10.5px] leading-4 text-rose-600/90">
-                                {{ $item->dibatalkanOtomatis() ? 'Otomatis · lewat tanggal' : Str::limit($item->catatan_administratif, 60) }}
-                            </p>
-                        @endif
-                    </article>
-                @endforeach
-            </div>
-
-            {{-- Tampilan Tabel Sortable untuk Laptop & Desktop (lg+) --}}
-            <div class="hidden overflow-x-auto lg:block">
-                <table class="w-full min-w-[920px] text-left">
+            {{-- Tabel tunggal: geser horizontal + kolom pertama sticky + bayangan tepi dinamis --}}
+            <div data-sticky-root>
+                <p data-sticky-hint class="hidden border-b border-slate-100 px-4 py-2 md:hidden">
+                    <span class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                        <i data-lucide="move-horizontal" class="size-3.5 shrink-0 text-teal-600"></i>
+                        <span>Geser tabel ke samping untuk melihat semua kolom</span>
+                    </span>
+                </p>
+            <div data-sticky-table-wrap class="sticky-table-wrap">
+            <div data-sticky-scroll class="overflow-x-auto overscroll-x-contain">
+                <table data-sticky-table class="w-full min-w-[920px] text-left">
                     <thead>
                         <tr class="border-b border-slate-100 bg-slate-50/60 text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">
-                            <x-sortable-th kunci="tanggal_kunjungan" label="Tanggal" />
+                            <x-sortable-th kunci="tanggal_kunjungan" label="Tanggal" class="max-w-[145px] bg-[#fbfcfd] sm:max-w-[190px]" />
                             <x-sortable-th kunci="nomor_antrean" label="Antrean" />
                             <th class="px-3.5 py-3 xl:px-5">Pasien</th>
                             <th class="px-3.5 py-3 xl:px-5">Keluhan awal</th>
@@ -281,8 +228,8 @@
                     <tbody class="divide-y divide-slate-50">
                         @foreach ($kunjungan as $item)
                             @php $diagnosaUtama = $item->diagnosaUtama(); @endphp
-                            <tr class="transition-colors hover:bg-slate-50/60">
-                                <td class="whitespace-nowrap px-3.5 py-3.5 text-[12px] text-slate-600 tabular-nums xl:px-5">{{ $item->tanggal_kunjungan?->translatedFormat('j M Y') }}</td>
+                            <tr class="group transition-colors hover:bg-slate-50/60">
+                                <td class="max-w-[145px] whitespace-nowrap bg-white px-3.5 py-3.5 text-[12px] text-slate-600 tabular-nums transition-colors group-hover:bg-[#fbfcfd] sm:max-w-[190px] xl:px-5">{{ $item->tanggal_kunjungan?->translatedFormat('j M Y') }}</td>
                                 <td class="whitespace-nowrap px-3.5 py-3.5 xl:px-5"><span class="rounded-md bg-teal-50 px-2 py-1 font-mono text-[11px] font-bold text-teal-700 tabular-nums">{{ $item->kodeAntrean() }}</span></td>
                                 <td class="px-3.5 py-3.5 xl:px-5">
                                     <a href="{{ route('pasien.show', $item->pasien) }}" class="font-semibold text-slate-700 hover:text-teal-700 hover:underline">{{ $item->pasien?->nama_lengkap ?? '-' }}</a>
@@ -320,6 +267,8 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+            </div>
             </div>
             <x-pagination :paginator="$kunjungan" />
         @endif

@@ -90,14 +90,14 @@
                     </select>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-solid px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep">
+                <div class="flex w-full items-center gap-2 sm:w-auto">
+                    <button type="submit" class="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-teal-solid px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep sm:min-h-0 sm:flex-none">
                         <i data-lucide="filter" class="size-3.5"></i>Terapkan
                     </button>
                     @fragment('filter-reset-aksi')
-                        <span data-filter-sync="reset-aksi">
+                        <span data-filter-sync="reset-aksi" class="contents">
                             @if ($adaFilterAktif)
-                                <a href="{{ route('obat.index') }}" data-filter-reset="semua" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[12px] font-semibold text-slate-600 transition-colors hover:bg-slate-50">
+                                <a href="{{ route('obat.index') }}" data-filter-reset="semua" class="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-[12px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 sm:min-h-0">
                                     <i data-lucide="x" class="size-3.5"></i>Reset
                                 </a>
                             @endif

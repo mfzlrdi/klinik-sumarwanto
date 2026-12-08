@@ -106,7 +106,7 @@
 @endphp
 
 <aside id="sidebar" data-sidebar data-sidebar-panel class="sidebar-panel no-print fixed inset-y-0 left-0 z-40 flex flex-col">
-    <a href="{{ route('dashboard') }}" class="sidebar-brand" title="{{ $logoNama }} — {{ $logoSubjudul }}">
+    <a href="{{ route('dashboard') }}" class="sidebar-brand" title="{{ $logoNama }} - {{ $logoSubjudul }}">
         <span class="sidebar-brand-mark">
             <x-logo-ikon :ikon="$logoIkon" kelas="size-[21px]" />
         </span>

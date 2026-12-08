@@ -169,7 +169,7 @@
                                 <svg class="h-3.5 w-3.5 shrink-0" {!! $ic !!}>
                                     <path d="M4 6h16v12H4zM7 10h10" />
                                 </svg>
-                                Caps Lock aktif — periksa huruf besar/kecil.
+                                Caps Lock aktif - periksa huruf besar/kecil.
                             </p>
                             <p id="password-error" class="field-error" role="alert"
                                 @if (!$errors->has('kata_sandi')) hidden @endif>{{ $errors->first('kata_sandi') }}</p>

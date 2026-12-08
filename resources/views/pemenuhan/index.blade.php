@@ -34,7 +34,7 @@
                     </select>
                 </div>
                 <button type="submit"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep">
+                    class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-solid px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep sm:min-h-0 sm:w-auto">
                     <i data-lucide="filter" class="size-4"></i>Terapkan
                 </button>
             </div>
@@ -65,7 +65,39 @@
                             description="Tugas tindak lanjut obat akan muncul di sini." />
                     @endif
                 @else
-                    <div class="overflow-x-auto">
+                    <x-mobile-sort :opsi="['diperbarui_pada' => 'Terakhir Diperbarui', 'status_pemenuhan' => 'Status']"
+                        default-sort="diperbarui_pada" default-direction="desc" />
+
+                    {{-- Kartu operasional mobile (< md) --}}
+                    <div class="divide-y divide-slate-100 md:hidden">
+                        @foreach ($pemenuhan as $item)
+                            <article data-mobile-card class="space-y-3 px-4 py-3.5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <span data-highlight class="block"><x-nomor-resep :nomor="$item->resep->nomor_resep" /></span>
+                                        <a href="{{ route('pasien.show', $item->resep->kunjungan->pasien) }}" data-highlight
+                                            class="mt-1.5 block truncate text-[13.5px] font-semibold text-slate-900 hover:text-teal-700 hover:underline">{{ $item->resep->kunjungan->pasien->nama_lengkap }}</a>
+                                        <span data-highlight class="mt-0.5 block whitespace-nowrap text-[11px] text-slate-500 tabular-nums">{{ $item->resep->kunjungan->pasien->nomor_rekam_medis }}</span>
+                                    </div>
+                                    <div class="shrink-0">
+                                        <x-status-pemenuhan :status="$item->status_pemenuhan" />
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                                    <p class="text-[12px] text-slate-500">
+                                        <span class="text-[10.5px] font-semibold uppercase tracking-[.06em] text-slate-400">Item</span>
+                                        <span class="ml-1 font-semibold text-slate-700 tabular-nums">{{ $item->resep->rincianResep->count() }} obat</span>
+                                    </p>
+                                    <div class="w-32 shrink-0">
+                                        <x-aksi-kartu :href="route('pemenuhan.show', $item)" ikon="arrow-right" label="Proses" warna="primary" />
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="w-full min-w-[760px] text-left">
                             <thead>
                                 <tr

@@ -121,7 +121,7 @@
 
 {{-- Lapisan 4: 3 elemen 3D matte clay medis penyeimbang ruang kosong (desktop lg+) --}}
 <div class="login-clay-scene" aria-hidden="true">
-    {{-- 1. Perisai Medis 3D — Kanan Atas --}}
+    {{-- 1. Perisai Medis 3D - Kanan Atas --}}
     <div class="login-clay-item login-clay-item--shield" data-parallax-depth="0.95">
         <div class="login-clay-float login-clay-float--a">
             @if ($asetPerisai !== null)
@@ -179,7 +179,7 @@
         </div>
     </div>
 
-    {{-- 2. Kapsul Obat 3D — Kiri Tengah --}}
+    {{-- 2. Kapsul Obat 3D - Kiri Tengah --}}
     <div class="login-clay-item login-clay-item--capsule" data-parallax-depth="0.8">
         <div class="login-clay-float login-clay-float--b">
             @if ($asetKapsul !== null)
@@ -234,7 +234,7 @@
         </div>
     </div>
 
-    {{-- 3. Hati & Aksen Detak 3D — Kanan Bawah --}}
+    {{-- 3. Hati & Aksen Detak 3D - Kanan Bawah --}}
     <div class="login-clay-item login-clay-item--heart" data-parallax-depth="1.1">
         <div class="login-clay-float login-clay-float--c">
             @if ($asetHati !== null)
